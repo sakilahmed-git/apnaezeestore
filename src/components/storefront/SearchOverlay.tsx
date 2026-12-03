@@ -15,6 +15,8 @@ interface SearchOverlayProps {
   onApplyOfferCode: (code: string) => void;
 }
 
+const QUICK_SEARCH_CHIPS = ['Headphones', 'Carafe', 'Task Lamp', 'Chronograph', 'Desk Dock'];
+
 export function SearchOverlay({
   isOpen,
   products,
@@ -64,7 +66,7 @@ export function SearchOverlay({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-start justify-center p-4 md:pt-16"
+      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-start justify-center p-4 md:pt-16"
       role="dialog"
       aria-modal="true"
       aria-label="Search store catalog and offers"
@@ -72,9 +74,9 @@ export function SearchOverlay({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-[680px] bg-white border border-[#E3E3DE] rounded-2xl shadow-2xl overflow-hidden">
-        <div className="p-4 border-b border-[#E3E3DE] flex items-center gap-3">
-          <Search className="w-5 h-5 text-[#6E6D68] shrink-0" aria-hidden="true" />
+      <div className="w-full max-w-[680px] bg-white border border-[#E6E4DD] rounded-2xl shadow-2xl overflow-hidden text-[#111111]">
+        <div className="p-4 border-b border-[#E6E4DD] flex items-center gap-3">
+          <Search className="w-5 h-5 text-[#71717A] shrink-0" aria-hidden="true" />
           <label htmlFor="global-search-input" className="sr-only">
             Search ApnaEzeeStore
           </label>
@@ -85,29 +87,46 @@ export function SearchOverlay({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search headphones, carafe, watch, SKU, or offer code..."
-            className="flex-1 text-sm md:text-base text-[#111110] placeholder:text-[#86857F] focus:outline-none"
+            className="flex-1 bg-transparent text-sm md:text-base text-[#111111] placeholder:text-[#71717A] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search overlay"
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-[#575652] hover:bg-[#F2F2EE] cursor-pointer"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-[#52525B] hover:bg-[#F4F3EF] hover:text-[#111111] cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
+        {/* Popular Search Suggestions */}
+        {!query && (
+          <div className="px-4 md:px-5 pt-3 pb-1 flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-medium text-[#71717A] mr-1">Popular:</span>
+            {QUICK_SEARCH_CHIPS.map((term) => (
+              <button
+                key={term}
+                type="button"
+                onClick={() => setQuery(term)}
+                className="px-2.5 py-1 rounded-full bg-[#F4F3EF] hover:bg-[#EAE8E1] text-xs font-medium text-[#111111] cursor-pointer transition-colors"
+              >
+                {term}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="max-h-[65vh] overflow-y-auto p-4 md:p-5 space-y-5">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6D68]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
               Objects ({matchedProducts.length})
             </p>
             {matchedProducts.length === 0 ? (
-              <p className="mt-2 text-sm text-[#575652]">
+              <p className="mt-2 text-sm text-[#52525B]">
                 No objects matched &ldquo;{query}&rdquo;.
               </p>
             ) : (
-              <ul className="mt-2.5 divide-y divide-[#F0F0EC]">
+              <ul className="mt-2.5 divide-y divide-[#ECEAE3]">
                 {matchedProducts.map((product) => (
                   <li key={product.id}>
                     <button
@@ -116,26 +135,30 @@ export function SearchOverlay({
                         onSelectProduct(product);
                         onClose();
                       }}
-                      className="w-full py-2.5 px-2 rounded-xl hover:bg-[#F6F6F3] flex items-center justify-between gap-4 text-left cursor-pointer transition-colors"
+                      className="w-full py-2.5 px-2.5 rounded-xl hover:bg-[#F8F7F4] flex items-center justify-between gap-4 text-left cursor-pointer transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-14 h-11 rounded-lg overflow-hidden shrink-0 border border-[#E3E3DE]">
-                          <ProductVisual product={product} className="w-full h-full" />
+                        <div className="w-14 h-11 rounded-lg overflow-hidden shrink-0 border border-[#E6E4DD] bg-[#F4F3EF]">
+                          <ProductVisual
+                            product={product}
+                            zoomOnHover={false}
+                            className="w-full h-full"
+                          />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-[#111110] truncate">
+                          <p className="text-sm font-semibold text-[#111111] truncate">
                             {product.name}
                           </p>
-                          <p className="text-xs text-[#6E6D68] truncate">
+                          <p className="text-xs text-[#71717A] truncate">
                             {product.category} · {product.variants[0]?.sku}
                           </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-mono text-sm font-semibold text-[#111110] tabular-nums">
+                        <span className="font-mono text-sm font-semibold text-[#111111] tabular-nums">
                           {formatCurrency(product.price)}
                         </span>
-                        <ArrowRight className="w-4 h-4 text-[#6E6D68]" aria-hidden="true" />
+                        <ArrowRight className="w-4 h-4 text-[#71717A]" aria-hidden="true" />
                       </div>
                     </button>
                   </li>
@@ -145,8 +168,8 @@ export function SearchOverlay({
           </div>
 
           {matchedOffers.length > 0 && (
-            <div className="pt-4 border-t border-[#ECECE7]">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6D68]">
+            <div className="pt-4 border-t border-[#E6E4DD]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
                 Active Promo Codes
               </p>
               <div className="mt-2.5 space-y-2">
@@ -158,20 +181,19 @@ export function SearchOverlay({
                       onApplyOfferCode(offer.code);
                       onClose();
                     }}
-                    className="w-full p-3 rounded-xl bg-[#F6F6F3] hover:bg-[#ECECE7] flex items-center justify-between gap-3 text-left cursor-pointer transition-colors"
+                    className="w-full p-3 rounded-xl bg-[#F8F7F4] hover:bg-[#F1EFE9] border border-[#E6E4DD] flex items-center justify-between gap-3 text-left cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <Tag className="w-4 h-4 text-[#1D4ED8] shrink-0" aria-hidden="true" />
+                      <Tag className="w-4 h-4 text-[#B45309] shrink-0" aria-hidden="true" />
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#111110]">
-                          <span className="font-mono">{offer.code}</span> · {offer.title}
+                        <p className="text-xs font-semibold text-[#111111]">
+                          <span className="font-mono text-[#B45309]">{offer.code}</span> ·{' '}
+                          {offer.title}
                         </p>
-                        <p className="text-xs text-[#575652] truncate">{offer.description}</p>
+                        <p className="text-xs text-[#52525B] truncate">{offer.description}</p>
                       </div>
                     </div>
-                    <span className="text-xs font-semibold text-[#1D4ED8] shrink-0">
-                      Apply
-                    </span>
+                    <span className="text-xs font-semibold text-[#1D4ED8] shrink-0">Apply</span>
                   </button>
                 ))}
               </div>

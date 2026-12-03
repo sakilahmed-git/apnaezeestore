@@ -6,6 +6,46 @@ export type ProductCategory =
 
 export type ChannelId = 'web' | 'mobile_api' | 'social' | 'marketplace';
 
+export type BrandTier = 'IN_HOUSE' | 'PARTNER' | 'EXTERNAL';
+export type BrandStatus = 'DRAFT' | 'PENDING_REVIEW' | 'ACTIVE' | 'SUSPENDED';
+export type ApplicationStatus =
+  | 'SUBMITTED'
+  | 'IN_REVIEW'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'NEEDS_CHANGES';
+
+export interface Brand {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  story: string;
+  tier: BrandTier;
+  status: BrandStatus;
+  origin: string;
+  commissionBps: number;
+  contactEmail: string;
+  createdAt: string;
+}
+
+export interface BrandApplication {
+  id: string;
+  brandName: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone?: string;
+  websiteUrl?: string;
+  categoryFocus: ProductCategory;
+  catalogSize: number;
+  pitch: string;
+  status: ApplicationStatus;
+  reviewNote?: string;
+  reviewedByName?: string;
+  reviewedAt?: string;
+  createdAt: string;
+}
+
 export interface ProductVariant {
   id: string;
   label: string;
@@ -18,6 +58,7 @@ export interface ProductVariant {
 export interface Product {
   id: string;
   slug: string;
+  brandId: string;
   name: string;
   subtitle: string;
   category: ProductCategory;
@@ -57,6 +98,49 @@ export interface Offer {
   redemptions: number;
 }
 
+export type CampaignType = 'SEASONAL' | 'FESTIVE' | 'FLASH';
+
+export interface Campaign {
+  id: string;
+  slug: string;
+  name: string;
+  type: CampaignType;
+  headline: string;
+  discountType: OfferType;
+  discountValue: number;
+  startsAt: string;
+  endsAt: string;
+  published: boolean;
+  productIds: string[];
+  dealStockCap?: number;
+  dealSold: number;
+}
+
+export interface BundleItem {
+  productId: string;
+  variantId: string;
+  quantity: number;
+}
+
+export interface Bundle {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  discountPercent: number;
+  active: boolean;
+  items: BundleItem[];
+}
+
+export interface CartRewardTier {
+  id: string;
+  threshold: number;
+  rewardType: 'free_shipping' | 'percent_off';
+  rewardValue: number;
+  label: string;
+  active: boolean;
+}
+
 export type OrderStatus =
   | 'Confirmed'
   | 'Packed'
@@ -69,12 +153,21 @@ export type PaymentMethod = 'Card' | 'Cash on Delivery';
 
 export interface OrderItemSnapshot {
   productId: string;
+  brandId: string;
   productName: string;
   variantId: string;
   variantLabel: string;
   sku: string;
   unitPrice: number;
   quantity: number;
+}
+
+export interface OrderEvent {
+  id: string;
+  status: OrderStatus;
+  note: string;
+  actorName: string;
+  createdAt: string;
 }
 
 export interface ShippingAddress {
@@ -96,7 +189,10 @@ export interface Order {
   paymentMethod: PaymentMethod;
   status: OrderStatus;
   items: OrderItemSnapshot[];
+  events: OrderEvent[];
   subtotal: number;
+  bundleDiscountAmount: number;
+  tierDiscountAmount: number;
   discountAmount: number;
   promoCode?: string;
   shippingCost: number;
@@ -105,6 +201,30 @@ export interface Order {
   returnReason?: string;
   channel: ChannelId;
   notes?: string;
+}
+
+export interface CustomerProfile {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  defaultAddress: ShippingAddress;
+  wishlistProductIds: string[];
+  createdAt: string;
+}
+
+export type StockReason = 'RECEIVED' | 'SOLD' | 'RETURNED' | 'ADJUSTMENT';
+
+export interface StockMovement {
+  id: string;
+  productId: string;
+  variantId: string;
+  sku: string;
+  delta: number;
+  reason: StockReason;
+  note: string;
+  actorName: string;
+  createdAt: string;
 }
 
 export type Permission =
@@ -118,7 +238,9 @@ export type Permission =
   | 'orders:refund'
   | 'suppliers:manage'
   | 'channels:manage'
-  | 'team:manage';
+  | 'team:manage'
+  | 'brands:manage'
+  | 'campaigns:manage';
 
 export type RoleId = 'owner' | 'operations_lead' | 'merchandiser' | 'support_specialist';
 
@@ -159,7 +281,7 @@ export interface AuditLogEntry {
   id: string;
   timestamp: string;
   actorName: string;
-  actorRole: RoleId | 'customer';
+  actorRole: RoleId | 'customer' | 'partner_applicant';
   action: string;
   target: string;
 }
@@ -172,12 +294,21 @@ export interface StoreMetrics {
   averageOrderValue: number;
   lowStockSkus: number;
   returnRatePercent: number;
+  activeBrandsCount: number;
+  pendingApplicationsCount: number;
 }
 
 export interface StorePersistedState {
+  brands: Brand[];
+  brandApplications: BrandApplication[];
   products: Product[];
+  campaigns: Campaign[];
+  bundles: Bundle[];
+  rewardTiers: CartRewardTier[];
   offers: Offer[];
   orders: Order[];
+  customerProfile: CustomerProfile;
+  stockMovements: StockMovement[];
   employees: EmployeeAccount[];
   suppliers: Supplier[];
   channels: ChannelConfig[];

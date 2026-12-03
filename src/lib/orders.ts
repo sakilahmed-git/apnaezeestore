@@ -1,5 +1,10 @@
 import type {
+  Brand,
+  BrandApplication,
+  Bundle,
+  Campaign,
   CartItem,
+  CartRewardTier,
   Offer,
   Order,
   OrderItemSnapshot,
@@ -7,9 +12,10 @@ import type {
   PaymentMethod,
   Product,
   ShippingAddress,
+  StockMovement,
   StoreMetrics,
 } from '../types/store';
-import { calculateCart, getProductTotalStock } from './pricing';
+import { calculateCart } from './pricing';
 
 export const ORDER_FLOW_SEQUENCE: OrderStatus[] = [
   'Confirmed',
@@ -43,6 +49,9 @@ export interface PlaceOrderInput {
   cart: CartItem[];
   products: Product[];
   offers: Offer[];
+  campaigns?: Campaign[];
+  bundles?: Bundle[];
+  rewardTiers?: CartRewardTier[];
   promoCode: string | null;
   address: ShippingAddress;
   paymentMethod: PaymentMethod;
@@ -55,6 +64,8 @@ export interface PlaceOrderResult {
   order: Order;
   updatedProducts: Product[];
   updatedOffers: Offer[];
+  updatedCampaigns: Campaign[];
+  stockMovements: StockMovement[];
 }
 
 export interface PlaceOrderError {
@@ -84,12 +95,19 @@ export function executeOrderPlacement(
     return { ok: false, error: addressError };
   }
 
+  const campaigns = input.campaigns ?? [];
+  const bundles = input.bundles ?? [];
+  const rewardTiers = input.rewardTiers ?? [];
+
   const calc = calculateCart(
     input.cart,
     input.products,
     input.offers,
     input.promoCode,
-    input.nowIso
+    input.nowIso,
+    campaigns,
+    bundles,
+    rewardTiers
   );
 
   if (calc.lineItems.length === 0) {
@@ -111,6 +129,7 @@ export function executeOrderPlacement(
 
   const snapshots: OrderItemSnapshot[] = calc.lineItems.map((li) => ({
     productId: li.product.id,
+    brandId: li.product.brandId,
     productName: li.product.name,
     variantId: li.variant.id,
     variantLabel: li.variant.label,
@@ -142,6 +161,26 @@ export function executeOrderPlacement(
     return offer;
   });
 
+  const updatedCampaigns = campaigns.map((campaign) => {
+    const campaignUnitsSold = calc.lineItems
+      .filter((li) => li.campaignUnitPrice !== null && campaign.productIds.includes(li.product.id))
+      .reduce((sum, li) => sum + li.cartItem.quantity, 0);
+    if (campaignUnitsSold === 0) return campaign;
+    return { ...campaign, dealSold: campaign.dealSold + campaignUnitsSold };
+  });
+
+  const stockMovements: StockMovement[] = calc.lineItems.map((li, idx) => ({
+    id: `mov-${Date.now()}-${idx}`,
+    productId: li.product.id,
+    variantId: li.variant.id,
+    sku: li.variant.sku,
+    delta: -li.cartItem.quantity,
+    reason: 'SOLD',
+    note: `Allocated to order ${orderId}`,
+    actorName: input.address.fullName.trim(),
+    createdAt: input.nowIso,
+  }));
+
   const order: Order = {
     id: orderId,
     createdAt: input.nowIso,
@@ -159,7 +198,18 @@ export function executeOrderPlacement(
     paymentMethod: input.paymentMethod,
     status: 'Confirmed',
     items: snapshots,
+    events: [
+      {
+        id: `evt-${Date.now()}`,
+        status: 'Confirmed',
+        note: `Order placed via ${input.paymentMethod}`,
+        actorName: input.address.fullName.trim(),
+        createdAt: input.nowIso,
+      },
+    ],
     subtotal: calc.subtotal,
+    bundleDiscountAmount: calc.bundleDiscountAmount,
+    tierDiscountAmount: calc.tierDiscountAmount,
     discountAmount: calc.discountAmount,
     promoCode: calc.appliedOffer?.code,
     shippingCost: calc.shippingCost,
@@ -173,10 +223,17 @@ export function executeOrderPlacement(
     order,
     updatedProducts,
     updatedOffers,
+    updatedCampaigns,
+    stockMovements,
   };
 }
 
-export function computeStoreMetrics(orders: Order[], products: Product[]): StoreMetrics {
+export function computeStoreMetrics(
+  orders: Order[],
+  products: Product[],
+  brands: Brand[] = [],
+  brandApplications: BrandApplication[] = []
+): StoreMetrics {
   const grossRevenue = Number(
     orders.reduce((sum, order) => sum + order.total, 0).toFixed(2)
   );
@@ -199,9 +256,6 @@ export function computeStoreMetrics(orders: Order[], products: Product[]): Store
         lowStockSkus += 1;
       }
     }
-    if (getProductTotalStock(product) === 0) {
-      lowStockSkus += 0; // already counted per variant
-    }
   }
 
   const returnCount = orders.filter(
@@ -209,6 +263,11 @@ export function computeStoreMetrics(orders: Order[], products: Product[]): Store
   ).length;
   const returnRatePercent =
     totalOrders > 0 ? Number(((returnCount / totalOrders) * 100).toFixed(1)) : 0;
+
+  const activeBrandsCount = brands.filter((b) => b.status === 'ACTIVE').length;
+  const pendingApplicationsCount = brandApplications.filter(
+    (a) => a.status === 'SUBMITTED' || a.status === 'IN_REVIEW'
+  ).length;
 
   return {
     grossRevenue,
@@ -218,5 +277,7 @@ export function computeStoreMetrics(orders: Order[], products: Product[]): Store
     averageOrderValue,
     lowStockSkus,
     returnRatePercent,
+    activeBrandsCount,
+    pendingApplicationsCount,
   };
 }

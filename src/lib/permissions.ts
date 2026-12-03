@@ -8,7 +8,7 @@ export const ALL_PERMISSIONS: Array<{
   {
     id: 'analytics:view',
     label: 'Performance & Revenue',
-    description: 'View gross revenue, order volume, and inventory health metrics.',
+    description: 'View gross revenue, order volume, channel breakdown, and stock metrics.',
   },
   {
     id: 'catalog:read',
@@ -31,9 +31,19 @@ export const ALL_PERMISSIONS: Array<{
     description: 'Create, pause, or edit promotional discounts.',
   },
   {
+    id: 'campaigns:manage',
+    label: 'Campaigns, Bundles & Rewards',
+    description: 'Publish seasonal drops, curated bundles, and tiered cart rewards.',
+  },
+  {
+    id: 'brands:manage',
+    label: 'Brands & Seller Applications',
+    description: 'Review external brand applications, approve sellers, and manage commissions.',
+  },
+  {
     id: 'orders:read',
     label: 'Orders Read',
-    description: 'Inspect customer order details and shipping manifests.',
+    description: 'Inspect customer order details, customer directory, and shipping manifests.',
   },
   {
     id: 'orders:fulfill',
@@ -80,6 +90,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<RoleId, Permission[]> = {
     'catalog:write',
     'pricing:write',
     'offers:manage',
+    'campaigns:manage',
+    'brands:manage',
     'channels:manage',
   ],
   support_specialist: ['catalog:read', 'orders:read', 'orders:fulfill', 'orders:refund'],
@@ -105,9 +117,18 @@ export function hasPermission(
   return employee.permissions.includes(permission);
 }
 
+export type StudioTabId =
+  | 'overview'
+  | 'catalog'
+  | 'campaigns'
+  | 'brands'
+  | 'orders'
+  | 'suppliers'
+  | 'team';
+
 export function canAccessStudioTab(
   employee: EmployeeAccount | null | undefined,
-  tab: 'overview' | 'catalog' | 'offers' | 'orders' | 'suppliers' | 'team'
+  tab: StudioTabId
 ): boolean {
   if (!employee || !employee.active) return false;
   switch (tab) {
@@ -115,8 +136,14 @@ export function canAccessStudioTab(
       return hasPermission(employee, 'analytics:view') || hasPermission(employee, 'channels:manage');
     case 'catalog':
       return hasPermission(employee, 'catalog:read') || hasPermission(employee, 'catalog:write');
-    case 'offers':
-      return hasPermission(employee, 'offers:manage') || hasPermission(employee, 'catalog:read');
+    case 'campaigns':
+      return (
+        hasPermission(employee, 'offers:manage') ||
+        hasPermission(employee, 'campaigns:manage') ||
+        hasPermission(employee, 'catalog:read')
+      );
+    case 'brands':
+      return hasPermission(employee, 'brands:manage') || hasPermission(employee, 'catalog:read');
     case 'orders':
       return hasPermission(employee, 'orders:read') || hasPermission(employee, 'orders:fulfill');
     case 'suppliers':

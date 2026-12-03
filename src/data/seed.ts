@@ -1,10 +1,17 @@
 import type {
   AuditLogEntry,
+  Brand,
+  BrandApplication,
+  Bundle,
+  Campaign,
+  CartRewardTier,
   ChannelConfig,
+  CustomerProfile,
   EmployeeAccount,
   Offer,
   Order,
   Product,
+  StockMovement,
   StorePersistedState,
   Supplier,
 } from '../types/store';
@@ -13,10 +20,104 @@ import { ROLE_DEFAULT_PERMISSIONS } from '../lib/permissions';
 export const HERO_CAMPAIGN_IMAGE =
   '/src/assets/images/hero_flagship_atelier_1796229090053.jpg';
 
+export const SEED_BRANDS: Brand[] = [
+  {
+    id: 'brand-apnaezee',
+    slug: 'apnaezee-atelier',
+    name: 'ApnaEzee Atelier',
+    tagline: 'Precision desktop architecture & daily carry engineered in small runs.',
+    story:
+      'Our flagship in-house studio designs CNC-milled workspace hardware, balanced task lighting, and ballistic travel carry built for multi-decade service.',
+    tier: 'IN_HOUSE',
+    status: 'ACTIVE',
+    origin: 'San Francisco & Munich',
+    commissionBps: 0,
+    contactEmail: 'atelier@apnaezeestore.com',
+    createdAt: '2026-01-10T09:00:00.000Z',
+  },
+  {
+    id: 'brand-apnaezee-home',
+    slug: 'kuro-ceramics',
+    name: 'Kuro & Tajimi Lab',
+    tagline: 'Volcanic stoneware and precision extraction instruments.',
+    story:
+      'Hand-thrown Gifu ceramics paired with aerospace weighing transducers crafted exclusively for ApnaEzee Homeware.',
+    tier: 'IN_HOUSE',
+    status: 'ACTIVE',
+    origin: 'Gifu, Japan',
+    commissionBps: 0,
+    contactEmail: 'homeware@apnaezeestore.com',
+    createdAt: '2026-02-04T09:00:00.000Z',
+  },
+  {
+    id: 'brand-auralis',
+    slug: 'auralis-acoustics',
+    name: 'Auralis Acoustics',
+    tagline: 'Neutral beryllium acoustic transducers & studio amplification.',
+    story:
+      'Independent Copenhagen electro-acoustic lab partnering with ApnaEzeeStore for flagship reference headphones and GaN power blocks.',
+    tier: 'PARTNER',
+    status: 'ACTIVE',
+    origin: 'Copenhagen, Denmark',
+    commissionBps: 1400,
+    contactEmail: 'partners@auralis-audio.dk',
+    createdAt: '2026-03-18T11:30:00.000Z',
+  },
+  {
+    id: 'brand-nordic-time',
+    slug: 'aether-horology',
+    name: 'Aether Horology',
+    tagline: 'Regulated field chronographs in brushed 316L steel & sapphire.',
+    story:
+      'Small-lot mechanical-quartz tool watches assembled to 100m resistance standards and distributed exclusively through curated drops.',
+    tier: 'PARTNER',
+    status: 'ACTIVE',
+    origin: 'Biel, Switzerland',
+    commissionBps: 1600,
+    contactEmail: 'concierge@aetherhorology.ch',
+    createdAt: '2026-05-02T14:00:00.000Z',
+  },
+];
+
+export const SEED_BRAND_APPLICATIONS: BrandApplication[] = [
+  {
+    id: 'app-kanso-studio',
+    brandName: 'Kanso Tactile Studio',
+    contactName: 'Kenji Takahashi',
+    contactEmail: 'kenji@kansotactile.jp',
+    contactPhone: '+81 3 5550 1982',
+    websiteUrl: 'https://kansotactile.jp',
+    categoryFocus: 'Workspace',
+    catalogSize: 6,
+    pitch:
+      'Milled brass mechanical keypads, anodized fountain pens, and modular magnetic cable anchors produced in Kyoto batches of 150.',
+    status: 'SUBMITTED',
+    createdAt: '2026-12-01T08:40:00.000Z',
+  },
+  {
+    id: 'app-vespera-carry',
+    brandName: 'Vespera Technical Carry',
+    contactName: 'Clara Lindqvist',
+    contactEmail: 'clara@vesperacarry.se',
+    contactPhone: '+46 8 5012 4401',
+    websiteUrl: 'https://vesperacarry.se',
+    categoryFocus: 'Carry & Travel',
+    catalogSize: 4,
+    pitch:
+      'Recycled Dyneema slings and modular camera cubes engineered for zero-bulk urban transit.',
+    status: 'IN_REVIEW',
+    reviewNote: 'Inspecting textile weather-seal lab report before retail pricing alignment.',
+    reviewedByName: 'Liam Thorne',
+    reviewedAt: '2026-12-02T07:20:00.000Z',
+    createdAt: '2026-11-28T16:15:00.000Z',
+  },
+];
+
 export const SEED_PRODUCTS: Product[] = [
   {
     id: 'prod-monolith-headphones',
     slug: 'auralis-m1-reference-headphones',
+    brandId: 'brand-auralis',
     name: 'Auralis M1 Reference Headphones',
     subtitle: '40mm beryllium drivers with CNC-machined aluminum yokes',
     category: 'Audio & Tech',
@@ -54,6 +155,7 @@ export const SEED_PRODUCTS: Product[] = [
   {
     id: 'prod-kuro-carafe',
     slug: 'kuro-stoneware-pour-over-set',
+    brandId: 'brand-apnaezee-home',
     name: 'Kuro Stoneware Carafe & Cup',
     subtitle: 'High-fired volcanic stoneware with hand-turned walnut handle',
     category: 'Homeware',
@@ -90,6 +192,7 @@ export const SEED_PRODUCTS: Product[] = [
   {
     id: 'prod-transit-pack',
     slug: 'transit-24l-ballistic-pack',
+    brandId: 'brand-apnaezee',
     name: 'Transit 24L Studio Pack',
     subtitle: '1680D ballistic nylon with full-grain bridle leather base',
     category: 'Carry & Travel',
@@ -127,6 +230,7 @@ export const SEED_PRODUCTS: Product[] = [
   {
     id: 'prod-cantilever-lamp',
     slug: 'solis-cantilever-task-lamp',
+    brandId: 'brand-apnaezee',
     name: 'Solis Cantilever Task Lamp',
     subtitle: 'Precision friction-hinge aluminum arm with CRI 97 optical LED',
     category: 'Workspace',
@@ -163,6 +267,7 @@ export const SEED_PRODUCTS: Product[] = [
   {
     id: 'prod-aether-chrono',
     slug: 'aether-field-chronograph-39',
+    brandId: 'brand-nordic-time',
     name: 'Aether Field Chronograph 39',
     subtitle: 'Brushed 316L steel case, double-domed sapphire, 100m resistance',
     category: 'Carry & Travel',
@@ -200,10 +305,12 @@ export const SEED_PRODUCTS: Product[] = [
   {
     id: 'prod-precision-scale',
     slug: 'modulus-01g-atelier-scale',
+    brandId: 'brand-apnaezee-home',
     name: 'Modulus 0.1g Atelier Scale',
     subtitle: 'Machined aluminum weighing deck with hidden micro-LED readout',
     category: 'Homeware',
     price: 145,
+    imageUrl: '/src/assets/images/product_precision_scale_1796317152870.jpg',
     svgVisualKey: 'scale',
     editorialNote:
       'Instant 20ms load-cell stabilization with dual-timer mode for espresso extraction, tea ceremony, and lab prep.',
@@ -236,10 +343,12 @@ export const SEED_PRODUCTS: Product[] = [
   {
     id: 'prod-monolith-dock',
     slug: 'datum-thunderbolt-desk-dock',
+    brandId: 'brand-auralis',
     name: 'Datum 140W Desk Dock',
     subtitle: 'Weighted solid brass-core charging hub with 4× USB-C PD ports',
     category: 'Audio & Tech',
     price: 165,
+    imageUrl: '/src/assets/images/product_desk_dock_1796317153085.jpg',
     svgVisualKey: 'dock',
     editorialNote:
       'GaN power architecture milled into a single 920g desk anchor so cables never pull off the surface.',
@@ -264,10 +373,12 @@ export const SEED_PRODUCTS: Product[] = [
   {
     id: 'prod-slate-desk-tray',
     slug: 'plinth-valet-desk-organizer',
+    brandId: 'brand-apnaezee',
     name: 'Plinth Milled Valet Tray',
     subtitle: 'Solid architectural aluminum desk tray with merino wool liner',
     category: 'Workspace',
     price: 88,
+    imageUrl: '/src/assets/images/product_valet_tray_1796317153851.jpg',
     svgVisualKey: 'tray',
     editorialNote:
       'Designed to organize everyday instruments, fountain pens, and watches with zero surface clatter.',
@@ -296,6 +407,85 @@ export const SEED_PRODUCTS: Product[] = [
         sku: 'AEZ-WRK-08B',
       },
     ],
+  },
+];
+
+export const SEED_CAMPAIGNS: Campaign[] = [
+  {
+    id: 'camp-winter-drop',
+    slug: 'winter-atelier-drop-2026',
+    name: 'Winter Atelier Release',
+    type: 'SEASONAL',
+    headline: '10% Studio Privilege on selected architectural workspace & travel pieces',
+    discountType: 'percentage',
+    discountValue: 10,
+    startsAt: '2026-11-15T00:00:00.000Z',
+    endsAt: '2027-02-28T23:59:59.000Z',
+    published: true,
+    productIds: ['prod-transit-pack', 'prod-cantilever-lamp'],
+    dealStockCap: 40,
+    dealSold: 14,
+  },
+  {
+    id: 'camp-festive-horology',
+    slug: 'horology-collectors-preview',
+    name: 'Collectors Horology Run',
+    type: 'FLASH',
+    headline: '$40 collector allocation off the Aether Field Chronograph',
+    discountType: 'fixed',
+    discountValue: 40,
+    startsAt: '2026-11-25T00:00:00.000Z',
+    endsAt: '2027-01-20T23:59:59.000Z',
+    published: false,
+    productIds: ['prod-aether-chrono'],
+    dealStockCap: 15,
+    dealSold: 6,
+  },
+];
+
+export const SEED_BUNDLES: Bundle[] = [
+  {
+    id: 'bundle-architect-desk',
+    slug: 'architects-desk-build',
+    title: "Architect's Desk Build",
+    subtitle: 'Datum 140W Desk Dock paired with Plinth Milled Valet Tray.',
+    discountPercent: 12,
+    active: true,
+    items: [
+      { productId: 'prod-monolith-dock', variantId: 'var-dock-titanium', quantity: 1 },
+      { productId: 'prod-slate-desk-tray', variantId: 'var-tray-graphite', quantity: 1 },
+    ],
+  },
+  {
+    id: 'bundle-morning-ritual',
+    slug: 'morning-extraction-ritual',
+    title: 'Morning Extraction Set',
+    subtitle: 'Kuro Stoneware Carafe & Cup combined with Modulus 0.1g Scale.',
+    discountPercent: 10,
+    active: true,
+    items: [
+      { productId: 'prod-kuro-carafe', variantId: 'var-kuro-charcoal', quantity: 1 },
+      { productId: 'prod-precision-scale', variantId: 'var-scale-black', quantity: 1 },
+    ],
+  },
+];
+
+export const SEED_REWARD_TIERS: CartRewardTier[] = [
+  {
+    id: 'tier-free-ship',
+    threshold: 150,
+    rewardType: 'free_shipping',
+    rewardValue: 0,
+    label: 'Complimentary Insured Express Shipping',
+    active: true,
+  },
+  {
+    id: 'tier-privilege-10',
+    threshold: 420,
+    rewardType: 'percent_off',
+    rewardValue: 10,
+    label: '10% Atelier Collector Tier Privilege',
+    active: true,
   },
 ];
 
@@ -358,6 +548,7 @@ export const SEED_ORDERS: Order[] = [
     items: [
       {
         productId: 'prod-monolith-headphones',
+        brandId: 'brand-auralis',
         productName: 'Auralis M1 Reference Headphones',
         variantId: 'var-m1-obsidian',
         variantLabel: 'Matte Obsidian',
@@ -367,6 +558,7 @@ export const SEED_ORDERS: Order[] = [
       },
       {
         productId: 'prod-slate-desk-tray',
+        brandId: 'brand-apnaezee',
         productName: 'Plinth Milled Valet Tray',
         variantId: 'var-tray-graphite',
         variantLabel: 'Graphite & Charcoal Felt',
@@ -375,7 +567,32 @@ export const SEED_ORDERS: Order[] = [
         quantity: 1,
       },
     ],
+    events: [
+      {
+        id: 'evt-1042-1',
+        status: 'Confirmed',
+        note: 'Order placed via Card',
+        actorName: 'Aarav Mehta',
+        createdAt: '2026-11-29T10:15:00.000Z',
+      },
+      {
+        id: 'evt-1042-2',
+        status: 'Packed',
+        note: 'Quality inspection & protective sleeve sealed',
+        actorName: 'Nadia Patel',
+        createdAt: '2026-11-30T11:30:00.000Z',
+      },
+      {
+        id: 'evt-1042-3',
+        status: 'In Transit',
+        note: 'Handed to DHL Express (AZX1042892US)',
+        actorName: 'Nadia Patel',
+        createdAt: '2026-12-01T14:20:00.000Z',
+      },
+    ],
     subtotal: 428,
+    bundleDiscountAmount: 0,
+    tierDiscountAmount: 0,
     discountAmount: 64.2,
     promoCode: 'EZEE15',
     shippingCost: 0,
@@ -402,6 +619,7 @@ export const SEED_ORDERS: Order[] = [
     items: [
       {
         productId: 'prod-cantilever-lamp',
+        brandId: 'brand-apnaezee',
         productName: 'Solis Cantilever Task Lamp',
         variantId: 'var-lamp-silver',
         variantLabel: 'Raw Anodized Silver',
@@ -410,7 +628,25 @@ export const SEED_ORDERS: Order[] = [
         quantity: 1,
       },
     ],
+    events: [
+      {
+        id: 'evt-1043-1',
+        status: 'Confirmed',
+        note: 'Order placed via Companion API',
+        actorName: 'Elena Vance',
+        createdAt: '2026-11-30T16:40:00.000Z',
+      },
+      {
+        id: 'evt-1043-2',
+        status: 'Packed',
+        note: 'Awaiting courier pickup window',
+        actorName: 'Nadia Patel',
+        createdAt: '2026-12-01T09:10:00.000Z',
+      },
+    ],
     subtotal: 295,
+    bundleDiscountAmount: 0,
+    tierDiscountAmount: 0,
     discountAmount: 0,
     shippingCost: 0,
     total: 295,
@@ -436,6 +672,7 @@ export const SEED_ORDERS: Order[] = [
     items: [
       {
         productId: 'prod-kuro-carafe',
+        brandId: 'brand-apnaezee-home',
         productName: 'Kuro Stoneware Carafe & Cup',
         variantId: 'var-kuro-charcoal',
         variantLabel: 'Charcoal Glaze',
@@ -444,7 +681,18 @@ export const SEED_ORDERS: Order[] = [
         quantity: 1,
       },
     ],
+    events: [
+      {
+        id: 'evt-1044-1',
+        status: 'Confirmed',
+        note: 'Order placed via Cash on Delivery',
+        actorName: 'Rohan Kapoor',
+        createdAt: '2026-12-01T11:05:00.000Z',
+      },
+    ],
     subtotal: 118,
+    bundleDiscountAmount: 0,
+    tierDiscountAmount: 0,
     discountAmount: 25,
     promoCode: 'WELCOME25',
     shippingCost: 14,
@@ -471,6 +719,7 @@ export const SEED_ORDERS: Order[] = [
     items: [
       {
         productId: 'prod-aether-chrono',
+        brandId: 'brand-nordic-time',
         productName: 'Aether Field Chronograph 39',
         variantId: 'var-watch-slate',
         variantLabel: 'Slate Cordura',
@@ -479,13 +728,84 @@ export const SEED_ORDERS: Order[] = [
         quantity: 1,
       },
     ],
+    events: [
+      {
+        id: 'evt-1045-1',
+        status: 'Confirmed',
+        note: 'Order placed via Social Catalog',
+        actorName: 'Maya Lin',
+        createdAt: '2026-11-24T14:20:00.000Z',
+      },
+      {
+        id: 'evt-1045-2',
+        status: 'Delivered',
+        note: 'Signed on reception desk',
+        actorName: 'Courier',
+        createdAt: '2026-11-28T18:00:00.000Z',
+      },
+    ],
     subtotal: 460,
+    bundleDiscountAmount: 0,
+    tierDiscountAmount: 0,
     discountAmount: 50,
     promoCode: 'STUDIO50',
     shippingCost: 0,
     total: 410,
     trackingCode: 'AZX1045892US',
     channel: 'social',
+  },
+];
+
+export const SEED_CUSTOMER_PROFILE: CustomerProfile = {
+  id: 'cust-aarav',
+  name: 'Aarav Mehta',
+  email: 'aarav.mehta@example.com',
+  phone: '+1 415 890 3412',
+  defaultAddress: {
+    fullName: 'Aarav Mehta',
+    email: 'aarav.mehta@example.com',
+    phone: '+1 415 890 3412',
+    street: '418 Valencia St, Apt 4B',
+    city: 'San Francisco',
+    postalCode: '94103',
+  },
+  wishlistProductIds: ['prod-cantilever-lamp', 'prod-aether-chrono'],
+  createdAt: '2026-09-12T10:00:00.000Z',
+};
+
+export const SEED_STOCK_MOVEMENTS: StockMovement[] = [
+  {
+    id: 'mov-seed-1',
+    productId: 'prod-kuro-carafe',
+    variantId: 'var-kuro-charcoal',
+    sku: 'AEZ-HOM-02A',
+    delta: 20,
+    reason: 'RECEIVED',
+    note: 'Tajimi batch #48 kiln delivery',
+    actorName: 'Nadia Patel',
+    createdAt: '2026-11-26T09:00:00.000Z',
+  },
+  {
+    id: 'mov-seed-2',
+    productId: 'prod-monolith-headphones',
+    variantId: 'var-m1-obsidian',
+    sku: 'AEZ-AUD-01A',
+    delta: -1,
+    reason: 'SOLD',
+    note: 'Allocated to order AEZ-1042',
+    actorName: 'Aarav Mehta',
+    createdAt: '2026-11-29T10:15:00.000Z',
+  },
+  {
+    id: 'mov-seed-3',
+    productId: 'prod-aether-chrono',
+    variantId: 'var-watch-obsidian',
+    sku: 'AEZ-CRY-05B',
+    delta: -2,
+    reason: 'ADJUSTMENT',
+    note: 'Reserved for editorial press photography loan',
+    actorName: 'Liam Thorne',
+    createdAt: '2026-12-01T12:10:00.000Z',
   },
 ];
 
@@ -577,7 +897,7 @@ export const SEED_CHANNELS: ChannelConfig[] = [
   {
     id: 'web',
     name: 'Web Flagship Storefront',
-    description: 'Primary direct-to-consumer Next.js web storefront & checkout.',
+    description: 'Primary direct-to-consumer web storefront & checkout.',
     enabled: true,
     endpointHint: 'https://apnaezeestore.com',
     lastSyncedAt: '2026-12-02T08:25:00.000Z',
@@ -585,7 +905,7 @@ export const SEED_CHANNELS: ChannelConfig[] = [
   {
     id: 'mobile_api',
     name: 'iOS & Android Companion API',
-    description: 'Headless REST/GraphQL catalog and push-notification order feed.',
+    description: 'Headless REST catalog and push-notification order feed.',
     enabled: true,
     endpointHint: '/api/v1/mobile/catalog',
     lastSyncedAt: '2026-12-02T08:24:00.000Z',
@@ -593,7 +913,7 @@ export const SEED_CHANNELS: ChannelConfig[] = [
   {
     id: 'social',
     name: 'Social Commerce Catalog',
-    description: 'Automated product tagging for Instagram Shop & editorial drops.',
+    description: 'Automated product tagging for editorial drops.',
     enabled: true,
     endpointHint: '/api/v1/feeds/social-xml',
     lastSyncedAt: '2026-12-02T08:10:00.000Z',
@@ -622,8 +942,8 @@ export const SEED_AUDIT_LOG: AuditLogEntry[] = [
     timestamp: '2026-12-01T19:40:00.000Z',
     actorName: 'Liam Thorne',
     actorRole: 'merchandiser',
-    action: 'Updated Solis Cantilever Task Lamp seasonal release tag',
-    target: 'AEZ-WRK-04A',
+    action: 'Published Winter Atelier Release campaign allocation',
+    target: 'winter-atelier-drop-2026',
   },
   {
     id: 'aud-3',
@@ -636,9 +956,16 @@ export const SEED_AUDIT_LOG: AuditLogEntry[] = [
 ];
 
 export const INITIAL_STORE_STATE: StorePersistedState = {
+  brands: SEED_BRANDS,
+  brandApplications: SEED_BRAND_APPLICATIONS,
   products: SEED_PRODUCTS,
+  campaigns: SEED_CAMPAIGNS,
+  bundles: SEED_BUNDLES,
+  rewardTiers: SEED_REWARD_TIERS,
   offers: SEED_OFFERS,
   orders: SEED_ORDERS,
+  customerProfile: SEED_CUSTOMER_PROFILE,
+  stockMovements: SEED_STOCK_MOVEMENTS,
   employees: SEED_EMPLOYEES,
   suppliers: SEED_SUPPLIERS,
   channels: SEED_CHANNELS,

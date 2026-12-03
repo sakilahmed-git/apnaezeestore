@@ -78,10 +78,10 @@ export function TeamRbacManager({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-semibold text-[#111110]">
+          <h2 className="font-serif text-2xl font-semibold text-[#111111]">
             Employee Accounts &amp; Granular Access Control
           </h2>
-          <p className="text-xs text-[#575652] mt-0.5">
+          <p className="text-xs text-[#52525B] mt-0.5">
             Provision individual employee credentials and define exact module permissions as your organization scales.
           </p>
         </div>
@@ -90,7 +90,7 @@ export function TeamRbacManager({
           type="button"
           disabled={!canManageTeam}
           onClick={() => setShowCreate((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-4 h-[40px] rounded-lg bg-[#1D4ED8] text-white text-xs font-semibold whitespace-nowrap shrink-0 hover:bg-[#1E40AF] disabled:bg-[#B5B5AE] disabled:cursor-not-allowed cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 h-[40px] rounded-full bg-[#111111] text-white text-xs font-semibold whitespace-nowrap shrink-0 hover:bg-[#27272A] disabled:bg-[#E4E4E7] disabled:text-[#71717A] disabled:cursor-not-allowed cursor-pointer"
         >
           {!canManageTeam ? (
             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
@@ -104,14 +104,14 @@ export function TeamRbacManager({
       {showCreate && canManageTeam && (
         <form
           onSubmit={handleCreateSubmit}
-          className="bg-white border border-[#E3E3DE] rounded-xl p-5 space-y-4"
+          className="bg-white border border-[#E6E4DD] rounded-2xl p-5 space-y-4"
         >
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#6E6D68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B45309]">
             Create Employee Credentials
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div>
-              <label htmlFor="emp-name" className="block text-xs font-medium mb-1">
+              <label htmlFor="emp-name" className="block text-xs font-medium text-[#52525B] mb-1">
                 Full Name
               </label>
               <input
@@ -121,11 +121,11 @@ export function TeamRbacManager({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Maya Kapoor"
-                className="w-full h-[40px] px-3 rounded-lg border border-[#D8D8D2] text-xs"
+                className="w-full h-[40px] px-3 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] text-xs text-[#111111] placeholder:text-[#71717A]"
               />
             </div>
             <div>
-              <label htmlFor="emp-email" className="block text-xs font-medium mb-1">
+              <label htmlFor="emp-email" className="block text-xs font-medium text-[#52525B] mb-1">
                 Work Email
               </label>
               <input
@@ -135,11 +135,11 @@ export function TeamRbacManager({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="maya@apnaezeestore.com"
-                className="w-full h-[40px] px-3 rounded-lg border border-[#D8D8D2] text-xs"
+                className="w-full h-[40px] px-3 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] text-xs text-[#111111] placeholder:text-[#71717A]"
               />
             </div>
             <div>
-              <label htmlFor="emp-title" className="block text-xs font-medium mb-1">
+              <label htmlFor="emp-title" className="block text-xs font-medium text-[#52525B] mb-1">
                 Job Title
               </label>
               <input
@@ -148,18 +148,18 @@ export function TeamRbacManager({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Catalog Specialist"
-                className="w-full h-[40px] px-3 rounded-lg border border-[#D8D8D2] text-xs"
+                className="w-full h-[40px] px-3 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] text-xs text-[#111111] placeholder:text-[#71717A]"
               />
             </div>
             <div>
-              <label htmlFor="emp-role" className="block text-xs font-medium mb-1">
+              <label htmlFor="emp-role" className="block text-xs font-medium text-[#52525B] mb-1">
                 Role Template
               </label>
               <select
                 id="emp-role"
                 value={role}
                 onChange={(e) => handleRoleChange(e.target.value as RoleId)}
-                className="w-full h-[40px] px-3 rounded-lg border border-[#D8D8D2] text-xs bg-white"
+                className="w-full h-[40px] px-3 rounded-xl border border-[#D4D2CA] text-xs bg-[#F8F7F4] text-[#111111]"
               >
                 <option value="operations_lead">Operations Lead</option>
                 <option value="merchandiser">Catalog Merchandiser</option>
@@ -168,7 +168,7 @@ export function TeamRbacManager({
               </select>
             </div>
             <div>
-              <label htmlFor="emp-passcode" className="block text-xs font-medium mb-1">
+              <label htmlFor="emp-passcode" className="block text-xs font-medium text-[#52525B] mb-1">
                 Login PIN
               </label>
               <input
@@ -178,13 +178,13 @@ export function TeamRbacManager({
                 maxLength={8}
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
-                className="w-full h-[40px] px-3 rounded-lg border border-[#D8D8D2] font-mono text-xs"
+                className="w-full h-[40px] px-3 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] font-mono text-xs text-[#111111]"
               />
             </div>
           </div>
 
           <div>
-            <p className="text-xs font-medium text-[#111110] mb-2">
+            <p className="text-xs font-medium text-[#111111] mb-2">
               Initial Module Permissions
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -193,7 +193,7 @@ export function TeamRbacManager({
                 return (
                   <label
                     key={perm.id}
-                    className="flex items-start gap-2 p-2.5 rounded-lg border border-[#E3E3DE] text-xs cursor-pointer hover:bg-[#FAF9F7]"
+                    className="flex items-start gap-2 p-2.5 rounded-xl border border-[#E6E4DD] bg-[#F8F7F4] text-xs cursor-pointer hover:border-[#C5C2B8]"
                   >
                     <input
                       type="checkbox"
@@ -205,11 +205,11 @@ export function TeamRbacManager({
                             : [...prev, perm.id]
                         )
                       }
-                      className="mt-0.5 accent-[#1D4ED8]"
+                      className="mt-0.5 accent-[#111111]"
                     />
                     <span>
-                      <strong className="block text-[#111110]">{perm.label}</strong>
-                      <span className="text-[11px] text-[#6E6D68]">{perm.id}</span>
+                      <strong className="block text-[#111111]">{perm.label}</strong>
+                      <span className="text-[11px] text-[#71717A]">{perm.id}</span>
                     </span>
                   </label>
                 );
@@ -220,14 +220,14 @@ export function TeamRbacManager({
           <div className="flex items-center gap-2.5">
             <button
               type="submit"
-              className="px-4 h-[38px] rounded-lg bg-[#111110] text-white text-xs font-semibold cursor-pointer"
+              className="px-5 h-[38px] rounded-full bg-[#111111] hover:bg-[#27272A] text-white text-xs font-semibold cursor-pointer"
             >
               Create Account
             </button>
             <button
               type="button"
               onClick={() => setShowCreate(false)}
-              className="px-4 h-[38px] rounded-lg border border-[#D8D8D2] text-xs font-medium text-[#575652] cursor-pointer"
+              className="px-4 h-[38px] rounded-full border border-[#D4D2CA] text-xs font-medium text-[#52525B] hover:text-[#111111] cursor-pointer"
             >
               Cancel
             </button>
@@ -236,8 +236,7 @@ export function TeamRbacManager({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Directory List */}
-        <div className="lg:col-span-5 bg-white border border-[#E3E3DE] rounded-xl divide-y divide-[#EFEFEA]">
+        <div className="lg:col-span-5 bg-white border border-[#E6E4DD] rounded-2xl divide-y divide-[#ECEAE3] overflow-hidden">
           {employees.map((emp) => {
             const isInspected = inspectedEmployee?.id === emp.id;
             const isCurrentUser = activeEmployee.id === emp.id;
@@ -245,7 +244,7 @@ export function TeamRbacManager({
               <div
                 key={emp.id}
                 className={`p-4 flex items-center justify-between gap-3 transition-colors ${
-                  isInspected ? 'bg-[#F4F7FF]' : 'hover:bg-[#FAF9F7]'
+                  isInspected ? 'bg-[#F8F7F4]' : 'hover:bg-[#FBFBF9]'
                 }`}
               >
                 <button
@@ -254,19 +253,19 @@ export function TeamRbacManager({
                   className="text-left min-w-0 flex-1 cursor-pointer"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-[#111110] truncate">
+                    <span className="text-sm font-semibold text-[#111111] truncate">
                       {emp.name}
                     </span>
                     {isCurrentUser && (
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                      <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#1D4ED8]">
                         Active Session
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#6E6D68] truncate">
+                  <p className="text-xs text-[#71717A] truncate">
                     {ROLE_LABELS[emp.role]} · {emp.email}
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-[#575652]">
+                  <p className="mt-1 font-mono text-[11px] text-[#52525B]">
                     PIN: {emp.passcode} · {emp.permissions.length} permissions ·{' '}
                     {emp.active ? 'Enabled' : 'Suspended'}
                   </p>
@@ -276,7 +275,7 @@ export function TeamRbacManager({
                   type="button"
                   disabled={!emp.active || isCurrentUser}
                   onClick={() => onSwitchOperator(emp.id)}
-                  className="px-3 h-[34px] rounded-lg border border-[#D8D8D2] bg-white text-[11px] font-semibold text-[#111110] hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-3 h-[34px] rounded-full border border-[#D4D2CA] bg-white text-[11px] font-semibold text-[#111111] hover:border-[#111111] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {isCurrentUser ? 'Current' : 'Impersonate'}
                 </button>
@@ -285,20 +284,19 @@ export function TeamRbacManager({
           })}
         </div>
 
-        {/* Granular Permission Matrix Editor */}
         {inspectedEmployee && (
-          <div className="lg:col-span-7 bg-white border border-[#E3E3DE] rounded-xl p-5 space-y-5">
-            <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#ECECE7]">
+          <div className="lg:col-span-7 bg-white border border-[#E6E4DD] rounded-2xl p-5 space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#E6E4DD]">
               <div>
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
-                  <h3 className="font-display text-base font-semibold text-[#111110]">
+                  <h3 className="font-display text-base font-semibold text-[#111111]">
                     {inspectedEmployee.name}
                   </h3>
                 </div>
-                <p className="text-xs text-[#575652] mt-0.5">
+                <p className="text-xs text-[#52525B] mt-0.5">
                   {inspectedEmployee.title} · {inspectedEmployee.email} · Login PIN{' '}
-                  <span className="font-mono">{inspectedEmployee.passcode}</span>
+                  <span className="font-mono text-[#B45309]">{inspectedEmployee.passcode}</span>
                 </p>
               </div>
 
@@ -307,10 +305,10 @@ export function TeamRbacManager({
                   type="button"
                   disabled={!canManageTeam}
                   onClick={() => onToggleEmployeeActive(inspectedEmployee.id)}
-                  className={`px-3.5 h-[36px] rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45 ${
+                  className={`px-3.5 h-[36px] rounded-full text-xs font-semibold cursor-pointer disabled:opacity-45 ${
                     inspectedEmployee.active
                       ? 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]'
-                      : 'bg-[#EEFDF3] text-[#15803D] border border-[#BBF7D0]'
+                      : 'bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]'
                   }`}
                 >
                   {inspectedEmployee.active ? 'Suspend Account' : 'Reactivate Account'}
@@ -319,7 +317,7 @@ export function TeamRbacManager({
             </div>
 
             {inspectedEmployee.role === 'owner' ? (
-              <div className="p-4 rounded-xl bg-[#F6F6F3] border border-[#E3E3DE] text-xs text-[#575652] flex items-center gap-2.5">
+              <div className="p-4 rounded-xl bg-[#F8F7F4] border border-[#E6E4DD] text-xs text-[#52525B] flex items-center gap-2.5">
                 <UserCheck className="w-4 h-4 text-[#1D4ED8] shrink-0" aria-hidden="true" />
                 <span>
                   Founder / Owner accounts carry irrevocable full platform permissions across all modules.
@@ -334,8 +332,8 @@ export function TeamRbacManager({
                       key={perm.id}
                       className={`p-3 rounded-xl border flex items-start gap-2.5 text-xs transition-colors ${
                         enabled
-                          ? 'border-[#1D4ED8]/35 bg-[#F4F7FF]'
-                          : 'border-[#E6E6E1] bg-white'
+                          ? 'border-[#111111] bg-[#F8F7F4]'
+                          : 'border-[#E6E4DD] bg-white'
                       } ${canManageTeam ? 'cursor-pointer' : 'opacity-70 cursor-not-allowed'}`}
                     >
                       <input
@@ -345,11 +343,11 @@ export function TeamRbacManager({
                         onChange={() =>
                           onToggleEmployeePermission(inspectedEmployee.id, perm.id)
                         }
-                        className="mt-0.5 accent-[#1D4ED8]"
+                        className="mt-0.5 accent-[#111111]"
                       />
                       <div>
-                        <p className="font-semibold text-[#111110]">{perm.label}</p>
-                        <p className="text-[11px] text-[#6E6D68] mt-0.5">
+                        <p className="font-semibold text-[#111111]">{perm.label}</p>
+                        <p className="text-[11px] text-[#71717A] mt-0.5">
                           {perm.description}
                         </p>
                       </div>
