@@ -13,17 +13,22 @@ export const ALL_PERMISSIONS: Array<{
   {
     id: 'catalog:read',
     label: 'Catalog Read',
-    description: 'Inspect product catalog, SKU variants, and stock counts.',
+    description: 'Inspect product catalog, departments, SKU variants, and stock counts.',
   },
   {
     id: 'catalog:write',
     label: 'Catalog & Stock Edit',
-    description: 'Create products, update descriptions, and adjust variant inventory.',
+    description: 'Create products, assign departments/collections, and adjust inventory.',
   },
   {
     id: 'pricing:write',
     label: 'Pricing Control',
-    description: 'Modify retail prices and compare-at valuations.',
+    description: 'Modify retail INR prices and compare-at valuations.',
+  },
+  {
+    id: 'content:manage',
+    label: 'Homepage & Collections CMS',
+    description: 'Edit hero slides, hotspots, announcement bar, and editorial lookbooks.',
   },
   {
     id: 'offers:manage',
@@ -33,7 +38,7 @@ export const ALL_PERMISSIONS: Array<{
   {
     id: 'campaigns:manage',
     label: 'Campaigns, Bundles & Rewards',
-    description: 'Publish seasonal drops, curated bundles, and tiered cart rewards.',
+    description: 'Publish seasonal/flash drops, curated bundles, and tiered cart rewards.',
   },
   {
     id: 'brands:manage',
@@ -42,7 +47,7 @@ export const ALL_PERMISSIONS: Array<{
   },
   {
     id: 'orders:read',
-    label: 'Orders Read',
+    label: 'Orders & Customers Read',
     description: 'Inspect customer order details, customer directory, and shipping manifests.',
   },
   {
@@ -53,7 +58,22 @@ export const ALL_PERMISSIONS: Array<{
   {
     id: 'orders:refund',
     label: 'Returns & Refunds',
-    description: 'Approve customer return requests and issue refunds.',
+    description: 'Approve customer return requests, restore stock, and issue refunds.',
+  },
+  {
+    id: 'shipping:manage',
+    label: 'Shipping & Delivery Config',
+    description: 'Configure standard/express delivery fees, thresholds, and courier SLAs.',
+  },
+  {
+    id: 'payments:manage',
+    label: 'Payment Gateway & COD Rules',
+    description: 'Configure UPI/Card gateway mode, Cash on Delivery limits, and COD fees.',
+  },
+  {
+    id: 'support:manage',
+    label: 'Support & Notifications',
+    description: 'Respond to customer support tickets and publish store notifications.',
   },
   {
     id: 'suppliers:manage',
@@ -81,6 +101,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<RoleId, Permission[]> = {
     'orders:read',
     'orders:fulfill',
     'orders:refund',
+    'shipping:manage',
     'suppliers:manage',
     'channels:manage',
   ],
@@ -89,12 +110,19 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<RoleId, Permission[]> = {
     'catalog:read',
     'catalog:write',
     'pricing:write',
+    'content:manage',
     'offers:manage',
     'campaigns:manage',
     'brands:manage',
     'channels:manage',
   ],
-  support_specialist: ['catalog:read', 'orders:read', 'orders:fulfill', 'orders:refund'],
+  support_specialist: [
+    'catalog:read',
+    'orders:read',
+    'orders:fulfill',
+    'orders:refund',
+    'support:manage',
+  ],
 };
 
 export const ROLE_LABELS: Record<RoleId, string> = {
@@ -120,9 +148,12 @@ export function hasPermission(
 export type StudioTabId =
   | 'overview'
   | 'catalog'
+  | 'content'
   | 'campaigns'
   | 'brands'
   | 'orders'
+  | 'customers'
+  | 'settings'
   | 'suppliers'
   | 'team';
 
@@ -136,6 +167,8 @@ export function canAccessStudioTab(
       return hasPermission(employee, 'analytics:view') || hasPermission(employee, 'channels:manage');
     case 'catalog':
       return hasPermission(employee, 'catalog:read') || hasPermission(employee, 'catalog:write');
+    case 'content':
+      return hasPermission(employee, 'content:manage') || hasPermission(employee, 'catalog:write');
     case 'campaigns':
       return (
         hasPermission(employee, 'offers:manage') ||
@@ -145,7 +178,19 @@ export function canAccessStudioTab(
     case 'brands':
       return hasPermission(employee, 'brands:manage') || hasPermission(employee, 'catalog:read');
     case 'orders':
-      return hasPermission(employee, 'orders:read') || hasPermission(employee, 'orders:fulfill');
+      return (
+        hasPermission(employee, 'orders:read') ||
+        hasPermission(employee, 'orders:fulfill') ||
+        hasPermission(employee, 'orders:refund')
+      );
+    case 'customers':
+      return hasPermission(employee, 'orders:read') || hasPermission(employee, 'support:manage');
+    case 'settings':
+      return (
+        hasPermission(employee, 'payments:manage') ||
+        hasPermission(employee, 'shipping:manage') ||
+        hasPermission(employee, 'channels:manage')
+      );
     case 'suppliers':
       return hasPermission(employee, 'suppliers:manage');
     case 'team':

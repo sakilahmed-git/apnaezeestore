@@ -1,206 +1,276 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Search, Tag, X } from 'lucide-react';
-import type { Offer, Product } from '../../types/store';
-import { formatCurrency } from '../../lib/pricing';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowRight, Search, TrendingUp, X } from 'lucide-react';
+import { useStore } from '../../context/StoreContext';
+import { formatINR, getProductDisplayPricing } from '../../lib/pricing';
 import { ProductVisual } from './ProductVisual';
 
-interface SearchOverlayProps {
-  isOpen: boolean;
-  products: Product[];
-  offers: Offer[];
-  onClose: () => void;
-  onSelectProduct: (product: Product) => void;
-  onApplyOfferCode: (code: string) => void;
-}
+const TRENDING_TERMS = [
+  'Overshirt',
+  'Kurta',
+  'Headphones',
+  'Sneaker',
+  'Keyboard',
+  'Parfum',
+  'Carafe',
+  'Gift Box',
+];
 
-const QUICK_SEARCH_CHIPS = ['Headphones', 'Carafe', 'Task Lamp', 'Chronograph', 'Desk Dock'];
-
-export function SearchOverlay({
-  isOpen,
-  products,
-  offers,
-  onClose,
-  onSelectProduct,
-  onApplyOfferCode,
-}: SearchOverlayProps) {
+export function SearchOverlay() {
+  const router = useRouter();
+  const { store, isSearchOpen, setIsSearchOpen } = useStore();
   const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
-    setQuery('');
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    if (isSearchOpen) {
+      setTimeout(() => inputRef.current?.focus(), 40);
+    } else {
+      setQuery('');
+    }
+  }, [isSearchOpen]);
+
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsSearchOpen(false);
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, onClose]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isSearchOpen, setIsSearchOpen]);
 
-  const matchedProducts = useMemo(() => {
-    const active = products.filter((p) => p.active);
-    const q = query.trim().toLowerCase();
-    if (!q) return active.slice(0, 5);
-    return active.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q) ||
-        p.subtitle.toLowerCase().includes(q) ||
-        p.variants.some((v) => v.sku.toLowerCase().includes(q))
-    );
-  }, [products, query]);
+  const normalized = query.trim().toLowerCase();
 
-  const matchedOffers = useMemo(() => {
-    const active = offers.filter((o) => o.active);
-    const q = query.trim().toLowerCase();
-    if (!q) return active.slice(0, 2);
-    return active.filter(
-      (o) =>
-        o.code.toLowerCase().includes(q) ||
-        o.title.toLowerCase().includes(q) ||
-        o.description.toLowerCase().includes(q)
-    );
-  }, [offers, query]);
+  const matchingBrands = useMemo(() => {
+    if (!normalized) return [];
+    return store.brands
+      .filter(
+        (b) =>
+          b.status === 'ACTIVE' &&
+          (b.name.toLowerCase().includes(normalized) ||
+            b.tagline.toLowerCase().includes(normalized))
+      )
+      .slice(0, 3);
+  }, [normalized, store.brands]);
 
-  if (!isOpen) return null;
+  const matchingDepts = useMemo(() => {
+    if (!normalized) return [];
+    return store.departments
+      .filter(
+        (d) =>
+          d.name.toLowerCase().includes(normalized) ||
+          d.subcategories.some((s) => s.toLowerCase().includes(normalized))
+      )
+      .slice(0, 3);
+  }, [normalized, store.departments]);
+
+  const matchingProducts = useMemo(() => {
+    const active = store.products.filter((p) => p.active);
+    if (!normalized) return active.slice(0, 5);
+    return active
+      .filter((p) => {
+        const brandName = store.brands.find((b) => b.id === p.brandId)?.name ?? '';
+        const text = `${p.name} ${p.subtitle} ${p.category} ${p.subcategory} ${brandName}`.toLowerCase();
+        return text.includes(normalized);
+      })
+      .slice(0, 6);
+  }, [normalized, store.brands, store.products]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    setIsSearchOpen(false);
+    router.push(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search');
+  };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-start justify-center p-4 md:pt-16"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Search store catalog and offers"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="w-full max-w-[680px] bg-white border border-[#E6E4DD] rounded-2xl shadow-2xl overflow-hidden text-[#111111]">
-        <div className="p-4 border-b border-[#E6E4DD] flex items-center gap-3">
-          <Search className="w-5 h-5 text-[#71717A] shrink-0" aria-hidden="true" />
-          <label htmlFor="global-search-input" className="sr-only">
-            Search ApnaEzeeStore
-          </label>
-          <input
-            id="global-search-input"
-            type="text"
-            autoFocus
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search headphones, carafe, watch, SKU, or offer code..."
-            className="flex-1 bg-transparent text-sm md:text-base text-[#111111] placeholder:text-[#71717A] focus:outline-none"
-          />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close search overlay"
-            className="w-9 h-9 rounded-full flex items-center justify-center text-[#52525B] hover:bg-[#F4F3EF] hover:text-[#111111] cursor-pointer"
+    <AnimatePresence>
+      {isSearchOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 bg-[#0F172A]/50 backdrop-blur-sm flex items-start justify-center pt-8 sm:pt-14 px-3 sm:px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search store catalog"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsSearchOpen(false);
+          }}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: -14, scale: 0.975 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="glass-surface w-full max-w-[740px] border border-white/70 rounded-2xl shadow-[0_24px_64px_rgba(15,23,42,0.22)] overflow-hidden text-[#0F172A]"
           >
-            <X className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Popular Search Suggestions */}
-        {!query && (
-          <div className="px-4 md:px-5 pt-3 pb-1 flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium text-[#71717A] mr-1">Popular:</span>
-            {QUICK_SEARCH_CHIPS.map((term) => (
+            <form onSubmit={handleSubmit} className="flex items-center gap-3 px-4 sm:px-5 py-3.5 bg-white/60 border-b border-[#E2E8F0]/80">
+              <Search className="w-5 h-5 text-[#1D4ED8] shrink-0" aria-hidden="true" />
+              <input
+                ref={inputRef}
+                type="text"
+                inputMode="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search electronics, fashion, footwear, gifts..."
+                className="flex-1 bg-transparent text-sm sm:text-base text-[#0F172A] placeholder-[#64748B] focus:outline-none"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  className="text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
               <button
-                key={term}
                 type="button"
-                onClick={() => setQuery(term)}
-                className="px-2.5 py-1 rounded-full bg-[#F4F3EF] hover:bg-[#EAE8E1] text-xs font-medium text-[#111111] cursor-pointer transition-colors"
+                onClick={() => setIsSearchOpen(false)}
+                aria-label="Close search"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-[#475569] hover:bg-[#F3F5F9] cursor-pointer"
               >
-                {term}
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
-            ))}
-          </div>
-        )}
+            </form>
 
-        <div className="max-h-[65vh] overflow-y-auto p-4 md:p-5 space-y-5">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
-              Objects ({matchedProducts.length})
-            </p>
-            {matchedProducts.length === 0 ? (
-              <p className="mt-2 text-sm text-[#52525B]">
-                No objects matched &ldquo;{query}&rdquo;.
-              </p>
-            ) : (
-              <ul className="mt-2.5 divide-y divide-[#ECEAE3]">
-                {matchedProducts.map((product) => (
-                  <li key={product.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSelectProduct(product);
-                        onClose();
-                      }}
-                      className="w-full py-2.5 px-2.5 rounded-xl hover:bg-[#F8F7F4] flex items-center justify-between gap-4 text-left cursor-pointer transition-colors"
+            <div className="p-4 sm:p-5 max-h-[68vh] overflow-y-auto space-y-5">
+              {!normalized && (
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-2.5 flex items-center gap-1.5">
+                    <TrendingUp className="w-3.5 h-3.5 text-[#1D4ED8]" aria-hidden="true" />
+                    Trending Searches
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {TRENDING_TERMS.map((term) => (
+                      <button
+                        key={term}
+                        type="button"
+                        onClick={() => setQuery(term)}
+                        className="h-8 px-3 rounded-lg bg-[#F3F5F9] border border-[#E2E8F0] hover:border-[#1D4ED8] text-xs font-semibold text-[#0F172A] cursor-pointer transition-colors"
+                      >
+                        {term}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {(matchingDepts.length > 0 || matchingBrands.length > 0) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-[#F1F5F9]">
+                  {matchingDepts.map((dept) => (
+                    <Link
+                      key={dept.slug}
+                      href={`/category/${dept.slug}`}
+                      onClick={() => setIsSearchOpen(false)}
+                      className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#1D4ED8] flex items-center justify-between"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-14 h-11 rounded-lg overflow-hidden shrink-0 border border-[#E6E4DD] bg-[#F4F3EF]">
-                          <ProductVisual
-                            product={product}
-                            zoomOnHover={false}
-                            className="w-full h-full"
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-[#111111] truncate">
-                            {product.name}
-                          </p>
-                          <p className="text-xs text-[#71717A] truncate">
-                            {product.category} · {product.variants[0]?.sku}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-mono text-sm font-semibold text-[#111111] tabular-nums">
-                          {formatCurrency(product.price)}
-                        </span>
-                        <ArrowRight className="w-4 h-4 text-[#71717A]" aria-hidden="true" />
-                      </div>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          {matchedOffers.length > 0 && (
-            <div className="pt-4 border-t border-[#E6E4DD]">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
-                Active Promo Codes
-              </p>
-              <div className="mt-2.5 space-y-2">
-                {matchedOffers.map((offer) => (
-                  <button
-                    key={offer.id}
-                    type="button"
-                    onClick={() => {
-                      onApplyOfferCode(offer.code);
-                      onClose();
-                    }}
-                    className="w-full p-3 rounded-xl bg-[#F8F7F4] hover:bg-[#F1EFE9] border border-[#E6E4DD] flex items-center justify-between gap-3 text-left cursor-pointer transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Tag className="w-4 h-4 text-[#B45309] shrink-0" aria-hidden="true" />
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#111111]">
-                          <span className="font-mono text-[#B45309]">{offer.code}</span> ·{' '}
-                          {offer.title}
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+                          Department
                         </p>
-                        <p className="text-xs text-[#52525B] truncate">{offer.description}</p>
+                        <p className="text-sm font-bold text-[#0F172A]">{dept.name}</p>
                       </div>
-                    </div>
-                    <span className="text-xs font-semibold text-[#1D4ED8] shrink-0">Apply</span>
-                  </button>
-                ))}
+                      <ArrowRight className="w-4 h-4 text-[#64748B]" aria-hidden="true" />
+                    </Link>
+                  ))}
+                  {matchingBrands.map((brand) => (
+                    <Link
+                      key={brand.id}
+                      href={`/brands/${brand.slug}`}
+                      onClick={() => setIsSearchOpen(false)}
+                      className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#EA580C] flex items-center justify-between"
+                    >
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#EA580C]">
+                          Verified Brand
+                        </p>
+                        <p className="text-sm font-bold text-[#0F172A]">{brand.name}</p>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-[#64748B]" aria-hidden="true" />
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              <div>
+                <div className="flex items-center justify-between mb-2.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
+                    {normalized ? `Results (${matchingProducts.length})` : 'Quick Picks'}
+                  </p>
+                  <Link
+                    href={query.trim() ? `/search?q=${encodeURIComponent(query.trim())}` : '/shop'}
+                    onClick={() => setIsSearchOpen(false)}
+                    className="text-xs font-bold text-[#1D4ED8] hover:underline"
+                  >
+                    View all →
+                  </Link>
+                </div>
+
+                {matchingProducts.length === 0 ? (
+                  <div className="py-8 text-center">
+                    <p className="text-sm font-semibold text-[#0F172A]">
+                      No products found for &ldquo;{query}&rdquo;
+                    </p>
+                    <p className="text-xs text-[#475569] mt-1">
+                      Try Overshirt, Headphones, Kurta, Sneakers, or Gifts.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[#E2E8F0]/60">
+                    {matchingProducts.map((product, idx) => {
+                      const pricing = getProductDisplayPricing(product, 0, store.campaigns);
+                      const brandName = store.brands.find((b) => b.id === product.brandId)?.name;
+                      return (
+                        <motion.div
+                          key={product.id}
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.16, delay: Math.min(idx * 0.025, 0.12) }}
+                        >
+                          <Link
+                            href={`/product/${product.slug}`}
+                            onClick={() => setIsSearchOpen(false)}
+                            className="flex items-center gap-3.5 py-2.5 hover:bg-white/75 rounded-xl px-2 transition-colors"
+                          >
+                            <div className="w-16 h-12 rounded-lg overflow-hidden shrink-0 border border-[#E2E8F0] bg-white">
+                              <ProductVisual product={product} zoomOnHover={false} className="w-full h-full" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475569] truncate">
+                                {brandName} · {product.subcategory}
+                              </p>
+                              <p className="font-display text-sm font-bold text-[#0F172A] truncate">
+                                {product.name}
+                              </p>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <p className="font-mono text-sm font-bold text-[#0F172A] tabular-nums">
+                                {formatINR(pricing.effectiveUnitPrice)}
+                              </p>
+                              {pricing.compareAtPrice && (
+                                <p className="font-mono text-[11px] text-[#94A3B8] line-through tabular-nums">
+                                  {formatINR(pricing.compareAtPrice)}
+                                </p>
+                              )}
+                            </div>
+                          </Link>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
-          )}
-        </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

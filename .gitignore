@@ -1,12 +1,7 @@
 node_modules/
-build/
-dist/
-coverage/
 .next/
-out/
+coverage/
 .DS_Store
 *.log
-.env
-.env.*
+.env*
 !.env.example
-.codegraph/

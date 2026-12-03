@@ -14,7 +14,7 @@ import type {
 } from '../../types/store';
 import {
   calculateBundleSubtotal,
-  formatCurrency,
+  formatINR,
   getCampaignRemainingUnits,
 } from '../../lib/pricing';
 import { hasPermission } from '../../lib/permissions';
@@ -27,10 +27,10 @@ interface CampaignsOffersManagerProps {
   products: Product[];
   activeEmployee: EmployeeAccount;
   onToggleCampaignPublished: (campaignId: string) => void;
-  onCreateCampaign: (campaign: Campaign) => void;
+  onCreateCampaign: (campaign: Omit<Campaign, 'id' | 'dealSold'>) => void;
   onToggleBundleActive: (bundleId: string) => void;
   onToggleRewardTierActive: (tierId: string) => void;
-  onCreateOffer: (offer: Offer) => void;
+  onCreateOffer: (offer: Omit<Offer, 'id' | 'redemptions'>) => void;
   onToggleOfferActive: (offerId: string) => void;
   onDeleteOffer: (offerId: string) => void;
 }
@@ -56,7 +56,7 @@ export function CampaignsOffersManager({
   const [showCampaignForm, setShowCampaignForm] = useState(false);
   const [campName, setCampName] = useState('');
   const [campType, setCampType] = useState<CampaignType>('SEASONAL');
-  const [campDiscountValue, setCampDiscountValue] = useState('12');
+  const [campDiscountValue, setCampDiscountValue] = useState('15');
   const [campStockCap, setCampStockCap] = useState('30');
   const [campProductId, setCampProductId] = useState(products[0]?.id ?? '');
 
@@ -65,17 +65,16 @@ export function CampaignsOffersManager({
   const [offerTitle, setOfferTitle] = useState('');
   const [offerType, setOfferType] = useState<OfferType>('percentage');
   const [offerValue, setOfferValue] = useState('10');
-  const [offerMinSpend, setOfferMinSpend] = useState('100');
+  const [offerMinSpend, setOfferMinSpend] = useState('3000');
 
   const handleCampaignSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canManageCampaigns || !campName.trim() || !campProductId) return;
-    const created: Campaign = {
-      id: `camp-${Date.now()}`,
+    onCreateCampaign({
       slug: campName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
       name: campName.trim(),
       type: campType,
-      headline: `${campDiscountValue}% seasonal pricing on curated release`,
+      headline: `${campDiscountValue}% promotional pricing on curated release`,
       discountType: 'percentage',
       discountValue: Math.max(1, Math.min(80, Number(campDiscountValue) || 10)),
       startsAt: new Date().toISOString(),
@@ -83,9 +82,7 @@ export function CampaignsOffersManager({
       published: true,
       productIds: [campProductId],
       dealStockCap: Math.max(1, Number(campStockCap) || 25),
-      dealSold: 0,
-    };
-    onCreateCampaign(created);
+    });
     setCampName('');
     setShowCampaignForm(false);
   };
@@ -93,21 +90,20 @@ export function CampaignsOffersManager({
   const handleOfferSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canManageOffers || !offerCode.trim() || !offerTitle.trim()) return;
-    const created: Offer = {
-      id: `offer-${Date.now()}`,
+    onCreateOffer({
       code: offerCode.trim().toUpperCase(),
       title: offerTitle.trim(),
       description: `${
-        offerType === 'percentage' ? `${offerValue}% off` : `$${offerValue} off`
-      } on orders of ${formatCurrency(Number(offerMinSpend) || 0)} or more.`,
+        offerType === 'percentage'
+          ? `${offerValue}% off`
+          : `${formatINR(Number(offerValue) || 0)} off`
+      } on orders of ${formatINR(Number(offerMinSpend) || 0)} or more.`,
       type: offerType,
       value: Math.max(1, Number(offerValue) || 10),
       minSubtotal: Math.max(0, Number(offerMinSpend) || 0),
       active: true,
       expiresAt: '2027-12-31T23:59:59.000Z',
-      redemptions: 0,
-    };
-    onCreateOffer(created);
+    });
     setOfferCode('');
     setOfferTitle('');
     setShowOfferForm(false);
@@ -115,22 +111,22 @@ export function CampaignsOffersManager({
 
   return (
     <div className="space-y-8">
-      {/* Seasonal Campaigns */}
+      {/* Campaigns */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-serif text-2xl font-semibold text-[#111111]">
-              Seasonal Campaigns &amp; Drop Allocations
+            <h2 className="font-display text-2xl font-semibold text-[#111113]">
+              Seasonal Campaigns &amp; Flash Drops
             </h2>
             <p className="text-xs text-[#52525B] mt-0.5">
-              Time-bounded campaigns adjust unit pricing live across storefront cards and bags.
+              Time-bounded campaigns adjust unit INR pricing across storefront cards and bags.
             </p>
           </div>
           <button
             type="button"
             disabled={!canManageCampaigns}
             onClick={() => setShowCampaignForm((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-4 h-[40px] rounded-full bg-[#111111] text-white text-xs font-semibold whitespace-nowrap shrink-0 hover:bg-[#27272A] disabled:bg-[#E4E4E7] disabled:text-[#71717A] disabled:cursor-not-allowed cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[#111113] text-white text-xs font-semibold disabled:opacity-45 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             <span>New Campaign</span>
@@ -140,102 +136,63 @@ export function CampaignsOffersManager({
         {showCampaignForm && canManageCampaigns && (
           <form
             onSubmit={handleCampaignSubmit}
-            className="bg-white border border-[#E6E4DD] rounded-2xl p-5 space-y-4"
+            className="bg-white border border-[#E5E1D8] rounded-2xl p-5 space-y-4"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <div className="lg:col-span-2">
-                <label htmlFor="camp-name" className="block text-xs font-medium text-[#52525B] mb-1">
-                  Campaign Name
-                </label>
-                <input
-                  id="camp-name"
-                  type="text"
-                  required
-                  value={campName}
-                  onChange={(e) => setCampName(e.target.value)}
-                  placeholder="Spring Acoustics Showcase"
-                  className="w-full h-[40px] px-3 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] text-xs text-[#111111] placeholder:text-[#71717A]"
-                />
-              </div>
-              <div>
-                <label htmlFor="camp-type" className="block text-xs font-medium text-[#52525B] mb-1">
-                  Type
-                </label>
-                <select
-                  id="camp-type"
-                  value={campType}
-                  onChange={(e) => setCampType(e.target.value as CampaignType)}
-                  className="w-full h-[40px] px-3 rounded-xl border border-[#D4D2CA] text-xs bg-[#F8F7F4] text-[#111111]"
-                >
-                  <option value="SEASONAL">SEASONAL</option>
-                  <option value="FESTIVE">FESTIVE</option>
-                  <option value="FLASH">FLASH</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="camp-pct" className="block text-xs font-medium text-[#52525B] mb-1">
-                  Discount (%)
-                </label>
-                <input
-                  id="camp-pct"
-                  type="number"
-                  min="1"
-                  max="80"
-                  required
-                  value={campDiscountValue}
-                  onChange={(e) => setCampDiscountValue(e.target.value)}
-                  className="w-full h-[40px] px-3 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] font-mono text-xs text-[#111111]"
-                />
-              </div>
-              <div>
-                <label htmlFor="camp-cap" className="block text-xs font-medium text-[#52525B] mb-1">
-                  Unit Cap
-                </label>
-                <input
-                  id="camp-cap"
-                  type="number"
-                  min="1"
-                  required
-                  value={campStockCap}
-                  onChange={(e) => setCampStockCap(e.target.value)}
-                  className="w-full h-[40px] px-3 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] font-mono text-xs text-[#111111]"
-                />
-              </div>
+              <input
+                type="text"
+                required
+                value={campName}
+                onChange={(e) => setCampName(e.target.value)}
+                placeholder="Monsoon Acoustic Week"
+                className="lg:col-span-2 h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] text-xs"
+              />
+              <select
+                value={campType}
+                onChange={(e) => setCampType(e.target.value as CampaignType)}
+                className="h-10 px-3 rounded-lg border border-[#E5E1D8] text-xs bg-[#FAF9F6]"
+              >
+                <option value="SEASONAL">SEASONAL</option>
+                <option value="FESTIVE">FESTIVE</option>
+                <option value="FLASH">FLASH</option>
+              </select>
+              <input
+                type="number"
+                min="1"
+                max="80"
+                required
+                value={campDiscountValue}
+                onChange={(e) => setCampDiscountValue(e.target.value)}
+                className="h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] font-mono text-xs"
+              />
+              <input
+                type="number"
+                min="1"
+                required
+                value={campStockCap}
+                onChange={(e) => setCampStockCap(e.target.value)}
+                className="h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] font-mono text-xs"
+              />
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div className="flex-1 max-w-sm">
-                <label htmlFor="camp-prod" className="block text-xs font-medium text-[#52525B] mb-1">
-                  Featured Object
-                </label>
-                <select
-                  id="camp-prod"
-                  value={campProductId}
-                  onChange={(e) => setCampProductId(e.target.value)}
-                  className="w-full h-[40px] px-3 rounded-xl border border-[#D4D2CA] text-xs bg-[#F8F7F4] text-[#111111]"
-                >
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} ({formatCurrency(p.price)})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="submit"
-                  className="px-5 h-[40px] rounded-full bg-[#111111] hover:bg-[#27272A] text-white text-xs font-semibold cursor-pointer"
-                >
-                  Publish Campaign
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCampaignForm(false)}
-                  className="px-4 h-[40px] rounded-full border border-[#D4D2CA] text-xs text-[#52525B] hover:text-[#111111] cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <select
+                value={campProductId}
+                onChange={(e) => setCampProductId(e.target.value)}
+                className="h-10 px-3 rounded-lg border border-[#E5E1D8] text-xs bg-[#FAF9F6] max-w-sm flex-1"
+              >
+                {products.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({formatINR(p.price)})
+                  </option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                className="px-5 h-10 rounded-full bg-[#111113] text-white text-xs font-semibold cursor-pointer"
+              >
+                Publish Campaign
+              </button>
             </div>
           </form>
         )}
@@ -246,28 +203,24 @@ export function CampaignsOffersManager({
             return (
               <div
                 key={camp.id}
-                className="bg-white border border-[#E6E4DD] rounded-2xl p-5 flex items-start justify-between gap-4"
+                className="bg-white border border-[#E5E1D8] rounded-2xl p-5 flex items-start justify-between gap-4"
               >
                 <div>
                   <div className="flex items-center gap-2 text-xs text-[#71717A]">
-                    <CalendarClock className="w-3.5 h-3.5 text-[#B45309]" aria-hidden="true" />
-                    <span className="font-mono font-semibold text-[#111111]">{camp.type}</span>
-                    <span aria-hidden="true">·</span>
+                    <CalendarClock className="w-3.5 h-3.5 text-[#C2410C]" aria-hidden="true" />
+                    <span className="font-mono font-semibold text-[#111113]">{camp.type}</span> ·{' '}
                     <span className="tabular-nums text-[#52525B]">
                       {camp.discountType === 'percentage'
                         ? `${camp.discountValue}% off`
-                        : `${formatCurrency(camp.discountValue)} off`}
+                        : `${formatINR(camp.discountValue)} off`}
                     </span>
                     {rem !== null && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-mono tabular-nums text-[#B45309]">
-                          {camp.dealSold}/{camp.dealStockCap} sold
-                        </span>
-                      </>
+                      <span className="font-mono tabular-nums text-[#C2410C]">
+                        · {camp.dealSold}/{camp.dealStockCap} sold
+                      </span>
                     )}
                   </div>
-                  <h3 className="mt-1.5 font-display text-base font-semibold text-[#111111]">
+                  <h3 className="mt-1.5 font-display text-lg font-semibold text-[#111113]">
                     {camp.name}
                   </h3>
                   <p className="mt-0.5 text-xs text-[#52525B]">{camp.headline}</p>
@@ -277,10 +230,10 @@ export function CampaignsOffersManager({
                   type="button"
                   disabled={!canManageCampaigns}
                   onClick={() => onToggleCampaignPublished(camp.id)}
-                  className={`px-3 h-[34px] rounded-full text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-45 ${
+                  className={`px-3 h-8 rounded-full text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-45 ${
                     camp.published
-                      ? 'bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]'
-                      : 'bg-[#F4F3EF] text-[#52525B] border border-[#E6E4DD]'
+                      ? 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]'
+                      : 'bg-[#F3F1EC] text-[#52525B] border border-[#E5E1D8]'
                   }`}
                 >
                   {camp.published ? 'Live' : 'Draft'}
@@ -291,28 +244,24 @@ export function CampaignsOffersManager({
         </div>
       </div>
 
-      {/* Curated Hardware Bundles & Tiered Cart Rewards */}
+      {/* Bundles & Tiers */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white border border-[#E6E4DD] rounded-2xl p-5 space-y-3">
+        <div className="bg-white border border-[#E5E1D8] rounded-2xl p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
-            <h3 className="font-display text-sm font-semibold text-[#111111]">
-              Curated Hardware Sets
+            <h3 className="font-display text-base font-semibold text-[#111113]">
+              Curated Studio Bundles
             </h3>
           </div>
-          <div className="divide-y divide-[#ECEAE3]">
+          <div className="divide-y divide-[#F3F1EC]">
             {bundles.map((bundle) => {
               const { bundleTotal, savings } = calculateBundleSubtotal(bundle, products);
               return (
-                <div
-                  key={bundle.id}
-                  className="py-3 flex items-center justify-between gap-3 text-xs"
-                >
+                <div key={bundle.id} className="py-3 flex items-center justify-between gap-3 text-xs">
                   <div>
-                    <p className="font-semibold text-[#111111]">{bundle.title}</p>
+                    <p className="font-semibold text-[#111113]">{bundle.title}</p>
                     <p className="font-mono text-[11px] text-[#71717A] tabular-nums">
-                      {formatCurrency(bundleTotal)} (Save {bundle.discountPercent}% ·{' '}
-                      {formatCurrency(savings)})
+                      {formatINR(bundleTotal)} (Save {bundle.discountPercent}% · {formatINR(savings)})
                     </p>
                   </div>
                   <button
@@ -321,8 +270,8 @@ export function CampaignsOffersManager({
                     onClick={() => onToggleBundleActive(bundle.id)}
                     className={`px-3 h-8 rounded-full font-semibold cursor-pointer disabled:opacity-45 ${
                       bundle.active
-                        ? 'bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]'
-                        : 'bg-[#F4F3EF] text-[#52525B] border border-[#E6E4DD]'
+                        ? 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]'
+                        : 'bg-[#F3F1EC] text-[#52525B] border border-[#E5E1D8]'
                     }`}
                   >
                     {bundle.active ? 'Active' : 'Paused'}
@@ -333,23 +282,20 @@ export function CampaignsOffersManager({
           </div>
         </div>
 
-        <div className="bg-white border border-[#E6E4DD] rounded-2xl p-5 space-y-3">
+        <div className="bg-white border border-[#E5E1D8] rounded-2xl p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#B45309]" aria-hidden="true" />
-            <h3 className="font-display text-sm font-semibold text-[#111111]">
-              Automated Cart Reward Tiers
+            <Sparkles className="w-4 h-4 text-[#C2410C]" aria-hidden="true" />
+            <h3 className="font-display text-base font-semibold text-[#111113]">
+              Spend &amp; Save Cart Tiers
             </h3>
           </div>
-          <div className="divide-y divide-[#ECEAE3]">
+          <div className="divide-y divide-[#F3F1EC]">
             {rewardTiers.map((tier) => (
-              <div
-                key={tier.id}
-                className="py-3 flex items-center justify-between gap-3 text-xs"
-              >
+              <div key={tier.id} className="py-3 flex items-center justify-between gap-3 text-xs">
                 <div>
-                  <p className="font-semibold text-[#111111]">{tier.label}</p>
+                  <p className="font-semibold text-[#111113]">{tier.label}</p>
                   <p className="font-mono text-[11px] text-[#71717A] tabular-nums">
-                    Unlocks at {formatCurrency(tier.threshold)}
+                    Unlocks at {formatINR(tier.threshold)}
                   </p>
                 </div>
                 <button
@@ -358,8 +304,8 @@ export function CampaignsOffersManager({
                   onClick={() => onToggleRewardTierActive(tier.id)}
                   className={`px-3 h-8 rounded-full font-semibold cursor-pointer disabled:opacity-45 ${
                     tier.active
-                      ? 'bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]'
-                      : 'bg-[#F4F3EF] text-[#52525B] border border-[#E6E4DD]'
+                      ? 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]'
+                      : 'bg-[#F3F1EC] text-[#52525B] border border-[#E5E1D8]'
                   }`}
                 >
                   {tier.active ? 'Enabled' : 'Disabled'}
@@ -370,20 +316,18 @@ export function CampaignsOffersManager({
         </div>
       </div>
 
-      {/* Promo Codes Section */}
+      {/* Promo Codes */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Tag className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
-            <h3 className="font-display text-lg font-semibold text-[#111111]">
-              Promotional Codes
-            </h3>
+            <h3 className="font-display text-xl font-semibold text-[#111113]">Promotional Codes</h3>
           </div>
           <button
             type="button"
             disabled={!canManageOffers}
             onClick={() => setShowOfferForm((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-4 h-[38px] rounded-full bg-white border border-[#D4D2CA] text-[#111111] text-xs font-semibold whitespace-nowrap shrink-0 hover:bg-[#111111] hover:text-white hover:border-[#111111] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 h-9 rounded-full bg-white border border-[#E5E1D8] hover:bg-[#111113] hover:text-white text-xs font-semibold disabled:opacity-45 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             <span>New Promo Offer</span>
@@ -393,119 +337,77 @@ export function CampaignsOffersManager({
         {showOfferForm && canManageOffers && (
           <form
             onSubmit={handleOfferSubmit}
-            className="bg-white border border-[#E6E4DD] rounded-2xl p-5 space-y-4"
+            className="bg-white border border-[#E5E1D8] rounded-2xl p-5 space-y-4"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <div>
-                <label htmlFor="off-code" className="block text-xs font-medium text-[#52525B] mb-1">
-                  Code
-                </label>
-                <input
-                  id="off-code"
-                  type="text"
-                  required
-                  value={offerCode}
-                  onChange={(e) => setOfferCode(e.target.value.toUpperCase())}
-                  placeholder="WINTER20"
-                  className="w-full h-[40px] px-3 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] font-mono text-xs uppercase text-[#111111] placeholder:text-[#71717A]"
-                />
-              </div>
-              <div>
-                <label htmlFor="off-title" className="block text-xs font-medium text-[#52525B] mb-1">
-                  Campaign Title
-                </label>
-                <input
-                  id="off-title"
-                  type="text"
-                  required
-                  value={offerTitle}
-                  onChange={(e) => setOfferTitle(e.target.value)}
-                  placeholder="Winter Archive Privilege"
-                  className="w-full h-[40px] px-3 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] text-xs text-[#111111] placeholder:text-[#71717A]"
-                />
-              </div>
-              <div>
-                <label htmlFor="off-type" className="block text-xs font-medium text-[#52525B] mb-1">
-                  Discount Type
-                </label>
-                <select
-                  id="off-type"
-                  value={offerType}
-                  onChange={(e) => setOfferType(e.target.value as OfferType)}
-                  className="w-full h-[40px] px-3 rounded-xl border border-[#D4D2CA] text-xs bg-[#F8F7F4] text-[#111111]"
-                >
-                  <option value="percentage">Percentage (%)</option>
-                  <option value="fixed">Fixed USD ($)</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="off-val" className="block text-xs font-medium text-[#52525B] mb-1">
-                  Value
-                </label>
-                <input
-                  id="off-val"
-                  type="number"
-                  min="1"
-                  required
-                  value={offerValue}
-                  onChange={(e) => setOfferValue(e.target.value)}
-                  className="w-full h-[40px] px-3 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] font-mono text-xs text-[#111111]"
-                />
-              </div>
-              <div>
-                <label htmlFor="off-min" className="block text-xs font-medium text-[#52525B] mb-1">
-                  Min. Subtotal ($)
-                </label>
-                <input
-                  id="off-min"
-                  type="number"
-                  min="0"
-                  required
-                  value={offerMinSpend}
-                  onChange={(e) => setOfferMinSpend(e.target.value)}
-                  className="w-full h-[40px] px-3 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] font-mono text-xs text-[#111111]"
-                />
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                className="px-5 h-[38px] rounded-full bg-[#111111] hover:bg-[#27272A] text-white text-xs font-semibold cursor-pointer"
+              <input
+                type="text"
+                required
+                value={offerCode}
+                onChange={(e) => setOfferCode(e.target.value.toUpperCase())}
+                placeholder="DIWALI20"
+                className="h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] font-mono text-xs uppercase"
+              />
+              <input
+                type="text"
+                required
+                value={offerTitle}
+                onChange={(e) => setOfferTitle(e.target.value)}
+                placeholder="Festive Privilege"
+                className="h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] text-xs"
+              />
+              <select
+                value={offerType}
+                onChange={(e) => setOfferType(e.target.value as OfferType)}
+                className="h-10 px-3 rounded-lg border border-[#E5E1D8] text-xs bg-[#FAF9F6]"
               >
-                Launch Offer
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowOfferForm(false)}
-                className="px-4 h-[38px] rounded-full border border-[#D4D2CA] text-xs text-[#52525B] hover:text-[#111111] cursor-pointer"
-              >
-                Cancel
-              </button>
+                <option value="percentage">Percentage (%)</option>
+                <option value="fixed">Fixed INR (₹)</option>
+              </select>
+              <input
+                type="number"
+                min="1"
+                required
+                value={offerValue}
+                onChange={(e) => setOfferValue(e.target.value)}
+                className="h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] font-mono text-xs"
+              />
+              <input
+                type="number"
+                min="0"
+                required
+                value={offerMinSpend}
+                onChange={(e) => setOfferMinSpend(e.target.value)}
+                placeholder="Min ₹"
+                className="h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] font-mono text-xs"
+              />
             </div>
+            <button
+              type="submit"
+              className="px-5 h-9 rounded-full bg-[#111113] text-white text-xs font-semibold cursor-pointer"
+            >
+              Launch Offer
+            </button>
           </form>
         )}
 
-        <div className="bg-white border border-[#E6E4DD] rounded-2xl divide-y divide-[#ECEAE3]">
+        <div className="bg-white border border-[#E5E1D8] rounded-2xl divide-y divide-[#F3F1EC]">
           {offers.map((offer) => (
-            <div
-              key={offer.id}
-              className="p-4 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-            >
+            <div key={offer.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="font-mono font-semibold text-[#B45309]">{offer.code}</span>
-                  <span aria-hidden="true" className="text-[#71717A]">·</span>
+                  <span className="font-mono font-semibold text-[#C2410C]">{offer.code}</span> ·{' '}
                   <span className="text-[#52525B]">
                     {offer.type === 'percentage'
                       ? `${offer.value}% off`
-                      : `${formatCurrency(offer.value)} off`}
-                  </span>
-                  <span aria-hidden="true" className="text-[#71717A]">·</span>
+                      : `${formatINR(offer.value)} off`}
+                  </span>{' '}
+                  ·{' '}
                   <span className="font-mono text-[#71717A] tabular-nums">
                     {offer.redemptions} redemptions
                   </span>
                 </div>
-                <p className="mt-1 text-sm font-semibold text-[#111111]">{offer.title}</p>
+                <p className="mt-1 text-sm font-semibold text-[#111113]">{offer.title}</p>
                 <p className="text-xs text-[#52525B]">{offer.description}</p>
               </div>
 
@@ -514,10 +416,10 @@ export function CampaignsOffersManager({
                   type="button"
                   disabled={!canManageOffers}
                   onClick={() => onToggleOfferActive(offer.id)}
-                  className={`px-3 h-[34px] rounded-full text-xs font-semibold cursor-pointer disabled:opacity-45 ${
+                  className={`px-3 h-8 rounded-full text-xs font-semibold cursor-pointer disabled:opacity-45 ${
                     offer.active
-                      ? 'bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]'
-                      : 'bg-[#F4F3EF] text-[#52525B] border border-[#E6E4DD]'
+                      ? 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]'
+                      : 'bg-[#F3F1EC] text-[#52525B] border border-[#E5E1D8]'
                   }`}
                 >
                   {offer.active ? 'Active' : 'Paused'}
@@ -527,7 +429,7 @@ export function CampaignsOffersManager({
                   disabled={!canManageOffers}
                   onClick={() => onDeleteOffer(offer.id)}
                   aria-label={`Delete offer ${offer.code}`}
-                  className="p-2 rounded-lg text-[#71717A] hover:text-[#DC2626] disabled:opacity-40 cursor-pointer"
+                  className="p-2 rounded-lg text-[#71717A] hover:text-[#BE123C] disabled:opacity-40 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </button>

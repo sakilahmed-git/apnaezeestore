@@ -1,8 +1,28 @@
 export type ProductCategory =
+  | 'Men'
+  | 'Women'
+  | 'Footwear & Carry'
   | 'Audio & Tech'
-  | 'Homeware'
-  | 'Carry & Travel'
-  | 'Workspace';
+  | 'Workspace'
+  | 'Home & Living'
+  | 'Grooming & Fragrance';
+
+export type DepartmentSlug =
+  | 'mens-fashion'
+  | 'womens-fashion'
+  | 'footwear-carry'
+  | 'audio-tech'
+  | 'workspace-stationery'
+  | 'home-living'
+  | 'grooming-fragrance';
+
+export type OccasionKey =
+  | 'workday'
+  | 'festive'
+  | 'weekend'
+  | 'evening'
+  | 'everyday'
+  | 'gifting';
 
 export type ChannelId = 'web' | 'mobile_api' | 'social' | 'marketplace';
 
@@ -24,6 +44,7 @@ export interface Brand {
   tier: BrandTier;
   status: BrandStatus;
   origin: string;
+  accentHex?: string;
   commissionBps: number;
   contactEmail: string;
   createdAt: string;
@@ -39,6 +60,7 @@ export interface BrandApplication {
   categoryFocus: ProductCategory;
   catalogSize: number;
   pitch: string;
+  gstin?: string;
   status: ApplicationStatus;
   reviewNote?: string;
   reviewedByName?: string;
@@ -49,6 +71,8 @@ export interface BrandApplication {
 export interface ProductVariant {
   id: string;
   label: string;
+  colorName?: string;
+  size?: string;
   swatchHex: string;
   priceDelta: number;
   stock: number;
@@ -62,19 +86,110 @@ export interface Product {
   name: string;
   subtitle: string;
   category: ProductCategory;
+  departmentSlug: DepartmentSlug;
+  subcategory: string;
   price: number;
   compareAtPrice?: number;
   imageUrl?: string;
+  galleryImages?: string[];
   svgVisualKey?: 'scale' | 'tray' | 'dock';
   editorialNote: string;
   materials: string[];
   dimensions: string;
   warranty: string;
   statusTag?: 'Limited Run' | 'In Stock' | 'New Release';
+  occasions?: OccasionKey[];
+  giftable?: boolean;
+  giftRecipients?: Array<'For Her' | 'For Him' | 'For Home' | 'For Creators'>;
+  newArrival?: boolean;
+  trending?: boolean;
+  bestseller?: boolean;
+  rating?: number;
+  reviewCount?: number;
+  deliveryDays?: number;
   active: boolean;
   featured: boolean;
   channels: ChannelId[];
   variants: ProductVariant[];
+}
+
+export interface DepartmentConfig {
+  slug: DepartmentSlug;
+  category: ProductCategory;
+  name: string;
+  tagline: string;
+  description: string;
+  subcategories: string[];
+  paletteBg: string;
+  paletteBorder: string;
+  paletteAccent: string;
+  heroImageUrl: string;
+  featured: boolean;
+}
+
+export interface EditorialCollection {
+  id: string;
+  slug: string;
+  title: string;
+  eyebrow: string;
+  subtitle: string;
+  essay: string;
+  occasion: OccasionKey;
+  paletteBg: string;
+  paletteAccent: string;
+  bannerGradientClass: string;
+  heroImageUrl: string;
+  productIds: string[];
+  featured: boolean;
+  active: boolean;
+}
+
+export interface HeroHotspotConfig {
+  id: string;
+  productId: string;
+  xPercent: number;
+  yPercent: number;
+  label: string;
+}
+
+export interface HeroSlideConfig {
+  id: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  imageUrl: string;
+  ctaLabel: string;
+  ctaHref: string;
+  badgeTone: 'cobalt' | 'saffron' | 'emerald' | 'plum';
+  hotspots: HeroHotspotConfig[];
+}
+
+export interface HomepageConfig {
+  announcementActive: boolean;
+  announcementText: string;
+  announcementHref: string;
+  heroSlides: HeroSlideConfig[];
+  featuredCollectionSlugs: string[];
+}
+
+export interface PaymentConfig {
+  upiAndCardsEnabled: boolean;
+  gatewayLabel: string;
+  gatewayMode: 'sandbox' | 'live_webhook';
+  codEnabled: boolean;
+  codMinOrderInr: number;
+  codMaxOrderInr: number;
+  codFeeInr: number;
+}
+
+export interface ShippingConfig {
+  standardFeeInr: number;
+  expressFeeInr: number;
+  freeShippingThresholdInr: number;
+  standardEtaDays: string;
+  expressEtaDays: string;
+  courierPartner: string;
+  serviceableRegionsLabel: string;
 }
 
 export interface CartItem {
@@ -142,14 +257,18 @@ export interface CartRewardTier {
 }
 
 export type OrderStatus =
+  | 'Pending Payment'
   | 'Confirmed'
   | 'Packed'
   | 'In Transit'
   | 'Delivered'
+  | 'Cancelled'
   | 'Return Requested'
   | 'Refunded';
 
-export type PaymentMethod = 'Card' | 'Cash on Delivery';
+export type PaymentMethod = 'Card' | 'UPI' | 'Cash on Delivery';
+export type PaymentStatus = 'PENDING' | 'VERIFIED' | 'COD_DUE' | 'FAILED' | 'REFUNDED';
+export type ShippingSpeed = 'standard' | 'express';
 
 export interface OrderItemSnapshot {
   productId: string;
@@ -159,6 +278,7 @@ export interface OrderItemSnapshot {
   variantLabel: string;
   sku: string;
   unitPrice: number;
+  originalUnitPrice?: number;
   quantity: number;
 }
 
@@ -171,12 +291,16 @@ export interface OrderEvent {
 }
 
 export interface ShippingAddress {
+  id?: string;
+  label?: 'Home' | 'Work' | 'Other';
   fullName: string;
   email: string;
   phone: string;
   street: string;
   city: string;
+  state?: string;
   postalCode: string;
+  isDefault?: boolean;
 }
 
 export interface Order {
@@ -187,20 +311,75 @@ export interface Order {
   customerEmail: string;
   shippingAddress: ShippingAddress;
   paymentMethod: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  paymentReference?: string;
+  shippingSpeed?: ShippingSpeed;
+  giftNote?: string;
   status: OrderStatus;
   items: OrderItemSnapshot[];
   events: OrderEvent[];
   subtotal: number;
+  dealSavings?: number;
   bundleDiscountAmount: number;
   tierDiscountAmount: number;
   discountAmount: number;
   promoCode?: string;
   shippingCost: number;
+  codFee?: number;
   total: number;
   trackingCode: string;
   returnReason?: string;
   channel: ChannelId;
   notes?: string;
+}
+
+export type ReturnStatus = 'Requested' | 'Approved' | 'Completed' | 'Rejected';
+
+export interface ReturnRequest {
+  id: string;
+  orderId: string;
+  customerEmail: string;
+  customerName: string;
+  items: Array<{
+    productId: string;
+    variantId: string;
+    productName: string;
+    variantLabel: string;
+    quantity: number;
+    refundAmount: number;
+  }>;
+  reason: string;
+  resolution: 'Refund' | 'Exchange';
+  status: ReturnStatus;
+  staffNote?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CustomerNotification {
+  id: string;
+  type: 'order' | 'price_drop' | 'reward' | 'return' | 'support' | 'campaign';
+  title: string;
+  message: string;
+  href: string;
+  read: boolean;
+  createdAt: string;
+}
+
+export type TicketStatus = 'Open' | 'In Progress' | 'Resolved';
+
+export interface SupportTicket {
+  id: string;
+  customerName: string;
+  customerEmail: string;
+  orderId?: string;
+  topic: 'Order & Delivery' | 'Returns & Refunds' | 'Sizing & Product Care' | 'Payments & Offers' | 'General';
+  subject: string;
+  message: string;
+  status: TicketStatus;
+  staffReply?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CustomerProfile {
@@ -209,11 +388,14 @@ export interface CustomerProfile {
   email: string;
   phone: string;
   defaultAddress: ShippingAddress;
+  addresses: ShippingAddress[];
   wishlistProductIds: string[];
+  recentlyViewedIds: string[];
+  preferredPaymentMethod?: PaymentMethod;
   createdAt: string;
 }
 
-export type StockReason = 'RECEIVED' | 'SOLD' | 'RETURNED' | 'ADJUSTMENT';
+export type StockReason = 'RECEIVED' | 'SOLD' | 'RESERVED' | 'RELEASED' | 'RETURNED' | 'ADJUSTMENT';
 
 export interface StockMovement {
   id: string;
@@ -240,7 +422,11 @@ export type Permission =
   | 'channels:manage'
   | 'team:manage'
   | 'brands:manage'
-  | 'campaigns:manage';
+  | 'campaigns:manage'
+  | 'content:manage'
+  | 'shipping:manage'
+  | 'payments:manage'
+  | 'support:manage';
 
 export type RoleId = 'owner' | 'operations_lead' | 'merchandiser' | 'support_specialist';
 
@@ -250,7 +436,6 @@ export interface EmployeeAccount {
   email: string;
   title: string;
   role: RoleId;
-  passcode: string;
   active: boolean;
   permissions: Permission[];
   createdAt: string;
@@ -296,17 +481,27 @@ export interface StoreMetrics {
   returnRatePercent: number;
   activeBrandsCount: number;
   pendingApplicationsCount: number;
+  openTicketsCount: number;
+  pendingReturnsCount: number;
 }
 
 export interface StorePersistedState {
   brands: Brand[];
   brandApplications: BrandApplication[];
+  departments: DepartmentConfig[];
+  collections: EditorialCollection[];
+  homepage: HomepageConfig;
+  paymentConfig: PaymentConfig;
+  shippingConfig: ShippingConfig;
   products: Product[];
   campaigns: Campaign[];
   bundles: Bundle[];
   rewardTiers: CartRewardTier[];
   offers: Offer[];
   orders: Order[];
+  returns: ReturnRequest[];
+  notifications: CustomerNotification[];
+  supportTickets: SupportTicket[];
   customerProfile: CustomerProfile;
   stockMovements: StockMovement[];
   employees: EmployeeAccount[];

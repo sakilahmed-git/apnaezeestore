@@ -4,24 +4,43 @@ import type {
   CartItem,
   CartRewardTier,
   Offer,
+  PaymentConfig,
+  PaymentMethod,
   Product,
   ProductVariant,
+  ShippingConfig,
+  ShippingSpeed,
 } from '../types/store';
 
-export const FREE_SHIPPING_THRESHOLD = 150;
-export const STANDARD_SHIPPING_FEE = 14;
+export const FREE_SHIPPING_THRESHOLD = 2999;
+export const STANDARD_SHIPPING_FEE = 149;
+export const EXPRESS_SHIPPING_FEE = 299;
+
+export interface ProductDisplayPricing {
+  baseUnitPrice: number;
+  effectiveUnitPrice: number;
+  compareAtPrice: number | null;
+  activeCampaign: Campaign | null;
+  discountPercent: number;
+  dealUnitsRemaining: number | null;
+  onDeal: boolean;
+}
 
 export interface CartCalculation {
   lineItems: Array<{
     cartItem: CartItem;
     product: Product;
     variant: ProductVariant;
+    regularUnitPrice: number;
     unitPrice: number;
     campaignUnitPrice: number | null;
+    dealUnits: number;
     lineTotal: number;
     availableStock: number;
   }>;
   itemCount: number;
+  regularSubtotal: number;
+  dealSavings: number;
   subtotal: number;
   matchedBundles: Array<{ bundle: Bundle; savings: number }>;
   bundleDiscountAmount: number;
@@ -32,26 +51,30 @@ export interface CartCalculation {
   appliedOffer: Offer | null;
   promoError: string | null;
   shippingCost: number;
+  codFee: number;
   freeShippingRemaining: number;
   total: number;
 }
 
 export function formatCurrency(amount: number): string {
   const safeAmount = Number.isFinite(amount) ? amount : 0;
-  return new Intl.NumberFormat('en-US', {
+  const hasDecimals = Math.abs(safeAmount - Math.round(safeAmount)) > 0.001;
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    currency: 'INR',
+    minimumFractionDigits: hasDecimals ? 2 : 0,
+    maximumFractionDigits: hasDecimals ? 2 : 0,
   }).format(safeAmount);
 }
+
+export const formatINR = formatCurrency;
 
 export function getProductTotalStock(product: Product): number {
   return product.variants.reduce((sum, variant) => sum + Math.max(0, variant.stock), 0);
 }
 
 export function getEffectiveUnitPrice(product: Product, variant: ProductVariant): number {
-  return Math.max(0, Number((product.price + variant.priceDelta).toFixed(2)));
+  return Math.max(0, Math.round(product.price + variant.priceDelta));
 }
 
 export function getActiveCampaignForProduct(
@@ -92,7 +115,42 @@ export function getCampaignAdjustedPrice(
     campaign.discountType === 'percentage'
       ? baseUnitPrice * (1 - campaign.discountValue / 100)
       : baseUnitPrice - campaign.discountValue;
-  return Math.max(0, Number(raw.toFixed(2)));
+  return Math.max(0, Math.round(raw));
+}
+
+export function getProductDisplayPricing(
+  product: Product,
+  priceDelta = 0,
+  campaigns: Campaign[] = [],
+  nowIso?: string
+): ProductDisplayPricing {
+  const baseUnitPrice = Math.max(0, Math.round(product.price + priceDelta));
+  const activeCampaign = getActiveCampaignForProduct(product.id, campaigns, nowIso);
+  const effectiveUnitPrice = activeCampaign
+    ? getCampaignAdjustedPrice(baseUnitPrice, activeCampaign)
+    : baseUnitPrice;
+
+  const referenceOriginal =
+    product.compareAtPrice && product.compareAtPrice > effectiveUnitPrice
+      ? Math.round(product.compareAtPrice + priceDelta)
+      : activeCampaign && effectiveUnitPrice < baseUnitPrice
+        ? baseUnitPrice
+        : null;
+
+  const discountPercent =
+    referenceOriginal && referenceOriginal > effectiveUnitPrice
+      ? Math.round(((referenceOriginal - effectiveUnitPrice) / referenceOriginal) * 100)
+      : 0;
+
+  return {
+    baseUnitPrice,
+    effectiveUnitPrice,
+    compareAtPrice: referenceOriginal,
+    activeCampaign,
+    discountPercent,
+    dealUnitsRemaining: activeCampaign ? getCampaignRemainingUnits(activeCampaign) : null,
+    onDeal: Boolean(activeCampaign && effectiveUnitPrice < baseUnitPrice),
+  };
 }
 
 export function evaluateOfferForSubtotal(
@@ -133,14 +191,16 @@ export function evaluateOfferForSubtotal(
 
   const rawDiscount =
     offer.type === 'percentage' ? subtotal * (offer.value / 100) : offer.value;
-  const discountAmount = Math.min(subtotal, Number(rawDiscount.toFixed(2)));
+  const discountAmount = Math.min(subtotal, Math.round(rawDiscount));
 
   return { offer, discountAmount, error: null };
 }
 
 export function calculateBundleSubtotal(
   bundle: Bundle,
-  products: Product[]
+  products: Product[],
+  campaigns: Campaign[] = [],
+  nowIso?: string
 ): { regularTotal: number; bundleTotal: number; savings: number } {
   let regularTotal = 0;
   for (const item of bundle.items) {
@@ -149,11 +209,12 @@ export function calculateBundleSubtotal(
     const variant =
       product.variants.find((v) => v.id === item.variantId) ?? product.variants[0];
     if (!variant) continue;
-    regularTotal += getEffectiveUnitPrice(product, variant) * item.quantity;
+    const pricing = getProductDisplayPricing(product, variant.priceDelta, campaigns, nowIso);
+    regularTotal += pricing.effectiveUnitPrice * item.quantity;
   }
-  regularTotal = Number(regularTotal.toFixed(2));
-  const savings = Number((regularTotal * (bundle.discountPercent / 100)).toFixed(2));
-  const bundleTotal = Math.max(0, Number((regularTotal - savings).toFixed(2)));
+  regularTotal = Math.round(regularTotal);
+  const savings = Math.round(regularTotal * (bundle.discountPercent / 100));
+  const bundleTotal = Math.max(0, regularTotal - savings);
   return { regularTotal, bundleTotal, savings };
 }
 
@@ -165,39 +226,76 @@ export function calculateCart(
   nowIso?: string,
   campaigns: Campaign[] = [],
   bundles: Bundle[] = [],
-  rewardTiers: CartRewardTier[] = []
+  rewardTiers: CartRewardTier[] = [],
+  shippingConfig?: ShippingConfig,
+  shippingSpeed: ShippingSpeed = 'standard',
+  paymentMethod?: PaymentMethod,
+  paymentConfig?: PaymentConfig
 ): CartCalculation {
   const lineItems: CartCalculation['lineItems'] = [];
+  const dealUsedByCampaign = new Map<string, number>();
 
   for (const cartItem of cart) {
     if (cartItem.quantity <= 0) continue;
     const product = products.find((p) => p.id === cartItem.productId && p.active);
     if (!product) continue;
     const variant = product.variants.find((v) => v.id === cartItem.variantId);
-    if (!variant) continue;
+    if (!variant || variant.stock <= 0) continue;
 
     const regularUnitPrice = getEffectiveUnitPrice(product, variant);
     const activeCampaign = getActiveCampaignForProduct(product.id, campaigns, nowIso);
-    const campaignUnitPrice = activeCampaign
-      ? getCampaignAdjustedPrice(regularUnitPrice, activeCampaign)
-      : null;
-    const unitPrice = campaignUnitPrice ?? regularUnitPrice;
     const clampedQty = Math.min(cartItem.quantity, Math.max(1, variant.stock));
-    const lineTotal = Number((unitPrice * clampedQty).toFixed(2));
+
+    let campaignUnitPrice: number | null = null;
+    let dealUnits = 0;
+
+    if (activeCampaign) {
+      const capLeft =
+        typeof activeCampaign.dealStockCap === 'number'
+          ? Math.max(
+              0,
+              activeCampaign.dealStockCap -
+                activeCampaign.dealSold -
+                (dealUsedByCampaign.get(activeCampaign.id) ?? 0)
+            )
+          : Infinity;
+      dealUnits = Math.min(clampedQty, capLeft);
+      if (dealUnits > 0) {
+        dealUsedByCampaign.set(
+          activeCampaign.id,
+          (dealUsedByCampaign.get(activeCampaign.id) ?? 0) + dealUnits
+        );
+        campaignUnitPrice = getCampaignAdjustedPrice(regularUnitPrice, activeCampaign);
+      }
+    }
+
+    const lineTotal =
+      dealUnits > 0 && campaignUnitPrice !== null
+        ? dealUnits * campaignUnitPrice + (clampedQty - dealUnits) * regularUnitPrice
+        : regularUnitPrice * clampedQty;
+
+    const unitPrice = Math.round(lineTotal / clampedQty);
 
     lineItems.push({
       cartItem: { ...cartItem, quantity: clampedQty },
       product,
       variant,
+      regularUnitPrice,
       unitPrice,
       campaignUnitPrice,
+      dealUnits,
       lineTotal,
       availableStock: variant.stock,
     });
   }
 
   const itemCount = lineItems.reduce((sum, li) => sum + li.cartItem.quantity, 0);
-  const subtotal = Number(lineItems.reduce((sum, li) => sum + li.lineTotal, 0).toFixed(2));
+  const regularSubtotal = lineItems.reduce(
+    (sum, li) => sum + li.regularUnitPrice * li.cartItem.quantity,
+    0
+  );
+  const subtotal = lineItems.reduce((sum, li) => sum + li.lineTotal, 0);
+  const dealSavings = Math.max(0, regularSubtotal - subtotal);
 
   // Evaluate curated bundles matched inside cart
   const matchedBundles: Array<{ bundle: Bundle; savings: number }> = [];
@@ -211,19 +309,16 @@ export function calculateCart(
       return qtyInCart >= req.quantity;
     });
     if (matchesAll) {
-      const { savings } = calculateBundleSubtotal(bundle, products);
+      const { savings } = calculateBundleSubtotal(bundle, products, campaigns, nowIso);
       if (savings > 0) {
         matchedBundles.push({ bundle, savings });
-        bundleDiscountAmount = Number((bundleDiscountAmount + savings).toFixed(2));
+        bundleDiscountAmount += savings;
       }
     }
   }
   bundleDiscountAmount = Math.min(subtotal, bundleDiscountAmount);
 
-  const afterBundleSubtotal = Math.max(
-    0,
-    Number((subtotal - bundleDiscountAmount).toFixed(2))
-  );
+  const afterBundleSubtotal = Math.max(0, subtotal - bundleDiscountAmount);
 
   // Evaluate promo code
   const { offer: appliedOffer, discountAmount, error: promoError } = evaluateOfferForSubtotal(
@@ -246,40 +341,51 @@ export function calculateCart(
     const percentTiers = unlockedRewardTiers.filter((t) => t.rewardType === 'percent_off');
     const bestPercentTier = percentTiers[percentTiers.length - 1];
     if (bestPercentTier) {
-      tierDiscountAmount = Number(
-        (afterBundleSubtotal * (bestPercentTier.rewardValue / 100)).toFixed(2)
-      );
+      tierDiscountAmount = Math.round(afterBundleSubtotal * (bestPercentTier.rewardValue / 100));
     }
   }
 
-  const netSubtotal = Math.max(
-    0,
-    Number((afterBundleSubtotal - discountAmount - tierDiscountAmount).toFixed(2))
-  );
+  const netSubtotal = Math.max(0, afterBundleSubtotal - discountAmount - tierDiscountAmount);
 
+  const baseThreshold = shippingConfig?.freeShippingThresholdInr ?? FREE_SHIPPING_THRESHOLD;
   const freeShippingThreshold =
-    sortedTiers.find((t) => t.rewardType === 'free_shipping')?.threshold ??
-    FREE_SHIPPING_THRESHOLD;
+    sortedTiers.find((t) => t.rewardType === 'free_shipping')?.threshold ?? baseThreshold;
 
   const unlockedFreeShipping = unlockedRewardTiers.some(
     (t) => t.rewardType === 'free_shipping'
   );
 
+  const standardFee = shippingConfig?.standardFeeInr ?? STANDARD_SHIPPING_FEE;
+  const expressFee = shippingConfig?.expressFeeInr ?? EXPRESS_SHIPPING_FEE;
+
   const shippingCost =
-    subtotal === 0 || unlockedFreeShipping || netSubtotal >= freeShippingThreshold
+    subtotal === 0
       ? 0
-      : STANDARD_SHIPPING_FEE;
+      : shippingSpeed === 'express'
+        ? unlockedFreeShipping || netSubtotal >= freeShippingThreshold
+          ? Math.max(0, expressFee - standardFee)
+          : expressFee
+        : unlockedFreeShipping || netSubtotal >= freeShippingThreshold
+          ? 0
+          : standardFee;
+
+  const codFee =
+    subtotal > 0 && paymentMethod === 'Cash on Delivery'
+      ? paymentConfig?.codFeeInr ?? 0
+      : 0;
 
   const freeShippingRemaining =
     subtotal === 0
       ? freeShippingThreshold
-      : Math.max(0, Number((freeShippingThreshold - subtotal).toFixed(2)));
+      : Math.max(0, freeShippingThreshold - subtotal);
 
-  const total = Number((netSubtotal + shippingCost).toFixed(2));
+  const total = Math.max(0, netSubtotal + shippingCost + codFee);
 
   return {
     lineItems,
     itemCount,
+    regularSubtotal,
+    dealSavings,
     subtotal,
     matchedBundles,
     bundleDiscountAmount,
@@ -290,6 +396,7 @@ export function calculateCart(
     appliedOffer,
     promoError,
     shippingCost,
+    codFee,
     freeShippingRemaining,
     total,
   };

@@ -1,220 +1,235 @@
+'use client';
+
 import React, { useState } from 'react';
-import { Eye, Heart, Plus, Star } from 'lucide-react';
-import type { Brand, Campaign, Product } from '../../types/store';
-import { PRODUCT_RATINGS } from '../../data/catalogMeta';
-import { formatMoney, getProductDisplayPricing } from '../../lib/pricing';
+import Link from 'next/link';
+import { AnimatePresence, motion } from 'motion/react';
+import { Heart, Minus, Plus, Star } from 'lucide-react';
+import { useStore } from '../../context/StoreContext';
+import { formatINR, getProductDisplayPricing, getProductTotalStock } from '../../lib/pricing';
+import type { Product } from '../../types/store';
 import { ProductVisual } from './ProductVisual';
 
 interface ProductCardProps {
   product: Product;
-  brands: Brand[];
-  campaigns: Campaign[];
-  isWishlisted: boolean;
-  nowIso?: string;
-  onOpenProduct: (product: Product, variantId?: string) => void;
-  onQuickView?: (product: Product, variantId?: string) => void;
-  onQuickAdd: (product: Product, variantId?: string) => void;
-  onToggleWishlist: (productId: string) => void;
+  compact?: boolean;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({
-  product,
-  brands,
-  campaigns,
-  isWishlisted,
-  nowIso,
-  onOpenProduct,
-  onQuickView,
-  onQuickAdd,
-  onToggleWishlist,
-}) => {
-  const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
-  const variants = product.variants.length > 0 ? product.variants : [];
-  const activeVariant = variants[selectedVariantIdx] ?? variants[0];
-  const brand = brands.find((b) => b.id === product.brandId);
-  const rating = PRODUCT_RATINGS[product.id] ?? { score: 4.8, count: 48 };
+export function ProductCard({ product, compact = false }: ProductCardProps) {
+  const { store, addToBag, updateCartQty, toggleWishlist, deliveryEtaLabel } = useStore();
+  const [selectedVariantId, setSelectedVariantId] = useState(
+    () => product.variants.find((v) => v.stock > 0)?.id ?? product.variants[0]?.id ?? ''
+  );
+  const [hovered, setHovered] = useState(false);
 
+  const selectedVariant =
+    product.variants.find((v) => v.id === selectedVariantId) ?? product.variants[0];
+  const brand = store.brands.find((b) => b.id === product.brandId);
   const pricing = getProductDisplayPricing(
     product,
-    activeVariant?.priceDelta ?? 0,
-    campaigns,
-    nowIso
+    selectedVariant?.priceDelta ?? 0,
+    store.campaigns
   );
+  const totalStock = getProductTotalStock(product);
+  const variantStock = selectedVariant?.stock ?? 0;
+  const isWishlisted = store.customerProfile.wishlistProductIds.includes(product.id);
 
-  const totalStock = variants.reduce((sum, v) => sum + v.stock, 0);
-  const inStock = (activeVariant?.stock ?? 0) > 0;
-  const referenceOriginal =
-    pricing.appliedCampaign
-      ? pricing.regularUnitPrice
-      : product.compareAtPrice && product.compareAtPrice > pricing.effectiveUnitPrice
-        ? product.compareAtPrice + (activeVariant?.priceDelta ?? 0)
-        : null;
+  const bagItem = store.cart.find(
+    (c) => c.productId === product.id && c.variantId === selectedVariant?.id
+  );
+  const qtyInBag = bagItem?.quantity ?? 0;
 
-  const percentOff =
-    referenceOriginal && referenceOriginal > pricing.effectiveUnitPrice
-      ? Math.round(((referenceOriginal - pricing.effectiveUnitPrice) / referenceOriginal) * 100)
-      : null;
-
-  const badgeLabel = pricing.appliedCampaign
-    ? pricing.appliedCampaign.discountType === 'percentage'
-      ? `${pricing.appliedCampaign.discountValue}% Off`
-      : `$${pricing.appliedCampaign.discountValue} Off`
-    : percentOff && percentOff >= 8
-      ? `Save ${percentOff}%`
-      : product.statusTag !== 'In Stock'
-        ? product.statusTag
-        : null;
-
-  const isPromoBadge = Boolean(pricing.appliedCampaign || (percentOff && percentOff >= 8));
+  const secondaryImage =
+    product.galleryImages?.find((img) => img && img !== product.imageUrl) ?? null;
 
   return (
-    <article className="group relative flex flex-col bg-white border border-[#E6E3DC] rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-16px_rgba(20,18,16,0.16)] hover:border-[#D4CFC5]">
-      {/* Top-Left Single Tag */}
-      {badgeLabel && (
-        <span
-          className={`pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-wide uppercase ${
-            isPromoBadge
-              ? 'bg-[#9A2B1F] text-white shadow-xs'
-              : 'bg-[#0F3D33] text-[#FAF8F4]'
+    <article
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className="group bg-white border border-[#E2E8F0] rounded-xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:border-[#1D4ED8]/45 hover:shadow-[0_18px_34px_-14px_rgba(29,78,216,0.18)] active:scale-[0.99]"
+    >
+      <div className="relative specular-card aspect-square sm:aspect-[4/3] w-full overflow-hidden bg-[#F8FAFC]">
+        <Link href={`/product/${product.slug}`} className="block w-full h-full relative">
+          <ProductVisual product={product} zoomOnHover={true} className="w-full h-full" />
+          {secondaryImage && (
+            <img
+              src={secondaryImage}
+              alt={`${product.name} alternate angle`}
+              referrerPolicy="no-referrer"
+              className={`absolute inset-0 z-[2] w-full h-full object-cover transition-all duration-500 ease-out ${
+                hovered ? 'opacity-100 scale-[1.03]' : 'opacity-0 scale-100 pointer-events-none'
+              }`}
+            />
+          )}
+        </Link>
+
+        {pricing.discountPercent > 0 ? (
+          <span className="absolute top-2 left-2 z-[3] bg-[#059669]/92 backdrop-blur-sm text-white px-1.5 py-0.5 rounded font-mono text-[10px] font-bold tracking-wide shadow-sm">
+            {pricing.discountPercent}% OFF
+          </span>
+        ) : product.statusTag && product.statusTag !== 'In Stock' ? (
+          <span className="absolute top-2 left-2 z-[3] glass-dark text-white px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wide">
+            {product.statusTag}
+          </span>
+        ) : null}
+
+        <motion.button
+          whileTap={{ scale: 0.82 }}
+          whileHover={{ scale: 1.08 }}
+          type="button"
+          onClick={() => toggleWishlist(product.id)}
+          aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+          className={`absolute top-2 right-2 z-[3] w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-sm ${
+            isWishlisted
+              ? 'bg-[#BE123C] text-white'
+              : 'glass-pill text-[#0F172A] hover:bg-white'
           }`}
         >
-          {badgeLabel}
-        </span>
-      )}
-
-      {/* Top-Right Wishlist Button */}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleWishlist(product.id);
-        }}
-        aria-label={
-          isWishlisted
-            ? `Remove ${product.name} from wishlist`
-            : `Save ${product.name} to wishlist`
-        }
-        aria-pressed={isWishlisted}
-        className={`absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F3D33] ${
-          isWishlisted
-            ? 'bg-white border-[#F2C6C0] text-[#9A2B1F] shadow-sm'
-            : 'bg-white/90 border-[#E6E3DC] text-[#57534E] hover:text-[#141210] hover:bg-white'
-        }`}
-      >
-        <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-[#9A2B1F]' : ''}`} />
-      </button>
-
-      {/* Studio Photography Stage */}
-      <div className="relative aspect-[4/3] w-full bg-[#F3F1EC] overflow-hidden">
-        <button
-          type="button"
-          onClick={() => onOpenProduct(product, activeVariant?.id)}
-          aria-label={`Inspect ${product.name}`}
-          className="w-full h-full block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F3D33]"
-        >
-          <ProductVisual
-            product={product}
-            className="w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-          />
-        </button>
-
-        {/* Quick Look Action on Hover (Desktop) */}
-        {onQuickView && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onQuickView(product, activeVariant?.id);
-            }}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-sm border border-[#E5E2DA] text-[#141210] text-xs font-medium shadow-sm absolute bottom-3 left-1/2 -translate-x-1/2 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 cursor-pointer hover:bg-[#141210] hover:text-white focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F3D33]"
-          >
-            <Eye className="w-3.5 h-3.5" />
-            Quick Look
-          </button>
-        )}
+          <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-current' : ''}`} aria-hidden="true" />
+        </motion.button>
       </div>
 
-      {/* Product Details & Swatches */}
-      <div className="flex-1 p-5 flex flex-col justify-between gap-4">
-        <div>
-          <div className="flex items-center justify-between gap-2 text-[11px] text-[#78716C]">
-            <span className="truncate font-medium">
-              {brand?.name ?? 'ApnaEzee'} · {product.category}
+      <div className={`flex-1 flex flex-col ${compact ? 'p-2.5' : 'p-2.5 sm:p-3.5'}`}>
+        <div className="flex items-center justify-between gap-1 text-[10px] sm:text-[11px] text-[#64748B]">
+          <span className="font-semibold uppercase tracking-wide truncate">
+            {brand?.name ?? product.category}
+          </span>
+          {product.rating && (
+            <span className="inline-flex items-center gap-0.5 font-mono font-semibold text-[#0F172A] shrink-0">
+              <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-[#F59E0B] text-[#F59E0B]" aria-hidden="true" />
+              {product.rating.toFixed(1)}
             </span>
-            <span className="inline-flex items-center gap-1 font-medium text-[#141210] shrink-0">
-              <Star className="w-3 h-3 fill-[#D97706] text-[#D97706]" />
-              <span className="tabular-nums">{rating.score.toFixed(1)}</span>
-              <span className="text-[#A8A29E] tabular-nums">({rating.count})</span>
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onOpenProduct(product, activeVariant?.id)}
-            className="mt-1.5 text-left w-full cursor-pointer group/title focus-visible:outline-none"
-          >
-            <h3 className="text-[15px] font-semibold tracking-tight text-[#141210] group-hover/title:text-[#0F3D33] transition-colors line-clamp-1">
-              {product.name}
-            </h3>
-          </button>
-
-          <p className="mt-1 text-xs text-[#78716C] line-clamp-2 leading-relaxed">
-            {product.subtitle}
-          </p>
+          )}
         </div>
 
-        {/* Bottom Price + Swatch + Add Row */}
-        <div className="pt-3.5 border-t border-[#F1EFE9] flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex items-baseline gap-2">
-              <span className="font-mono text-base font-bold text-[#141210] tabular-nums">
-                {formatMoney(pricing.effectiveUnitPrice)}
+        <Link
+          href={`/product/${product.slug}`}
+          className="mt-0.5 font-display font-semibold text-[12.5px] sm:text-[14.5px] leading-[1.28] text-[#0F172A] hover:text-[#1D4ED8] transition-colors line-clamp-2 min-h-[2.56em]"
+        >
+          {product.name}
+        </Link>
+
+        <div className="mt-1.5 flex items-center justify-between gap-1.5 min-w-0">
+          {product.variants.length > 0 ? (
+            <div className="flex items-center gap-1 min-w-0">
+              {product.variants.slice(0, 3).map((variant) => {
+                const active = variant.id === selectedVariant?.id;
+                return (
+                  <motion.button
+                    whileTap={{ scale: 0.9 }}
+                    key={variant.id}
+                    type="button"
+                    onClick={() => setSelectedVariantId(variant.id)}
+                    title={`${variant.label}${variant.stock === 0 ? ' (Out of stock)' : ''}`}
+                    aria-label={`Select ${variant.label}`}
+                    className={`w-3.5 h-3.5 rounded-full border shrink-0 transition-transform cursor-pointer ${
+                      active
+                        ? 'ring-2 ring-offset-1 ring-[#1D4ED8] scale-105 border-white'
+                        : 'border-[#CBD5E1] hover:scale-105'
+                    } ${variant.stock <= 0 ? 'opacity-35' : ''}`}
+                    style={{ backgroundColor: variant.swatchHex }}
+                  />
+                );
+              })}
+              <span className="hidden sm:inline ml-0.5 text-[11px] text-[#64748B] truncate">
+                {selectedVariant?.colorName ?? selectedVariant?.label}
               </span>
-              {referenceOriginal && (
-                <span className="font-mono text-xs text-[#A8A29E] line-through tabular-nums">
-                  {formatMoney(referenceOriginal)}
+            </div>
+          ) : (
+            <span />
+          )}
+
+          <span className="text-[10px] font-semibold shrink-0 whitespace-nowrap">
+            {totalStock <= 0 ? (
+              <span className="text-[#BE123C]">Sold Out</span>
+            ) : variantStock <= 4 ? (
+              <span className="text-[#EA580C]">{variantStock} left</span>
+            ) : (
+              <span className="text-[#059669]">
+                {deliveryEtaLabel.toLowerCase().includes('24') ? '48h Express' : '3-5d Dispatch'}
+              </span>
+            )}
+          </span>
+        </div>
+
+        <div className="mt-auto pt-2 flex items-center justify-between gap-1.5 border-t border-[#F1F5F9]">
+          <div className="min-w-0">
+            <div className="flex items-baseline gap-1 sm:gap-1.5 flex-wrap">
+              <span className="font-mono text-[13.5px] sm:text-[15px] font-bold text-[#0F172A] tabular-nums">
+                {formatINR(pricing.effectiveUnitPrice)}
+              </span>
+              {pricing.compareAtPrice && (
+                <span className="font-mono text-[10px] sm:text-[11px] text-[#94A3B8] line-through tabular-nums">
+                  {formatINR(pricing.compareAtPrice)}
                 </span>
               )}
             </div>
-
-            {/* Interactive Swatches */}
-            {variants.length > 0 && (
-              <div className="mt-2 flex items-center gap-1.5">
-                {variants.map((v, idx) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => setSelectedVariantIdx(idx)}
-                    aria-label={`Select ${v.label} finish for ${product.name}`}
-                    aria-pressed={idx === selectedVariantIdx}
-                    title={v.label}
-                    className={`w-4 h-4 rounded-full border transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F3D33] ${
-                      idx === selectedVariantIdx
-                        ? 'scale-110 ring-2 ring-[#141210] ring-offset-2 border-transparent'
-                        : 'border-[#D6D3CD] hover:scale-105'
-                    }`}
-                    style={{ backgroundColor: v.swatchHex }}
-                  />
-                ))}
-                <span className="ml-1 text-[11px] text-[#78716C] truncate max-w-[115px]">
-                  {totalStock <= 5 ? `${totalStock} left` : activeVariant?.label}
-                </span>
-              </div>
-            )}
           </div>
 
-          <button
-            type="button"
-            disabled={!inStock}
-            onClick={() => onQuickAdd(product, activeVariant?.id)}
-            aria-label={`Add ${product.name} to bag`}
-            className="btn-sheen shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#141210] text-white text-xs font-semibold hover:bg-[#0F3D33] disabled:bg-[#E7E5E0] disabled:text-[#A8A29E] disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F3D33]"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>{inStock ? 'Add' : 'Sold Out'}</span>
-          </button>
+          <AnimatePresence mode="popLayout" initial={false}>
+            {selectedVariant && variantStock > 0 ? (
+              qtyInBag > 0 ? (
+                <motion.div
+                  key="stepper"
+                  initial={{ scale: 0.88, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.88, opacity: 0 }}
+                  transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+                  className="inline-flex items-center h-8 sm:h-9 rounded-lg bg-[#059669] text-white overflow-hidden shrink-0 shadow-sm"
+                  aria-label="Bag quantity stepper"
+                >
+                  <motion.button
+                    whileTap={{ scale: 0.86 }}
+                    type="button"
+                    onClick={() => updateCartQty(product.id, selectedVariant.id, qtyInBag - 1)}
+                    aria-label={`Decrease quantity of ${product.name}`}
+                    className="w-6 sm:w-7 h-8 sm:h-9 flex items-center justify-center hover:bg-black/15 cursor-pointer"
+                  >
+                    <Minus className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
+                  </motion.button>
+                  <motion.span
+                    key={qtyInBag}
+                    initial={{ scale: 0.8, y: -3 }}
+                    animate={{ scale: 1, y: 0 }}
+                    className="w-5 sm:w-6 text-center font-mono text-[11px] sm:text-xs font-bold tabular-nums"
+                  >
+                    {qtyInBag}
+                  </motion.span>
+                  <motion.button
+                    whileTap={{ scale: 0.86 }}
+                    type="button"
+                    onClick={() => updateCartQty(product.id, selectedVariant.id, qtyInBag + 1)}
+                    disabled={qtyInBag >= variantStock}
+                    aria-label={`Increase quantity of ${product.name}`}
+                    className="w-6 sm:w-7 h-8 sm:h-9 flex items-center justify-center hover:bg-black/15 disabled:opacity-40 cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
+                  </motion.button>
+                </motion.div>
+              ) : (
+                <motion.button
+                  key="add-btn"
+                  initial={{ scale: 0.92, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.92, opacity: 0 }}
+                  whileTap={{ scale: 0.94 }}
+                  type="button"
+                  onClick={() => addToBag(product.id, selectedVariant.id, 1)}
+                  className="inline-flex items-center justify-center h-8 sm:h-9 px-3 sm:px-3.5 rounded-lg bg-[#EFF6FF] hover:bg-[#1D4ED8] text-[#1D4ED8] hover:text-white border border-[#1D4ED8]/30 hover:border-[#1D4ED8] text-[11px] sm:text-xs font-bold uppercase tracking-wide transition-colors shrink-0 cursor-pointer"
+                >
+                  Add
+                </motion.button>
+              )
+            ) : (
+              <Link
+                href={`/product/${product.slug}`}
+                className="inline-flex items-center h-8 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-[#F1F5F9] text-[#475569] text-[11px] font-semibold shrink-0"
+              >
+                View
+              </Link>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </article>
   );
-};
+}

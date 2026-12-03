@@ -1,6 +1,6 @@
 import type { StorePersistedState } from '../types/store';
 
-const STORAGE_KEY = 'apnaezeestore_state_v2';
+const STORAGE_KEY = 'apnaezeestore_state_v3';
 
 export function loadPersistedState(fallback: StorePersistedState): StorePersistedState {
   if (typeof window === 'undefined') {
@@ -12,11 +12,40 @@ export function loadPersistedState(fallback: StorePersistedState): StorePersiste
       return fallback;
     }
     const parsed = JSON.parse(raw) as Partial<StorePersistedState>;
+    const profile = parsed.customerProfile
+      ? {
+          ...fallback.customerProfile,
+          ...parsed.customerProfile,
+          addresses:
+            Array.isArray(parsed.customerProfile.addresses) &&
+            parsed.customerProfile.addresses.length > 0
+              ? parsed.customerProfile.addresses
+              : fallback.customerProfile.addresses,
+          wishlistProductIds: Array.isArray(parsed.customerProfile.wishlistProductIds)
+            ? parsed.customerProfile.wishlistProductIds
+            : fallback.customerProfile.wishlistProductIds,
+          recentlyViewedIds: Array.isArray(parsed.customerProfile.recentlyViewedIds)
+            ? parsed.customerProfile.recentlyViewedIds
+            : fallback.customerProfile.recentlyViewedIds,
+        }
+      : fallback.customerProfile;
+
     return {
       brands: Array.isArray(parsed.brands) && parsed.brands.length > 0 ? parsed.brands : fallback.brands,
       brandApplications: Array.isArray(parsed.brandApplications)
         ? parsed.brandApplications
         : fallback.brandApplications,
+      departments:
+        Array.isArray(parsed.departments) && parsed.departments.length > 0
+          ? parsed.departments
+          : fallback.departments,
+      collections:
+        Array.isArray(parsed.collections) && parsed.collections.length > 0
+          ? parsed.collections
+          : fallback.collections,
+      homepage: parsed.homepage ?? fallback.homepage,
+      paymentConfig: parsed.paymentConfig ?? fallback.paymentConfig,
+      shippingConfig: parsed.shippingConfig ?? fallback.shippingConfig,
       products:
         Array.isArray(parsed.products) && parsed.products.length > 0
           ? parsed.products
@@ -29,7 +58,14 @@ export function loadPersistedState(fallback: StorePersistedState): StorePersiste
           : fallback.rewardTiers,
       offers: Array.isArray(parsed.offers) ? parsed.offers : fallback.offers,
       orders: Array.isArray(parsed.orders) ? parsed.orders : fallback.orders,
-      customerProfile: parsed.customerProfile ?? fallback.customerProfile,
+      returns: Array.isArray(parsed.returns) ? parsed.returns : fallback.returns,
+      notifications: Array.isArray(parsed.notifications)
+        ? parsed.notifications
+        : fallback.notifications,
+      supportTickets: Array.isArray(parsed.supportTickets)
+        ? parsed.supportTickets
+        : fallback.supportTickets,
+      customerProfile: profile,
       stockMovements: Array.isArray(parsed.stockMovements)
         ? parsed.stockMovements
         : fallback.stockMovements,

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { Product } from '../../types/store';
 
 interface ProductVisualProps {
@@ -72,21 +72,29 @@ export function ProductVisual({
 }: ProductVisualProps) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    setFailed(false);
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [product.imageUrl]);
 
   if (product.imageUrl && !failed) {
     return (
       <div className={`relative overflow-hidden bg-[#F4F3EF] ${className}`}>
-        {!loaded && <div className="absolute inset-0 skeleton-shimmer" aria-hidden="true" />}
+        {!loaded && <div className="absolute inset-0 skeleton-shimmer pointer-events-none" aria-hidden="true" />}
         <img
+          ref={imgRef}
           src={product.imageUrl}
           alt={product.name}
           referrerPolicy="no-referrer"
-          loading="lazy"
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
-          className={`w-full h-full object-cover transition-[transform,opacity] duration-500 ease-out ${
+          className={`relative z-[1] w-full h-full object-cover transition-transform duration-500 ease-out ${
             zoomOnHover ? 'group-hover:scale-[1.03]' : ''
-          } ${loaded ? 'opacity-100' : 'opacity-0'}`}
+          }`}
         />
       </div>
     );

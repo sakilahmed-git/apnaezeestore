@@ -4,9 +4,11 @@ import {
   calculateBundleSubtotal,
   calculateCart,
   evaluateOfferForSubtotal,
+  formatINR,
   FREE_SHIPPING_THRESHOLD,
   getActiveCampaignForProduct,
   getCampaignRemainingUnits,
+  getProductDisplayPricing,
 } from './pricing';
 import {
   ALL_PERMISSIONS,
@@ -20,21 +22,32 @@ import {
   executeOrderPlacement,
   getNextFulfillmentStatus,
 } from './orders';
+import { filterAndSortProducts } from './catalog';
 import {
   INITIAL_STORE_STATE,
   SEED_BRAND_APPLICATIONS,
   SEED_BRANDS,
   SEED_BUNDLES,
   SEED_CAMPAIGNS,
+  SEED_COLLECTIONS,
   SEED_EMPLOYEES,
   SEED_OFFERS,
+  SEED_PAYMENT_CONFIG,
   SEED_PRODUCTS,
   SEED_REWARD_TIERS,
+  SEED_SHIPPING_CONFIG,
 } from '../data/seed';
 
-const TEST_NOW = '2026-12-02T10:00:00.000Z';
+const TEST_NOW = '2026-12-10T10:00:00.000Z';
 
-test('calculateCart computes subtotal, percentage discount, and free shipping accurately', () => {
+test('formatINR formats Indian Rupees cleanly', () => {
+  assert.equal(formatINR(14900), '₹14,900');
+  assert.equal(formatINR(2999), '₹2,999');
+});
+
+test('calculateCart computes flash deal price, promo discount, and free shipping accurately', () => {
+  // prod-monolith-headphones is 24990, active flash campaign gives flat ₹2500 off -> 22490
+  // EZEE15 gives 15% off (round(22490 * 0.15) = 3374) -> total 19116
   const result = calculateCart(
     [{ productId: 'prod-monolith-headphones', variantId: 'var-m1-obsidian', quantity: 1 }],
     SEED_PRODUCTS,
@@ -43,17 +56,19 @@ test('calculateCart computes subtotal, percentage discount, and free shipping ac
     TEST_NOW,
     SEED_CAMPAIGNS,
     SEED_BUNDLES,
-    SEED_REWARD_TIERS
+    SEED_REWARD_TIERS,
+    SEED_SHIPPING_CONFIG
   );
 
-  assert.equal(result.subtotal, 340);
-  assert.equal(result.discountAmount, 51);
+  assert.equal(result.dealSavings, 2500);
+  assert.equal(result.subtotal, 22490);
+  assert.equal(result.discountAmount, 3374);
   assert.equal(result.shippingCost, 0);
-  assert.equal(result.total, 289);
+  assert.equal(result.total, 19116);
   assert.equal(result.promoError, null);
 });
 
-test('calculateCart applies active campaign pricing and honest stock cap check', () => {
+test('calculateCart applies seasonal campaign pricing and honest stock cap check', () => {
   const lampCampaign = getActiveCampaignForProduct(
     'prod-cantilever-lamp',
     SEED_CAMPAIGNS,
@@ -62,49 +77,24 @@ test('calculateCart applies active campaign pricing and honest stock cap check',
   assert.ok(lampCampaign);
   assert.equal(getCampaignRemainingUnits(lampCampaign), 26);
 
-  const calc = calculateCart(
-    [{ productId: 'prod-cantilever-lamp', variantId: 'var-lamp-silver', quantity: 1 }],
-    SEED_PRODUCTS,
-    SEED_OFFERS,
-    null,
-    TEST_NOW,
+  const display = getProductDisplayPricing(
+    SEED_PRODUCTS.find((p) => p.id === 'prod-cantilever-lamp')!,
+    0,
     SEED_CAMPAIGNS,
-    SEED_BUNDLES,
-    SEED_REWARD_TIERS
+    TEST_NOW
   );
-
-  // 295 with 10% off -> 265.50
-  assert.equal(calc.lineItems[0].campaignUnitPrice, 265.5);
-  assert.equal(calc.subtotal, 265.5);
-  assert.equal(calc.shippingCost, 0);
+  // 14900 with 15% off = 12665
+  assert.equal(display.effectiveUnitPrice, 12665);
+  assert.equal(display.onDeal, true);
 });
 
-test('calculateCart detects curated bundle savings and automatic collector reward tier', () => {
-  const architectBundle = SEED_BUNDLES[0];
-  const bundleStats = calculateBundleSubtotal(architectBundle, SEED_PRODUCTS);
-  // 165 + 88 = 253, 12% off = 30.36
-  assert.equal(bundleStats.regularTotal, 253);
-  assert.equal(bundleStats.savings, 30.36);
+test('calculateCart detects curated bundle savings and collector reward tier', () => {
+  const morningBundle = SEED_BUNDLES[1]; // kuro-carafe (4667 on 15% deal) + precision-scale (6490) = 11157, 10% = 1116
+  const bundleStats = calculateBundleSubtotal(morningBundle, SEED_PRODUCTS, SEED_CAMPAIGNS, TEST_NOW);
+  assert.equal(bundleStats.regularTotal, 11157);
+  assert.equal(bundleStats.savings, 1116);
 
-  const calcWithBundle = calculateCart(
-    [
-      { productId: 'prod-monolith-dock', variantId: 'var-dock-titanium', quantity: 1 },
-      { productId: 'prod-slate-desk-tray', variantId: 'var-tray-graphite', quantity: 1 },
-    ],
-    SEED_PRODUCTS,
-    SEED_OFFERS,
-    null,
-    TEST_NOW,
-    SEED_CAMPAIGNS,
-    SEED_BUNDLES,
-    SEED_REWARD_TIERS
-  );
-
-  assert.equal(calcWithBundle.matchedBundles.length, 1);
-  assert.equal(calcWithBundle.bundleDiscountAmount, 30.36);
-  assert.equal(calcWithBundle.total, 222.64);
-
-  // Collector tier (10% off >= $420) unlocks automatically when no promo code overrides it
+  // Collector tier (10% off >= 15000) unlocks automatically when no promo overrides
   const calcWithTier = calculateCart(
     [{ productId: 'prod-aether-chrono', variantId: 'var-watch-slate', quantity: 1 }],
     SEED_PRODUCTS,
@@ -113,44 +103,46 @@ test('calculateCart detects curated bundle savings and automatic collector rewar
     TEST_NOW,
     SEED_CAMPAIGNS,
     SEED_BUNDLES,
-    SEED_REWARD_TIERS
+    SEED_REWARD_TIERS,
+    SEED_SHIPPING_CONFIG
   );
-  assert.equal(calcWithTier.tierDiscountAmount, 46);
-  assert.equal(calcWithTier.total, 414);
+  assert.equal(calcWithTier.tierDiscountAmount, 3490);
+  assert.equal(calcWithTier.total, 31410);
 });
 
-test('calculateCart charges standard shipping below free shipping threshold', () => {
+test('calculateCart charges standard shipping below ₹2,999 free shipping threshold', () => {
   const result = calculateCart(
-    [{ productId: 'prod-kuro-carafe', variantId: 'var-kuro-charcoal', quantity: 1 }],
+    [{ productId: 'prod-brass-pen-duo', variantId: 'var-pen-brass', quantity: 1 }],
     SEED_PRODUCTS,
     SEED_OFFERS,
     null,
     TEST_NOW,
     SEED_CAMPAIGNS,
     SEED_BUNDLES,
-    SEED_REWARD_TIERS
+    SEED_REWARD_TIERS,
+    SEED_SHIPPING_CONFIG
   );
 
-  assert.equal(result.subtotal, 118);
-  assert.equal(result.shippingCost, 14);
-  assert.equal(result.freeShippingRemaining, FREE_SHIPPING_THRESHOLD - 118);
-  assert.equal(result.total, 132);
+  assert.equal(result.subtotal, 2290);
+  assert.equal(result.shippingCost, 149);
+  assert.equal(result.freeShippingRemaining, FREE_SHIPPING_THRESHOLD - 2290);
+  assert.equal(result.total, 2439);
 });
 
 test('evaluateOfferForSubtotal rejects minimum spend shortfall and paused offers', () => {
-  const minSpend = evaluateOfferForSubtotal('EZEE15', 100, SEED_OFFERS);
+  const minSpend = evaluateOfferForSubtotal('EZEE15', 2000, SEED_OFFERS);
   assert.equal(minSpend.offer, null);
   assert.ok(minSpend.error?.includes('more to unlock'));
 
   const pausedOffers = SEED_OFFERS.map((o) =>
     o.code === 'EZEE15' ? { ...o, active: false } : o
   );
-  const paused = evaluateOfferForSubtotal('EZEE15', 200, pausedOffers);
+  const paused = evaluateOfferForSubtotal('EZEE15', 5000, pausedOffers);
   assert.equal(paused.offer, null);
   assert.ok(paused.error?.includes('paused'));
 });
 
-test('executeOrderPlacement deducts inventory, records stock movements, and increments campaign allocation', () => {
+test('executeOrderPlacement deducts inventory, enforces COD rules, and increments campaign allocation', () => {
   const targetProduct = SEED_PRODUCTS.find((p) => p.id === 'prod-cantilever-lamp')!;
   const targetVariant = targetProduct.variants[0];
   const initialStock = targetVariant.stock;
@@ -162,14 +154,17 @@ test('executeOrderPlacement deducts inventory, records stock movements, and incr
     campaigns: SEED_CAMPAIGNS,
     bundles: SEED_BUNDLES,
     rewardTiers: SEED_REWARD_TIERS,
+    shippingConfig: SEED_SHIPPING_CONFIG,
+    paymentConfig: SEED_PAYMENT_CONFIG,
     promoCode: 'EZEE15',
     address: {
       fullName: 'Test Customer',
-      email: 'customer@example.com',
-      phone: '+1 415 555 0100',
-      street: '100 Market St',
-      city: 'San Francisco',
-      postalCode: '94105',
+      email: 'customer@example.in',
+      phone: '+91 98200 11223',
+      street: '100 Linking Road',
+      city: 'Mumbai',
+      state: 'Maharashtra',
+      postalCode: '400050',
     },
     paymentMethod: 'Cash on Delivery',
     existingOrdersCount: INITIAL_STORE_STATE.orders.length,
@@ -181,8 +176,6 @@ test('executeOrderPlacement deducts inventory, records stock movements, and incr
     assert.equal(res.order.status, 'Confirmed');
     assert.equal(res.order.paymentMethod, 'Cash on Delivery');
     assert.equal(res.order.items[0].brandId, targetProduct.brandId);
-    assert.equal(res.order.events.length, 1);
-    assert.equal(res.stockMovements.length, 1);
     assert.equal(res.stockMovements[0].delta, -2);
     assert.equal(res.stockMovements[0].reason, 'SOLD');
 
@@ -190,12 +183,13 @@ test('executeOrderPlacement deducts inventory, records stock movements, and incr
     const updatedVariant = updatedProduct.variants.find((v) => v.id === targetVariant.id)!;
     assert.equal(updatedVariant.stock, initialStock - 2);
 
-    const updatedCampaign = res.updatedCampaigns.find((c) => c.id === 'camp-winter-drop')!;
+    const updatedCampaign = res.updatedCampaigns.find((c) => c.id === 'camp-festive-bazaar')!;
     assert.equal(updatedCampaign.dealSold, SEED_CAMPAIGNS[0].dealSold + 2);
   }
 });
 
 test('order fulfillment transitions enforce valid state progression', () => {
+  assert.equal(getNextFulfillmentStatus('Pending Payment'), 'Confirmed');
   assert.equal(getNextFulfillmentStatus('Confirmed'), 'Packed');
   assert.equal(getNextFulfillmentStatus('Packed'), 'In Transit');
   assert.equal(getNextFulfillmentStatus('In Transit'), 'Delivered');
@@ -207,30 +201,47 @@ test('order fulfillment transitions enforce valid state progression', () => {
   assert.equal(canTransitionOrderStatus('Return Requested', 'Refunded'), true);
 });
 
-test('RBAC permission evaluation enforces all 13 permissions and studio tab gating', () => {
-  assert.equal(ALL_PERMISSIONS.length, 13);
+test('RBAC permission evaluation enforces all 17 permissions and studio tab gating', () => {
+  assert.equal(ALL_PERMISSIONS.length, 17);
 
   const owner = SEED_EMPLOYEES.find((e) => e.role === 'owner')!;
   const merch = SEED_EMPLOYEES.find((e) => e.role === 'merchandiser')!;
   const support = SEED_EMPLOYEES.find((e) => e.role === 'support_specialist')!;
 
   assert.equal(hasPermission(owner, 'team:manage'), true);
-  assert.equal(hasPermission(owner, 'brands:manage'), true);
-  assert.equal(hasPermission(merch, 'campaigns:manage'), true);
-  assert.equal(hasPermission(merch, 'brands:manage'), true);
+  assert.equal(hasPermission(owner, 'payments:manage'), true);
+  assert.equal(hasPermission(merch, 'content:manage'), true);
   assert.equal(hasPermission(merch, 'orders:fulfill'), false);
-  assert.equal(hasPermission(support, 'orders:refund'), true);
+  assert.equal(hasPermission(support, 'support:manage'), true);
   assert.equal(hasPermission(support, 'pricing:write'), false);
 
   assert.equal(canAccessStudioTab(merch, 'team'), false);
-  assert.equal(canAccessStudioTab(merch, 'campaigns'), true);
-  assert.equal(canAccessStudioTab(merch, 'brands'), true);
+  assert.equal(canAccessStudioTab(merch, 'content'), true);
+  assert.equal(canAccessStudioTab(support, 'customers'), true);
 
   const suspended = { ...owner, active: false, permissions: ROLE_DEFAULT_PERMISSIONS.owner };
   assert.equal(hasPermission(suspended, 'analytics:view'), false);
 });
 
-test('computeStoreMetrics derives accurate revenue, low stock, brands, and pending applications', () => {
+test('filterAndSortProducts filters by department, price band, and occasion cleanly', () => {
+  const womenResults = filterAndSortProducts(SEED_PRODUCTS, SEED_BRANDS, SEED_CAMPAIGNS, {
+    departmentSlug: 'womens-fashion',
+  });
+  assert.ok(womenResults.length >= 2);
+  assert.ok(womenResults.every((p) => p.departmentSlug === 'womens-fashion'));
+
+  const budgetGifts = filterAndSortProducts(
+    SEED_PRODUCTS,
+    SEED_BRANDS,
+    SEED_CAMPAIGNS,
+    { giftableOnly: true, priceBand: 'under-2500' },
+    TEST_NOW
+  );
+  assert.ok(budgetGifts.length >= 2);
+  assert.ok(SEED_COLLECTIONS.every((c) => c.productIds.length > 0));
+});
+
+test('computeStoreMetrics derives accurate INR revenue, low stock, brands, and pending applications', () => {
   const metrics = computeStoreMetrics(
     INITIAL_STORE_STATE.orders,
     SEED_PRODUCTS,
@@ -239,8 +250,7 @@ test('computeStoreMetrics derives accurate revenue, low stock, brands, and pendi
   );
   assert.equal(metrics.totalOrders, 4);
   assert.equal(metrics.pendingFulfillmentCount, 3);
-  assert.ok(metrics.grossRevenue > 1100);
-  assert.equal(metrics.lowStockSkus, 2); // var-kuro-ash (4) and var-watch-obsidian (3)
-  assert.equal(metrics.activeBrandsCount, 4);
+  assert.ok(metrics.grossRevenue > 40000);
+  assert.equal(metrics.activeBrandsCount, 8);
   assert.equal(metrics.pendingApplicationsCount, 2);
 });

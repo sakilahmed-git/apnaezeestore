@@ -2,99 +2,94 @@
 
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
-import type { BrandApplication, ProductCategory } from '../../types/store';
+import { useStore } from '../../context/StoreContext';
+import type { ProductCategory } from '../../types/store';
 
-interface BrandPartnerModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSubmitApplication: (application: BrandApplication) => void;
-}
-
-export function BrandPartnerModal({
-  isOpen,
-  onClose,
-  onSubmitApplication,
-}: BrandPartnerModalProps) {
+export function BrandPartnerModal() {
+  const { isPartnerModalOpen, setIsPartnerModalOpen, submitBrandApplication } = useStore();
   const [brandName, setBrandName] = useState('');
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [websiteUrl, setWebsiteUrl] = useState('');
-  const [categoryFocus, setCategoryFocus] = useState<ProductCategory>('Workspace');
-  const [catalogSize, setCatalogSize] = useState('5');
+  const [gstin, setGstin] = useState('');
+  const [categoryFocus, setCategoryFocus] = useState<ProductCategory>('Men');
+  const [catalogSize, setCatalogSize] = useState('6');
   const [pitch, setPitch] = useState('');
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (isOpen) {
+    if (isPartnerModalOpen) {
       setSubmittedId(null);
+      setErrorMsg(null);
     }
-  }, [isOpen]);
+  }, [isPartnerModalOpen]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isPartnerModalOpen) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') setIsPartnerModalOpen(false);
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, onClose]);
+  }, [isPartnerModalOpen, setIsPartnerModalOpen]);
 
-  if (!isOpen) return null;
+  if (!isPartnerModalOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!brandName.trim() || !contactName.trim() || !contactEmail.trim() || !pitch.trim()) {
-      return;
-    }
-    const created: BrandApplication = {
-      id: `app-${Date.now()}`,
-      brandName: brandName.trim(),
-      contactName: contactName.trim(),
-      contactEmail: contactEmail.trim(),
-      websiteUrl: websiteUrl.trim() || undefined,
+    setErrorMsg(null);
+    setSubmitting(true);
+    const res = await submitBrandApplication({
+      brandName,
+      contactName,
+      contactEmail,
+      websiteUrl: websiteUrl || undefined,
+      gstin: gstin || undefined,
       categoryFocus,
       catalogSize: Math.max(1, Number(catalogSize) || 1),
-      pitch: pitch.trim(),
-      status: 'SUBMITTED',
-      createdAt: new Date().toISOString(),
-    };
-    onSubmitApplication(created);
-    setSubmittedId(created.id);
+      pitch,
+    });
+    setSubmitting(false);
+    if (!res.ok || !res.application) {
+      setErrorMsg(res.error ?? 'Could not submit application.');
+      return;
+    }
+    setSubmittedId(res.application.id);
     setBrandName('');
     setContactName('');
     setContactEmail('');
     setWebsiteUrl('');
+    setGstin('');
     setPitch('');
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="partner-modal-title"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) setIsPartnerModalOpen(false);
       }}
     >
-      <div className="w-full max-w-[560px] bg-white border border-[#E6E4DD] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col text-[#111111]">
-        <div className="px-6 py-4 border-b border-[#E6E4DD] flex items-center justify-between">
+      <div className="w-full max-w-[580px] bg-white border border-[#E5E1D8] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col text-[#141416]">
+        <div className="px-6 py-4 border-b border-[#E5E1D8] flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B45309]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#C2410C]">
               Partner Brand Onboarding
             </p>
-            <h2
-              id="partner-modal-title"
-              className="font-serif text-xl font-semibold text-[#111111]"
-            >
+            <h2 id="partner-modal-title" className="font-display text-xl font-semibold text-[#111113]">
               Apply to Sell on ApnaEzeeStore
             </h2>
           </div>
           <button
             type="button"
-            onClick={onClose}
-            aria-label="Close partner application dialog"
-            className="w-9 h-9 rounded-full flex items-center justify-center text-[#52525B] hover:bg-[#F4F3EF] hover:text-[#111111] cursor-pointer"
+            onClick={() => setIsPartnerModalOpen(false)}
+            aria-label="Close partner dialog"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-[#52525B] hover:bg-[#F3F1EC] cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -103,26 +98,31 @@ export function BrandPartnerModal({
         <div className="p-6 overflow-y-auto">
           {submittedId ? (
             <div className="space-y-4">
-              <div className="p-5 rounded-2xl bg-[#F0FDF4] border border-[#BBF7D0]">
-                <div className="flex items-center gap-2 text-[#15803D] font-semibold text-sm">
+              <div className="p-5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0]">
+                <div className="flex items-center gap-2 text-[#047857] font-semibold text-sm">
                   <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                   <span>Application Submitted to Store Studio</span>
                 </div>
-                <p className="mt-2 text-xs text-[#166534] leading-relaxed">
-                  Reference <strong className="font-mono text-[#111111]">{submittedId}</strong> is
-                  now live in the Store Studio Brands review queue.
+                <p className="mt-2 text-xs text-[#065F46] leading-relaxed">
+                  Reference <strong className="font-mono">{submittedId}</strong> is now queued in
+                  the Store Studio Brands &amp; Sellers review board.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={onClose}
-                className="btn-sheen w-full h-[44px] rounded-full bg-[#111111] text-white text-sm font-medium cursor-pointer"
+                onClick={() => setIsPartnerModalOpen(false)}
+                className="btn-sheen w-full h-11 rounded-full bg-[#111113] text-white text-sm font-semibold cursor-pointer"
               >
                 Return to Storefront
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {errorMsg && (
+                <p className="p-3 rounded-lg bg-[#FFF1F2] border border-[#FECDD3] text-xs font-medium text-[#BE123C]">
+                  {errorMsg}
+                </p>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label htmlFor="partner-brand" className="block text-xs font-medium text-[#52525B] mb-1">
@@ -134,8 +134,8 @@ export function BrandPartnerModal({
                     required
                     value={brandName}
                     onChange={(e) => setBrandName(e.target.value)}
-                    placeholder="Kanso Tactile Studio"
-                    className="w-full h-[42px] px-3.5 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                    placeholder="Deccan Loom Works"
+                    className="w-full h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] text-sm"
                   />
                 </div>
                 <div>
@@ -148,8 +148,8 @@ export function BrandPartnerModal({
                     required
                     value={contactName}
                     onChange={(e) => setContactName(e.target.value)}
-                    placeholder="Kenji Takahashi"
-                    className="w-full h-[42px] px-3.5 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                    placeholder="Nandini Rao"
+                    className="w-full h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] text-sm"
                   />
                 </div>
               </div>
@@ -165,45 +165,48 @@ export function BrandPartnerModal({
                     required
                     value={contactEmail}
                     onChange={(e) => setContactEmail(e.target.value)}
-                    placeholder="kenji@studio.jp"
-                    className="w-full h-[42px] px-3.5 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                    placeholder="founder@brand.in"
+                    className="w-full h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] text-sm"
                   />
                 </div>
                 <div>
-                  <label htmlFor="partner-url" className="block text-xs font-medium text-[#52525B] mb-1">
-                    Portfolio / Lookbook URL
+                  <label htmlFor="partner-gst" className="block text-xs font-medium text-[#52525B] mb-1">
+                    GSTIN (Optional)
                   </label>
                   <input
-                    id="partner-url"
-                    type="url"
-                    value={websiteUrl}
-                    onChange={(e) => setWebsiteUrl(e.target.value)}
-                    placeholder="https://studio.example.com"
-                    className="w-full h-[42px] px-3.5 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                    id="partner-gst"
+                    type="text"
+                    value={gstin}
+                    onChange={(e) => setGstin(e.target.value)}
+                    placeholder="29ABCDE1234F1Z5"
+                    className="w-full h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] font-mono text-sm"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div className="sm:col-span-2">
                   <label htmlFor="partner-category" className="block text-xs font-medium text-[#52525B] mb-1">
-                    Primary Category
+                    Primary Department
                   </label>
                   <select
                     id="partner-category"
                     value={categoryFocus}
                     onChange={(e) => setCategoryFocus(e.target.value as ProductCategory)}
-                    className="w-full h-[42px] px-3.5 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                    className="w-full h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] text-sm"
                   >
+                    <option value="Men">Men&apos;s Apparel</option>
+                    <option value="Women">Women&apos;s Fashion</option>
+                    <option value="Footwear & Carry">Footwear &amp; Carry</option>
                     <option value="Audio & Tech">Audio &amp; Tech</option>
-                    <option value="Homeware">Homeware</option>
-                    <option value="Carry & Travel">Carry &amp; Travel</option>
                     <option value="Workspace">Workspace</option>
+                    <option value="Home & Living">Home &amp; Living</option>
+                    <option value="Grooming & Fragrance">Grooming &amp; Fragrance</option>
                   </select>
                 </div>
                 <div>
                   <label htmlFor="partner-skus" className="block text-xs font-medium text-[#52525B] mb-1">
-                    Launch SKU Count
+                    Launch SKUs
                   </label>
                   <input
                     id="partner-skus"
@@ -212,14 +215,14 @@ export function BrandPartnerModal({
                     required
                     value={catalogSize}
                     onChange={(e) => setCatalogSize(e.target.value)}
-                    className="w-full h-[42px] px-3.5 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] font-mono text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                    className="w-full h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] font-mono text-sm"
                   />
                 </div>
               </div>
 
               <div>
                 <label htmlFor="partner-pitch" className="block text-xs font-medium text-[#52525B] mb-1">
-                  Materials, Craft &amp; Production Pitch
+                  Materials, Origin &amp; Craft Pitch
                 </label>
                 <textarea
                   id="partner-pitch"
@@ -227,16 +230,17 @@ export function BrandPartnerModal({
                   required
                   value={pitch}
                   onChange={(e) => setPitch(e.target.value)}
-                  placeholder="Describe your manufacturing origin, batch sizes, and flagship objects..."
-                  className="w-full p-3.5 rounded-xl bg-[#F8F7F4] border border-[#D4D2CA] text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                  placeholder="Tell us about your craft origin, batch production, and hero products..."
+                  className="w-full p-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] text-sm"
                 />
               </div>
 
               <button
                 type="submit"
-                className="btn-sheen w-full h-[46px] rounded-full bg-[#111111] text-white text-sm font-semibold hover:bg-[#27272A] cursor-pointer"
+                disabled={submitting}
+                className="btn-sheen w-full h-11 rounded-full bg-[#111113] text-white text-sm font-semibold hover:bg-[#27272A] disabled:opacity-50 cursor-pointer"
               >
-                Submit Brand Application
+                {submitting ? 'Submitting...' : 'Submit Brand Application'}
               </button>
             </form>
           )}
