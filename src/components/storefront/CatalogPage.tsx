@@ -28,8 +28,8 @@ const CATEGORIES: Array<ProductCategory | 'All'> = [
   'All',
   'Audio & Tech',
   'Workspace',
-  'Homeware',
-  'Carry & Travel',
+  'Home & Living',
+  'Footwear & Carry',
 ];
 
 type PriceBand = 'all' | 'under-150' | '150-300' | '300-plus';
@@ -63,21 +63,42 @@ const CATEGORY_THEMES: Record<
       'CRI 97 cantilever lighting, German merino felt mats, CNC valet plinths, and turned solid brass pens.',
     accent: 'text-[#6E471B]',
   },
-  Homeware: {
+  'Home & Living': {
     bg: 'bg-[#E7EFEA]',
-    eyebrow: 'Department · Homeware',
+    eyebrow: 'Department · Home & Living',
     title: 'Ceramics & Ritual Objects',
     subtitle:
       'Wheel-thrown volcanic stoneware from Gifu paired with 0.1g stabilized weighing instruments.',
     accent: 'text-[#0F3D33]',
   },
-  'Carry & Travel': {
+  'Footwear & Carry': {
     bg: 'bg-[#F4ECE8]',
-    eyebrow: 'Department · Carry & Travel',
+    eyebrow: 'Department · Footwear & Carry',
     title: 'Expedition Carry & Horology',
     subtitle:
       'Scottish waxed-canvas weekenders, 1680D ballistic commuter packs, and 316L sapphire field chronographs.',
     accent: 'text-[#9A2B1F]',
+  },
+  Men: {
+    bg: 'bg-[#EEF2F6]',
+    eyebrow: 'Department · Men',
+    title: 'Tailored Menswear',
+    subtitle: 'Handloom overshirts, breathable weaves, and structured everyday silhouettes.',
+    accent: 'text-[#1E3A8A]',
+  },
+  Women: {
+    bg: 'bg-[#FDF2F8]',
+    eyebrow: 'Department · Women',
+    title: 'Womenswear & Festive',
+    subtitle: 'Chanderi silk blends, fluid drapes, and contemporary craft tailoring.',
+    accent: 'text-[#9D174D]',
+  },
+  'Grooming & Fragrance': {
+    bg: 'bg-[#FEF3C7]',
+    eyebrow: 'Department · Grooming & Fragrance',
+    title: 'Botanical Apothecary',
+    subtitle: 'Small-batch Kannauj attars, cold-pressed oils, and amber glass essentials.',
+    accent: 'text-[#92400E]',
   },
 };
 

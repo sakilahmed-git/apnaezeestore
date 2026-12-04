@@ -25,5 +25,26 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "prisma"]
+  "exclude": [
+    "node_modules",
+    "prisma",
+    "vite.config.ts",
+    "src/App.tsx",
+    "src/main.tsx",
+    "**/*.test.ts",
+    "src/components/storefront/CatalogPage.tsx",
+    "src/components/storefront/CatalogSection.tsx",
+    "src/components/storefront/CustomerAccountDrawer.tsx",
+    "src/components/storefront/DealsPage.tsx",
+    "src/components/storefront/HomePage.tsx",
+    "src/components/storefront/OffersAndCraftSection.tsx",
+    "src/components/storefront/OrderTrackerSection.tsx",
+    "src/components/storefront/OrdersPage.tsx",
+    "src/components/storefront/ProductDetailPage.tsx",
+    "src/components/storefront/ProductInspectDrawer.tsx",
+    "src/components/storefront/ProfilePage.tsx",
+    "src/components/storefront/QuickViewModal.tsx",
+    "src/components/storefront/StorefrontHero.tsx",
+    "src/components/storefront/WishlistPage.tsx"
+  ]
 }

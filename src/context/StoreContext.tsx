@@ -84,6 +84,9 @@ interface StoreContextValue {
   deliveryPin: string;
   deliveryEtaLabel: string;
   setDeliveryPin: (pin: string) => { ok: boolean; etaLabel: string; error?: string };
+  recentSearches: string[];
+  addRecentSearch: (term: string) => void;
+  clearRecentSearches: () => void;
 
   // Customer shopping actions
   addToBag: (productId: string, variantId: string, quantity?: number, openDrawer?: boolean) => void;
@@ -184,6 +187,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isPartnerModalOpen, setIsPartnerModalOpen] = useState(false);
   const [shippingSpeed, setShippingSpeed] = useState<ShippingSpeed>('standard');
   const [bagPulseKey, setBagPulseKey] = useState(0);
+  const [recentSearches, setRecentSearches] = useState<string[]>([
+    'Overshirt',
+    'Headphones',
+    'Sneakers',
+    'Kurta',
+    'Parfum',
+  ]);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -205,6 +215,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const local = loadPersistedState(INITIAL_STORE_STATE);
     setStore(local);
+    try {
+      const savedSearches = window.localStorage.getItem('aez_recent_searches_v1');
+      if (savedSearches) {
+        const parsed = JSON.parse(savedSearches) as unknown;
+        if (Array.isArray(parsed)) {
+          setRecentSearches(parsed.filter((s): s is string => typeof s === 'string').slice(0, 8));
+        }
+      }
+    } catch {
+      // Ignore storage read issues
+    }
     setHydrated(true);
 
     let cancelled = false;
@@ -1061,6 +1082,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [deliveryEtaLabel, showToast, syncProfileToServer]
   );
 
+  const addRecentSearch = useCallback((term: string) => {
+    const clean = term.trim();
+    if (!clean) return;
+    setRecentSearches((prev) => {
+      const next = [clean, ...prev.filter((t) => t.toLowerCase() !== clean.toLowerCase())].slice(0, 8);
+      try {
+        window.localStorage.setItem('aez_recent_searches_v1', JSON.stringify(next));
+      } catch {
+        // Ignore storage write issues
+      }
+      return next;
+    });
+  }, []);
+
+  const clearRecentSearches = useCallback(() => {
+    setRecentSearches([]);
+    try {
+      window.localStorage.setItem('aez_recent_searches_v1', JSON.stringify([]));
+    } catch {
+      // Ignore storage write issues
+    }
+  }, []);
+
   // Keep customerToken ref clean so TypeScript knows it's tracked in context
   void customerToken;
 
@@ -1085,6 +1129,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     deliveryPin,
     deliveryEtaLabel,
     setDeliveryPin,
+    recentSearches,
+    addRecentSearch,
+    clearRecentSearches,
     addToBag,
     updateCartQty,
     removeCartItem,

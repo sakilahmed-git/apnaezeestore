@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { CheckCircle2, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -12,8 +12,25 @@ import { SearchOverlay } from './storefront/SearchOverlay';
 import { BagCheckoutDrawer } from './storefront/BagCheckoutDrawer';
 import { BrandPartnerModal } from './storefront/BrandPartnerModal';
 
+const PREFETCH_ROUTES = [
+  '/shop',
+  '/deals',
+  '/flash-sales',
+  '/categories',
+  '/new-arrivals',
+  '/trending',
+  '/bestsellers',
+  '/gifts',
+  '/brands',
+  '/wishlist',
+  '/account',
+  '/orders',
+  '/cart',
+];
+
 export function StorefrontChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { toastMessage, dismissToast } = useStore();
   const isStudio = pathname === '/studio' || pathname.startsWith('/studio/');
 
@@ -21,19 +38,43 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
   const [navProgressVisible, setNavProgressVisible] = useState(false);
   const initialPathRef = useRef(pathname);
 
+  // Eagerly prefetch primary storefront routes during browser idle time for instant navigation
+  useEffect(() => {
+    const prefetchAll = () => {
+      for (const route of PREFETCH_ROUTES) {
+        if (route !== pathname) {
+          router.prefetch(route);
+        }
+      }
+    };
+
+    const win = window as typeof window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(prefetchAll, { timeout: 1200 });
+      return () => win.cancelIdleCallback?.(idleId);
+    }
+
+    const timer = window.setTimeout(prefetchAll, 350);
+    return () => window.clearTimeout(timer);
+  }, [pathname, router]);
+
   useEffect(() => {
     if (pathname !== initialPathRef.current) {
       setHasNavigated(true);
       setNavProgressVisible(true);
-      const timer = setTimeout(() => setNavProgressVisible(false), 380);
+      const timer = setTimeout(() => setNavProgressVisible(false), 260);
       return () => clearTimeout(timer);
     }
   }, [pathname]);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#F1F3F6] text-[#0F172A] overflow-x-clip">
-        {/* Top Cinematic Route Progress Bar */}
+      <div className="min-h-screen flex flex-col bg-[#F5F6FA] text-[#0F172A] overflow-x-clip">
+        {/* Top Rose-Gold Route Progress Bar */}
         <AnimatePresence>
           {navProgressVisible && (
             <motion.div
@@ -41,9 +82,9 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
               initial={{ scaleX: 0, opacity: 1 }}
               animate={{ scaleX: 1, opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               style={{ transformOrigin: 'left center' }}
-              className="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-[#1D4ED8] shadow-[0_0_12px_rgba(29,78,216,0.75)] pointer-events-none"
+              className="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-gradient-to-r from-[#FF3F6C] via-[#EA580C] to-[#1D4ED8] shadow-[0_0_12px_rgba(255,63,108,0.65)] pointer-events-none"
             />
           )}
         </AnimatePresence>
@@ -52,9 +93,9 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
 
         <motion.div
           key={pathname}
-          initial={hasNavigated ? { opacity: 0, y: 10, scale: 0.996 } : false}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          initial={hasNavigated ? { opacity: 0.86, y: 4 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
           className="flex-1"
         >
           {children}
@@ -71,13 +112,13 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
           {toastMessage && (
             <motion.div
               key={toastMessage}
-              initial={{ opacity: 0, y: 20, scale: 0.94 }}
+              initial={{ opacity: 0, y: 18, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.94 }}
-              transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+              transition={{ type: 'spring', stiffness: 480, damping: 28 }}
               role="status"
               aria-live="polite"
-              className="fixed bottom-16 lg:bottom-6 right-4 sm:right-6 z-50 max-w-sm glass-dark text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs font-medium"
+              className="fixed bottom-16 lg:bottom-6 right-3 sm:right-6 z-50 max-w-sm glass-dark text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium"
             >
               <CheckCircle2 className="w-4 h-4 text-[#34D399] shrink-0" aria-hidden="true" />
               <span className="flex-1">{toastMessage}</span>

@@ -5,14 +5,15 @@
   --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #F1F3F6;
+  --color-canvas: #F5F6FA;
   --color-gallery: #FFFFFF;
-  --color-tint: #EFF4FB;
+  --color-tint: #FFF1F5;
   --color-obsidian: #0F172A;
   --color-border-hairline: #E2E8F0;
   --color-ink: #0F172A;
   --color-muted: #475569;
   --color-sapphire: #1D4ED8;
+  --color-rose-brand: #FF3F6C;
   --color-saffron: #EA580C;
   --color-amber: #F59E0B;
   --color-express: #059669;
@@ -23,10 +24,11 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #F1F3F6;
+    background-color: #F5F6FA;
     color: #0F172A;
     color-scheme: light;
     overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -55,9 +57,55 @@
   }
 }
 
-/* Clean Flipkart & Blinkit commerce surfaces */
+/* Vibrant Indian Commerce Surfaces */
 .bg-marketplace-stage {
-  background-color: #F1F3F6;
+  background-color: #F5F6FA;
+}
+
+.bg-sunrise-aura {
+  background: linear-gradient(
+    180deg,
+    #FFE5EC 0%,
+    #FFF0F3 34%,
+    #FFF7ED 72%,
+    #FFFFFF 100%
+  );
+}
+
+.bg-sunrise-header {
+  background: linear-gradient(
+    135deg,
+    #FFE3EC 0%,
+    #FFF0E6 52%,
+    #FEF7E7 100%
+  );
+}
+
+.bg-coral-offers {
+  background: linear-gradient(
+    180deg,
+    #FFE4DE 0%,
+    #FFF1EC 48%,
+    #FFFFFF 100%
+  );
+}
+
+.bg-lavender-deals {
+  background: linear-gradient(
+    180deg,
+    #F3E8FF 0%,
+    #FAF5FF 48%,
+    #FFFFFF 100%
+  );
+}
+
+.bg-crimson-runway {
+  background: linear-gradient(
+    135deg,
+    #4C0519 0%,
+    #881337 52%,
+    #BE123C 100%
+  );
 }
 
 .bg-commerce-sapphire {
@@ -80,16 +128,35 @@
   background-color: #059669;
 }
 
+.deal-card-glow {
+  border: 1px solid rgba(255, 63, 108, 0.24);
+  box-shadow: 0 10px 26px -14px rgba(190, 18, 60, 0.24);
+}
+
+.lavender-card-glow {
+  border: 1px solid rgba(147, 51, 234, 0.22);
+  box-shadow: 0 10px 26px -14px rgba(126, 34, 206, 0.2);
+}
+
 .media-scrim {
   background: linear-gradient(
     180deg,
     rgba(15, 23, 42, 0.04) 0%,
-    rgba(15, 23, 42, 0.35) 55%,
-    rgba(15, 23, 42, 0.86) 100%
+    rgba(15, 23, 42, 0.34) 52%,
+    rgba(15, 23, 42, 0.88) 100%
   );
 }
 
 @keyframes light-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes rose-shimmer {
   0% {
     background-position: -200% 0;
   }
@@ -108,29 +175,34 @@
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #E2E8F0 20%, #F8FAFC 50%, #E2E8F0 80%);
+  background: linear-gradient(
+    90deg,
+    #F3ECEF 18%,
+    #FFF7F9 50%,
+    #F3ECEF 82%
+  );
   background-size: 200% 100%;
-  animation: light-shimmer 1.15s infinite linear;
+  animation: rose-shimmer 1.05s infinite linear;
 }
 
 .glass-surface {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
 }
 
 .glass-dark {
-  background: rgba(15, 23, 42, 0.62);
+  background: rgba(15, 23, 42, 0.66);
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .glass-pill {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
 }
 
 .specular-card {
@@ -155,7 +227,7 @@
 }
 
 .specular-card:hover::before {
-  animation: subtle-sheen 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: subtle-sheen 0.68s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-sheen {
