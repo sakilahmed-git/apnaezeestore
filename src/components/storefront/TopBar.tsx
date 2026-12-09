@@ -723,7 +723,7 @@ export function TopBar() {
                     Offers &amp; Bundles
                   </Link>
                   <Link href="/studio" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-xl bg-[#0B1936] text-white text-xs font-bold">
-                    Store Studio Ops
+                    Seller Studio
                   </Link>
                 </div>
 
