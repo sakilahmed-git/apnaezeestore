@@ -13,6 +13,8 @@ export const PWA_MANIFEST_CONFIG: MetadataRoute.Manifest = {
   start_url: '/',
   scope: '/',
   display: 'standalone',
+  display_override: ['standalone', 'minimal-ui'],
+  prefer_related_applications: false,
   orientation: 'portrait-primary',
   background_color: '#FFFBF5',
   theme_color: '#EA580C',

@@ -13,6 +13,8 @@ test('manifest config satisfies core PWA installability constraints', () => {
   assert.equal(PWA_MANIFEST_CONFIG.start_url, '/');
   assert.equal(PWA_MANIFEST_CONFIG.scope, '/');
   assert.equal(PWA_MANIFEST_CONFIG.display, 'standalone');
+  assert.equal(PWA_MANIFEST_CONFIG.prefer_related_applications, false);
+  assert.ok(PWA_MANIFEST_CONFIG.display_override?.includes('standalone'));
   assert.ok(PWA_SHORT_NAME.length <= 12, 'short_name must stay <= 12 characters');
 
   const icons = PWA_MANIFEST_CONFIG.icons ?? [];

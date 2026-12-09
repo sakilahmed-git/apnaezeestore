@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'apnaezee-pwa-v2';
+const CACHE_VERSION = 'apnaezee-pwa-v3';
 const PRECACHE_ASSETS = [
   '/',
   '/manifest.webmanifest',
@@ -6,6 +6,7 @@ const PRECACHE_ASSETS = [
   '/icon.svg',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
+  '/pwa-maskable-512x512.png',
   '/apple-touch-icon.png',
 ];
 
@@ -41,7 +42,9 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_VERSION).then((cache) =>
       Promise.allSettled(
         PRECACHE_ASSETS.map((url) =>
-          cache.add(new Request(url, { cache: 'reload' })).catch(() => undefined)
+          cache
+            .add(new Request(url, { cache: 'reload', credentials: 'same-origin' }))
+            .catch(() => undefined)
         )
       )
     )
@@ -101,13 +104,38 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static Next.js assets, icons, and local product artwork: Cache-first + background refresh
   const url = new URL(request.url);
+
+  // Web App Manifest: always network-first with credentials so Chromium WebAPK validation never hits stale/redirected cache
+  if (url.pathname === '/manifest.webmanifest') {
+    event.respondWith(
+      fetch(new Request(request, { credentials: 'same-origin' }))
+        .then((response) => {
+          const contentType = response.headers.get('content-type') || '';
+          if (
+            response &&
+            response.status === 200 &&
+            response.type === 'basic' &&
+            contentType.includes('json')
+          ) {
+            const copy = response.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(async () => {
+          const cached = await caches.match(request);
+          return cached || Response.error();
+        })
+    );
+    return;
+  }
+
+  // Static Next.js assets, icons, and local product artwork: Cache-first + background refresh
   const isStaticAsset =
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/assets/') ||
-    /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname) ||
-    url.pathname === '/manifest.webmanifest';
+    /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname);
 
   if (isStaticAsset) {
     event.respondWith(

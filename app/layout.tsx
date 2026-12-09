@@ -67,6 +67,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`${jakarta.variable} ${outfit.variable} ${jetbrains.variable}`}
     >
+      <head>
+        <link
+          rel="manifest"
+          href="/manifest.webmanifest"
+          crossOrigin="use-credentials"
+        />
+      </head>
       <body
         suppressHydrationWarning
         className="bg-[#FFFBF5] text-[#0B1936] antialiased selection:bg-[#EA580C] selection:text-white"
