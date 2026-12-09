@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { LayoutTemplate, Lock, Plus, Sparkles } from 'lucide-react';
+import { Layers, LayoutTemplate, Lock, Plus } from 'lucide-react';
 import type {
   EditorialCollection,
   EmployeeAccount,
@@ -221,7 +221,7 @@ export function ContentCmsManager({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#C2410C]" aria-hidden="true" />
+            <Layers className="w-4 h-4 text-[#C2410C]" aria-hidden="true" />
             <h3 className="font-display text-xl font-semibold text-[#111113]">
               Editorial Lookbooks ({collections.length})
             </h3>

@@ -1,6 +1,28 @@
-const CACHE_VERSION = 'apnaezee-pwa-v3';
-const PRECACHE_ASSETS = [
+const CACHE_VERSION = 'apnaezee-pwa-v4';
+const PAGE_CACHE = 'apnaezee-pages-v4';
+const RSC_CACHE = 'apnaezee-rsc-v4';
+
+const PRECACHE_ROUTES = [
   '/',
+  '/shop',
+  '/deals',
+  '/flash-sales',
+  '/categories',
+  '/new-arrivals',
+  '/trending',
+  '/bestsellers',
+  '/gifts',
+  '/brands',
+  '/collections',
+  '/wishlist',
+  '/notifications',
+  '/account',
+  '/orders',
+  '/cart',
+  '/checkout',
+];
+
+const PRECACHE_ASSETS = [
   '/manifest.webmanifest',
   '/icon.png',
   '/icon.svg',
@@ -8,6 +30,10 @@ const PRECACHE_ASSETS = [
   '/pwa-512x512.png',
   '/pwa-maskable-512x512.png',
   '/apple-touch-icon.png',
+  '/assets/aistudio/logo1_bdbcf33d.png',
+  '/src/assets/images/hero_flagship_atelier_1796229090053.jpg',
+  '/src/assets/images/hero_festive_bazaar_1796320651128.jpg',
+  '/src/assets/images/hero_workstation_craft_1796320650666.jpg',
 ];
 
 const OFFLINE_FALLBACK_HTML = `<!DOCTYPE html>
@@ -29,9 +55,9 @@ const OFFLINE_FALLBACK_HTML = `<!DOCTYPE html>
 <body>
   <div class="card">
     <div class="badge"><img src="/pwa-192x192.png" alt="ApnaEzeeStore" /></div>
-    <h1>You are offline</h1>
-    <p>Reconnect to browse live flash deals and place orders on ApnaEzeeStore.</p>
-    <button onclick="location.reload()">Try Again</button>
+    <h1>Instant App Shell</h1>
+    <p>Cached catalog pages remain browsable offline. Reconnect when ready to sync live orders.</p>
+    <button onclick="location.href='/'">Open Cached Store</button>
   </div>
 </body>
 </html>`;
@@ -39,26 +65,38 @@ const OFFLINE_FALLBACK_HTML = `<!DOCTYPE html>
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) =>
-      Promise.allSettled(
-        PRECACHE_ASSETS.map((url) =>
-          cache
-            .add(new Request(url, { cache: 'reload', credentials: 'same-origin' }))
-            .catch(() => undefined)
+    Promise.all([
+      caches.open(CACHE_VERSION).then((cache) =>
+        Promise.allSettled(
+          PRECACHE_ASSETS.map((url) =>
+            cache
+              .add(new Request(url, { cache: 'reload', credentials: 'same-origin' }))
+              .catch(() => undefined)
+          )
         )
-      )
-    )
+      ),
+      caches.open(PAGE_CACHE).then((cache) =>
+        Promise.allSettled(
+          PRECACHE_ROUTES.map((route) =>
+            cache
+              .add(new Request(route, { credentials: 'same-origin' }))
+              .catch(() => undefined)
+          )
+        )
+      ),
+    ])
   );
 });
 
 self.addEventListener('activate', (event) => {
+  const activeCaches = new Set([CACHE_VERSION, PAGE_CACHE, RSC_CACHE]);
   event.waitUntil(
     caches
       .keys()
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_VERSION)
+            .filter((key) => !activeCaches.has(key))
             .map((key) => caches.delete(key))
         )
       )
@@ -75,38 +113,21 @@ function shouldHandleRequest(request) {
   return true;
 }
 
+function isRscRequest(request, url) {
+  return (
+    url.searchParams.has('_rsc') ||
+    request.headers.get('rsc') === '1' ||
+    request.headers.get('next-router-state-tree') !== null
+  );
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (!shouldHandleRequest(request)) return;
 
-  // Navigation requests: Network-first with cached storefront fallback
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cached = await caches.match(request);
-          if (cached) return cached;
-          const home = await caches.match('/');
-          if (home) return home;
-          return new Response(OFFLINE_FALLBACK_HTML, {
-            status: 503,
-            headers: { 'Content-Type': 'text/html; charset=utf-8' },
-          });
-        })
-    );
-    return;
-  }
-
   const url = new URL(request.url);
 
-  // Web App Manifest: always network-first with credentials so Chromium WebAPK validation never hits stale/redirected cache
+  // 1. Web App Manifest: network-first with credentials so WebAPK checks never hit stale cache
   if (url.pathname === '/manifest.webmanifest') {
     event.respondWith(
       fetch(new Request(request, { credentials: 'same-origin' }))
@@ -131,26 +152,87 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static Next.js assets, icons, and local product artwork: Cache-first + background refresh
-  const isStaticAsset =
-    url.pathname.startsWith('/_next/static/') ||
-    url.pathname.startsWith('/assets/') ||
-    /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname);
-
-  if (isStaticAsset) {
+  // 2. Next.js Client RSC payloads: Cache-First / Stale-While-Revalidate keyed by pathname
+  if (isRscRequest(request, url)) {
+    const rscCacheKey = new Request(url.origin + url.pathname + '?__rsc=1');
     event.respondWith(
-      caches.match(request).then((cached) => {
-        const networkFetch = fetch(request)
+      caches.open(RSC_CACHE).then(async (cache) => {
+        const cached = await cache.match(rscCacheKey);
+        const networkPromise = fetch(request)
           .then((response) => {
-            if (response && response.status === 200 && response.type === 'basic') {
-              const copy = response.clone();
-              caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+            if (response && response.status === 200) {
+              cache.put(rscCacheKey, response.clone());
             }
             return response;
           })
-          .catch(() => cached);
+          .catch(() => cached || Response.error());
 
-        return cached || networkFetch;
+        return cached || networkPromise;
+      })
+    );
+    return;
+  }
+
+  // 3. HTML Page Navigations: Instant Stale-While-Revalidate (never wait on Wi-Fi!)
+  if (request.mode === 'navigate') {
+    const pageCacheKey = new Request(url.origin + url.pathname);
+    event.respondWith(
+      caches.open(PAGE_CACHE).then(async (cache) => {
+        const cached = (await cache.match(pageCacheKey)) || (await cache.match(request));
+        const networkPromise = fetch(request)
+          .then((response) => {
+            if (response && response.status === 200 && response.type === 'basic') {
+              cache.put(pageCacheKey, response.clone());
+            }
+            return response;
+          })
+          .catch(async () => {
+            if (cached) return cached;
+            const home = await cache.match('/');
+            if (home) return home;
+            return new Response(OFFLINE_FALLBACK_HTML, {
+              status: 200,
+              headers: { 'Content-Type': 'text/html; charset=utf-8' },
+            });
+          });
+
+        if (cached) {
+          event.waitUntil(networkPromise);
+          return cached;
+        }
+        return networkPromise;
+      })
+    );
+    return;
+  }
+
+  // 4. Static Next.js bundles, CSS, fonts, icons & product photos: Cache-first + silent refresh
+  const isStaticAsset =
+    url.pathname.startsWith('/_next/static/') ||
+    url.pathname.startsWith('/assets/') ||
+    url.pathname.startsWith('/src/assets/') ||
+    /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js)$/i.test(url.pathname);
+
+  if (isStaticAsset) {
+    event.respondWith(
+      caches.open(CACHE_VERSION).then(async (cache) => {
+        const cached =
+          (await cache.match(request)) ||
+          (await cache.match(request, { ignoreSearch: true }));
+        const networkPromise = fetch(request)
+          .then((response) => {
+            if (response && response.status === 200 && response.type === 'basic') {
+              cache.put(request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => cached || Response.error());
+
+        if (cached) {
+          event.waitUntil(networkPromise);
+          return cached;
+        }
+        return networkPromise;
       })
     );
   }

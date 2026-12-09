@@ -60,26 +60,23 @@ export default function AccountPage() {
   return (
     <main className="min-h-screen bg-[#FFFBF5] pb-16">
       <section className="bg-sunset-aura border-b border-[#F1E2D0]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-9 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#EA580C]">
-              Customer Account
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1936] mt-1">
+        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="font-display text-xl sm:text-3xl font-bold text-[#0B1936] truncate">
               {store.customerProfile.name}
             </h1>
-            <p className="text-sm text-[#4E5B73] mt-1">
+            <p className="text-xs text-[#4E5B73] truncate">
               {store.customerProfile.email} · {loyaltyTier}
             </p>
           </div>
 
-          <div className="bg-white border border-[#FDBA74]/60 rounded-2xl px-5 py-3 flex items-center gap-3 shadow-2xs">
-            <Award className="w-5 h-5 text-[#EA580C]" aria-hidden="true" />
+          <div className="bg-white border border-[#FDBA74]/60 rounded-2xl px-3.5 py-2 flex items-center gap-2.5 shadow-2xs shrink-0">
+            <Award className="w-4 h-4 text-[#EA580C]" aria-hidden="true" />
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#4E5B73]">
-                Total Spend
+              <p className="text-[9.5px] font-bold uppercase tracking-wider text-[#4E5B73]">
+                Spend
               </p>
-              <p className="font-mono text-base font-bold text-[#0B1936] tabular-nums">
+              <p className="font-mono text-xs sm:text-sm font-bold text-[#0B1936] tabular-nums">
                 {formatINR(lifetimeSpend)}
               </p>
             </div>
@@ -87,44 +84,44 @@ export default function AccountPage() {
         </div>
       </section>
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-7 space-y-6">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
+        <div className="lg:col-span-7 space-y-4 sm:space-y-6">
+          <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 pb-1 sm:grid sm:grid-cols-4 sm:gap-3">
             <Link
               href="/orders"
-              className="p-4 rounded-2xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] space-y-1.5 transition-colors"
+              className="p-3.5 rounded-2xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] space-y-1 transition-colors min-w-[125px] sm:min-w-0 shrink-0 snap-start"
             >
-              <Package className="w-5 h-5 text-[#EA580C]" aria-hidden="true" />
-              <p className="text-sm font-bold text-[#0B1936]">Orders</p>
-              <p className="font-mono text-xs text-[#4E5B73]">{store.orders.length} total</p>
+              <Package className="w-4.5 h-4.5 text-[#EA580C]" aria-hidden="true" />
+              <p className="text-xs sm:text-sm font-bold text-[#0B1936]">Orders</p>
+              <p className="font-mono text-[11px] text-[#4E5B73]">{store.orders.length} total</p>
             </Link>
             <Link
               href="/account/addresses"
-              className="p-4 rounded-2xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] space-y-1.5 transition-colors"
+              className="p-3.5 rounded-2xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] space-y-1 transition-colors min-w-[125px] sm:min-w-0 shrink-0 snap-start"
             >
-              <MapPin className="w-5 h-5 text-[#F97316]" aria-hidden="true" />
-              <p className="text-sm font-bold text-[#0B1936]">Addresses</p>
-              <p className="font-mono text-xs text-[#4E5B73]">
+              <MapPin className="w-4.5 h-4.5 text-[#F97316]" aria-hidden="true" />
+              <p className="text-xs sm:text-sm font-bold text-[#0B1936]">Addresses</p>
+              <p className="font-mono text-[11px] text-[#4E5B73]">
                 {store.customerProfile.addresses.length} saved
               </p>
             </Link>
             <Link
               href="/wishlist"
-              className="p-4 rounded-2xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] space-y-1.5 transition-colors"
+              className="p-3.5 rounded-2xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] space-y-1 transition-colors min-w-[125px] sm:min-w-0 shrink-0 snap-start"
             >
-              <Heart className="w-5 h-5 text-[#FB7185]" aria-hidden="true" />
-              <p className="text-sm font-bold text-[#0B1936]">Wishlist</p>
-              <p className="font-mono text-xs text-[#4E5B73]">
+              <Heart className="w-4.5 h-4.5 text-[#FB7185]" aria-hidden="true" />
+              <p className="text-xs sm:text-sm font-bold text-[#0B1936]">Wishlist</p>
+              <p className="font-mono text-[11px] text-[#4E5B73]">
                 {store.customerProfile.wishlistProductIds.length} saved
               </p>
             </Link>
             <Link
               href="/returns"
-              className="p-4 rounded-2xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] space-y-1.5 transition-colors"
+              className="p-3.5 rounded-2xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] space-y-1 transition-colors min-w-[125px] sm:min-w-0 shrink-0 snap-start"
             >
-              <Undo2 className="w-5 h-5 text-[#059669]" aria-hidden="true" />
-              <p className="text-sm font-bold text-[#0B1936]">Returns</p>
-              <p className="font-mono text-xs text-[#4E5B73]">{store.returns.length} logged</p>
+              <Undo2 className="w-4.5 h-4.5 text-[#059669]" aria-hidden="true" />
+              <p className="text-xs sm:text-sm font-bold text-[#0B1936]">Returns</p>
+              <p className="font-mono text-[11px] text-[#4E5B73]">{store.returns.length} logged</p>
             </Link>
           </div>
 

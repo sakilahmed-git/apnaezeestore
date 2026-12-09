@@ -10,7 +10,6 @@ import {
   Plus,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   Truck,
 } from 'lucide-react';
 import type { Brand, Bundle, Campaign, Offer, Product } from '../../types/store';
@@ -158,7 +157,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="relative z-10 h-full min-h-[500px] sm:min-h-[540px] lg:min-h-[600px] p-6 sm:p-10 lg:p-14 flex flex-col justify-between">
             <div className="max-w-xl pt-4 sm:pt-8">
               <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E5C17B]">
-                <Sparkles className="w-3.5 h-3.5" />
+                <Flame className="w-3.5 h-3.5" />
                 <span>{currentSlide.eyebrow}</span>
               </p>
 

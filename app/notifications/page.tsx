@@ -1,89 +1,156 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Bell, CheckCheck } from 'lucide-react';
+import { Bell, CheckCheck, Flame, Package, Tag } from 'lucide-react';
 import { useStore } from '@/src/context/StoreContext';
+
+type NotifFilter = 'all' | 'unread' | 'price_drop' | 'order';
 
 export default function NotificationsPage() {
   const { store, unreadNotificationCount, markNotificationRead } = useStore();
+  const [filter, setFilter] = useState<NotifFilter>('all');
+
+  const items = useMemo(() => {
+    if (filter === 'unread') return store.notifications.filter((n) => !n.read);
+    if (filter === 'price_drop') return store.notifications.filter((n) => n.type === 'price_drop' || n.type === 'campaign');
+    if (filter === 'order') return store.notifications.filter((n) => n.type === 'order');
+    return store.notifications;
+  }, [filter, store.notifications]);
 
   return (
     <main className="min-h-screen bg-[#FFFBF5] pb-16">
       <section className="bg-sunset-aura border-b border-[#F1E2D0]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#EA580C]">
-              Store Alerts
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1936] mt-1">
-              Notifications &amp; Price Drops
-            </h1>
+        <div className="max-w-[960px] mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-baseline gap-2 min-w-0">
+              <h1 className="font-display text-lg sm:text-2xl font-bold text-[#0B1936] truncate">
+                Notifications
+              </h1>
+              {unreadNotificationCount > 0 && (
+                <span className="font-mono text-[11px] font-bold text-[#EA580C] shrink-0">
+                  {unreadNotificationCount} new
+                </span>
+              )}
+            </div>
+
+            {unreadNotificationCount > 0 && (
+              <button
+                type="button"
+                onClick={() => markNotificationRead(undefined, true)}
+                className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-white border border-[#F1E2D0] hover:border-[#EA580C] text-[#0B1936] text-[11px] font-bold cursor-pointer shrink-0"
+              >
+                <CheckCheck className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
+                <span>Mark Read</span>
+              </button>
+            )}
           </div>
-          {unreadNotificationCount > 0 && (
-            <button
-              type="button"
-              onClick={() => markNotificationRead(undefined, true)}
-              className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-white border border-[#F1E2D0] hover:border-[#EA580C] text-[#0B1936] text-xs font-bold cursor-pointer"
-            >
-              <CheckCheck className="w-4 h-4 text-[#EA580C]" aria-hidden="true" />
-              <span>Mark All Read ({unreadNotificationCount})</span>
-            </button>
-          )}
+
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            {(
+              [
+                { id: 'all', label: 'All Alerts' },
+                { id: 'unread', label: `Unread (${unreadNotificationCount})` },
+                { id: 'price_drop', label: 'Deals & Drops' },
+                { id: 'order', label: 'Orders' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                className={`h-7 px-3 rounded-full text-[11px] font-bold border shrink-0 transition-colors cursor-pointer ${
+                  filter === tab.id
+                    ? 'bg-[#0B1936] text-white border-[#0B1936]'
+                    : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
-      <div className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-3">
-        {store.notifications.map((notif) => (
-          <div
-            key={notif.id}
-            className={`rounded-2xl border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-              notif.read
-                ? 'bg-white border-[#F1E2D0]'
-                : 'bg-[#FFF3E6] border-[#FDBA74]'
-            }`}
-          >
-            <div className="flex items-start gap-3.5">
-              <Bell
-                className={`w-5 h-5 mt-0.5 shrink-0 ${
-                  notif.read ? 'text-[#4E5B73]' : 'text-[#EA580C]'
-                }`}
-                aria-hidden="true"
-              />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
-                    {notif.type.replace('_', ' ')}
-                  </span>
-                  <span className="font-mono text-[10px] text-[#4E5B73]">
-                    {new Date(notif.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
-                  </span>
-                </div>
-                <p className="font-bold text-sm text-[#0B1936] mt-0.5">{notif.title}</p>
-                <p className="text-xs text-[#4E5B73] mt-1">{notif.message}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              {!notif.read && (
-                <button
-                  type="button"
-                  onClick={() => markNotificationRead(notif.id)}
-                  className="text-xs font-bold text-[#EA580C] hover:underline px-2 cursor-pointer"
-                >
-                  Mark Read
-                </button>
-              )}
-              <Link
-                href={notif.href}
-                onClick={() => markNotificationRead(notif.id)}
-                className="h-9 px-4 rounded-full bg-[#0B1936] hover:bg-[#EA580C] text-white text-xs font-bold inline-flex items-center transition-colors"
-              >
-                Open
-              </Link>
-            </div>
+      <div className="max-w-[960px] mx-auto px-3 sm:px-6 pt-3.5 sm:pt-6 space-y-2.5">
+        {items.length === 0 ? (
+          <div className="bg-white border border-[#F1E2D0] rounded-2xl p-8 text-center space-y-3">
+            <Bell className="w-8 h-8 text-[#EA580C] mx-auto" aria-hidden="true" />
+            <p className="font-display text-lg font-bold text-[#0B1936]">All caught up</p>
+            <Link
+              href="/deals"
+              className="inline-flex items-center h-9 px-5 rounded-full bg-[#EA580C] text-white text-xs font-bold"
+            >
+              Browse Active Deals
+            </Link>
           </div>
-        ))}
+        ) : (
+          items.map((notif) => {
+            const Icon =
+              notif.type === 'order' ? Package : notif.type === 'price_drop' ? Tag : Flame;
+            return (
+              <div
+                key={notif.id}
+                className={`rounded-2xl border p-3.5 sm:p-4 flex items-start sm:items-center justify-between gap-3 ${
+                  notif.read
+                    ? 'bg-white border-[#F1E2D0]'
+                    : 'bg-[#FFF3E6] border-[#FDBA74]'
+                }`}
+              >
+                <div className="flex items-start gap-3 min-w-0 flex-1">
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                      notif.read
+                        ? 'bg-[#FFFBF5] text-[#4E5B73] border border-[#F1E2D0]'
+                        : 'bg-[#EA580C] text-white'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[9.5px] font-extrabold uppercase tracking-wider text-[#C2410C]">
+                        {notif.type.replace('_', ' ')}
+                      </span>
+                      <span className="font-mono text-[9.5px] text-[#4E5B73] truncate">
+                        {new Date(notif.createdAt).toLocaleDateString('en-IN', {
+                          timeZone: 'Asia/Kolkata',
+                          day: 'numeric',
+                          month: 'short',
+                        })}
+                      </span>
+                    </div>
+                    <p className="font-bold text-xs sm:text-sm text-[#0B1936] mt-0.5 line-clamp-1">
+                      {notif.title}
+                    </p>
+                    <p className="text-[11px] sm:text-xs text-[#4E5B73] mt-0.5 line-clamp-2">
+                      {notif.message}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
+                  <Link
+                    href={notif.href}
+                    onClick={() => markNotificationRead(notif.id)}
+                    className="h-8 px-3.5 rounded-full bg-[#0B1936] hover:bg-[#EA580C] text-white text-[11px] font-bold inline-flex items-center transition-colors"
+                  >
+                    Open
+                  </Link>
+                  {!notif.read && (
+                    <button
+                      type="button"
+                      onClick={() => markNotificationRead(notif.id)}
+                      className="text-[10.5px] font-bold text-[#EA580C] hover:underline px-1 cursor-pointer"
+                    >
+                      Read
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
       </div>
     </main>
   );

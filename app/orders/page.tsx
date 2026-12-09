@@ -12,28 +12,28 @@ export default function OrdersPage() {
   return (
     <main className="min-h-screen bg-[#FFFBF5] pb-16">
       <section className="bg-sunset-aura border-b border-[#F1E2D0]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#EA580C]">
-              Purchase History
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1936] mt-1">
-              Your Orders ({store.orders.length})
+        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-baseline gap-2">
+            <h1 className="font-display text-lg sm:text-3xl font-bold text-[#0B1936]">
+              Your Orders
             </h1>
+            <span className="font-mono text-xs font-bold text-[#EA580C]">
+              ({store.orders.length})
+            </span>
           </div>
-          <div className="flex gap-3">
+          <div className="flex gap-2">
             <Link
               href="/orders/track"
-              className="h-10 px-5 rounded-full bg-white border border-[#F1E2D0] hover:border-[#EA580C] text-[#0B1936] text-xs font-bold inline-flex items-center gap-1.5"
+              className="h-8 sm:h-9 px-3.5 rounded-full bg-white border border-[#F1E2D0] hover:border-[#EA580C] text-[#0B1936] text-xs font-bold inline-flex items-center gap-1"
             >
-              <Truck className="w-4 h-4 text-[#EA580C]" aria-hidden="true" />
-              <span>Track Order</span>
+              <Truck className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
+              <span>Track</span>
             </Link>
             <Link
               href="/returns"
-              className="h-10 px-5 rounded-full bg-[#0B1936] hover:bg-[#EA580C] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+              className="h-8 sm:h-9 px-3.5 rounded-full bg-[#0B1936] hover:bg-[#EA580C] text-white text-xs font-bold inline-flex items-center transition-colors"
             >
-              <span>Returns Portal</span>
+              <span>Returns</span>
             </Link>
           </div>
         </div>

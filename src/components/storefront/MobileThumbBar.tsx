@@ -48,7 +48,16 @@ export function MobileThumbBar() {
     };
   }, []);
 
-  if (pathname === '/studio') return null;
+  // Yield bottom space on PDP, Cart, and Checkout where dedicated 1-tap commerce action bars live
+  if (
+    pathname === '/studio' ||
+    pathname.startsWith('/studio/') ||
+    pathname.startsWith('/product/') ||
+    pathname === '/cart' ||
+    pathname === '/checkout'
+  ) {
+    return null;
+  }
 
   const isVisible = !hiddenByScroll || isBagOpen || isSearchOpen;
 

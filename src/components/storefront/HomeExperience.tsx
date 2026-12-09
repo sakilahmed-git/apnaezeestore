@@ -18,6 +18,7 @@ import {
   formatINR,
   getProductDisplayPricing,
 } from '../../lib/pricing';
+import { buildRotatingPromos } from '../../lib/offers';
 import { ProductCard } from './ProductCard';
 import { ProductVisual } from './ProductVisual';
 
@@ -100,14 +101,35 @@ export function HomeExperience() {
   const slides = store.homepage.heroSlides;
   const [audienceTab, setAudienceTab] = useState<AudienceTab>('all');
   const [slideIdx, setSlideIdx] = useState(0);
+  const [promoIdx, setPromoIdx] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
   const [activeTab, setActiveTab] = useState<QuickDiscoveryTab>('deals');
   const [nowMs, setNowMs] = useState<number | null>(null);
   const gridRef = useRef<HTMLElement>(null);
 
+  const rotatingOffers = useMemo(
+    () =>
+      buildRotatingPromos(
+        store.offers,
+        store.campaigns,
+        store.shippingConfig.freeShippingThresholdInr
+      ),
+    [store.campaigns, store.offers, store.shippingConfig.freeShippingThresholdInr]
+  );
+
+  const activeBannerOffer =
+    rotatingOffers[promoIdx % Math.max(1, rotatingOffers.length)];
+
   useEffect(() => {
     setNowMs(Date.now());
     const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setPromoIdx((prev) => prev + 1);
+    }, 3800);
     return () => clearInterval(id);
   }, []);
 
@@ -606,16 +628,16 @@ export function HomeExperience() {
           </div>
 
           <Link
-            href="/deals"
+            href={activeBannerOffer?.href ?? '/deals'}
             prefetch
             className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#0B1936] via-[#15284E] to-[#C2410C] text-white text-xs shadow-xs"
           >
             <div className="flex items-center gap-2 min-w-0">
               <span className="px-2 py-0.5 rounded-md bg-[#FACC15] text-[#0B1936] font-mono text-[10px] font-extrabold shrink-0">
-                15% OFF
+                {activeBannerOffer?.badge ?? '15% OFF'}
               </span>
               <span className="font-semibold truncate">
-                Save 15% over ₹3,500 with code <span className="font-mono text-[#FACC15]">EZEE15</span> &amp; instant UPI AutoPay
+                {activeBannerOffer?.bannerText ?? 'Limited festive privileges & express dispatch across India'}
               </span>
             </div>
             <ArrowRight className="w-3.5 h-3.5 text-[#FACC15] shrink-0" aria-hidden="true" />
@@ -634,7 +656,7 @@ export function HomeExperience() {
               Full Store →
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
+          <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 pb-1 sm:grid sm:grid-cols-5 sm:gap-3">
             {KEEP_SHOPPING_TILES.map((tile) => {
               const isSelected = activeTab === tile.tab;
               return (
@@ -644,7 +666,7 @@ export function HomeExperience() {
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.96 }}
                   onClick={() => handleTileSelect(tile.tab)}
-                  className={`relative rounded-2xl overflow-hidden h-24 sm:h-28 text-left cursor-pointer group border transition-all ${
+                  className={`relative rounded-2xl overflow-hidden h-24 sm:h-28 w-[142px] sm:w-auto shrink-0 snap-start text-left cursor-pointer group border transition-all ${
                     isSelected
                       ? 'ring-2 ring-[#EA580C] ring-offset-2 border-[#EA580C]'
                       : 'border-[#F1E2D0] hover:border-[#F97316]'
@@ -697,7 +719,7 @@ export function HomeExperience() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
+          <div className="flex overflow-x-auto snap-x no-scrollbar gap-2 pb-1 lg:grid lg:grid-cols-6 lg:gap-3">
             {offerShowcaseCards.map((prod) => {
               const pricing = getProductDisplayPricing(prod, 0, store.campaigns);
               const brandName = store.brands.find((b) => b.id === prod.brandId)?.name ?? prod.category;
@@ -706,7 +728,7 @@ export function HomeExperience() {
                   key={prod.id}
                   href={`/product/${prod.slug}`}
                   prefetch
-                  className="group bg-white rounded-2xl overflow-hidden deal-card-glow flex flex-col hover:-translate-y-0.5 transition-transform"
+                  className="group bg-white rounded-2xl overflow-hidden deal-card-glow flex flex-col w-[118px] sm:w-[140px] lg:w-auto shrink-0 snap-start hover:-translate-y-0.5 transition-transform"
                 >
                   <div className="relative aspect-[4/4.4] w-full overflow-hidden bg-[#FFF8F0]">
                     <img
@@ -752,14 +774,14 @@ export function HomeExperience() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 pb-1 md:grid md:grid-cols-3 md:gap-3">
             {activeBundles.map((bundle) => {
               const summary = calculateBundleSubtotal(bundle, store.products, store.campaigns);
               const firstProd = store.products.find((p) => p.id === bundle.items[0]?.productId);
               return (
                 <div
                   key={bundle.id}
-                  className="bg-white rounded-2xl p-3.5 deal-card-glow flex items-center gap-3 hover:-translate-y-0.5 transition-transform"
+                  className="bg-white rounded-2xl p-3.5 deal-card-glow flex items-center gap-3 min-w-[285px] md:min-w-0 shrink-0 snap-start hover:-translate-y-0.5 transition-transform"
                 >
                   <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#FFF8F0] border border-[#F1E2D0] shrink-0">
                     {firstProd ? (

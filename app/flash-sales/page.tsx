@@ -26,27 +26,32 @@ export default function FlashSalesPage() {
   return (
     <main className="min-h-screen bg-[#FFFBF5] pb-16">
       <section className="bg-sunset-runway text-white border-b border-[#FDBA74]/30">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-11">
-          <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#FACC15] flex items-center gap-1.5">
-            <Flame className="w-3.5 h-3.5" aria-hidden="true" />
-            Limited-Time Drops
-          </p>
-          <h1 className="font-display text-3xl sm:text-5xl font-bold mt-1.5">
-            Timed Flash Sales
-          </h1>
-          <p className="mt-2 text-sm text-[#FFEDD5] max-w-xl">
-            Limited deal stock locks in automatically at promotional prices while units remain.
-          </p>
+        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex items-center justify-between gap-3">
+          <div>
+            <h1 className="font-display text-xl sm:text-3xl font-bold flex items-center gap-2">
+              <Flame className="w-5 h-5 text-[#FACC15]" aria-hidden="true" />
+              <span>Flash Sales</span>
+            </h1>
+            <p className="mt-0.5 text-xs text-[#FFEDD5] hidden sm:block">
+              Limited deal stock locks in automatically while units remain.
+            </p>
+          </div>
+          <Link
+            href="/deals"
+            prefetch
+            className="h-9 px-4 rounded-full bg-white text-[#0B1936] hover:bg-[#FACC15] text-xs font-extrabold inline-flex items-center shrink-0"
+          >
+            All Coupons →
+          </Link>
         </div>
       </section>
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-9 space-y-10">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-7 space-y-5 sm:space-y-8">
         {activeCampaigns.length === 0 ? (
-          <div className="bg-white border border-[#F1E2D0] rounded-2xl p-12 text-center space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#0B1936]">No flash drops active right now</h2>
-            <p className="text-sm text-[#4E5B73]">
-              Check back soon or browse active promo codes and bundles on our Deals page.
-            </p>
+          <div className="bg-white border border-[#F1E2D0] rounded-2xl p-10 text-center space-y-3">
+            <h2 className="font-display text-xl font-bold text-[#0B1936]">
+              No flash drops active right now
+            </h2>
             <Link
               href="/deals"
               className="inline-flex items-center h-10 px-6 rounded-full bg-[#EA580C] text-white text-xs font-bold"
@@ -70,40 +75,40 @@ export default function FlashSalesPage() {
             return (
               <section
                 key={camp.id}
-                className="bg-white border border-[#F1E2D0] rounded-2xl p-5 sm:p-8 space-y-6 shadow-xs"
+                className="bg-white border border-[#F1E2D0] rounded-2xl p-3.5 sm:p-6 space-y-4 shadow-xs"
               >
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#F7EAD9]">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-[#F7EAD9]">
                   <div>
-                    <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#EA580C]">
-                      {camp.type} CAMPAIGN ·{' '}
+                    <p className="text-[10.5px] font-extrabold uppercase tracking-widest text-[#EA580C]">
+                      {camp.type} ·{' '}
                       {camp.discountType === 'percentage'
                         ? `${camp.discountValue}% OFF`
                         : `₹${camp.discountValue} OFF`}
                     </p>
-                    <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1936] mt-1">
+                    <h2 className="font-display text-lg sm:text-2xl font-bold text-[#0B1936] mt-0.5">
                       {camp.name}
                     </h2>
-                    <p className="text-sm text-[#4E5B73] mt-1">{camp.headline}</p>
+                    <p className="text-xs text-[#4E5B73] mt-0.5 line-clamp-1">{camp.headline}</p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="px-4 py-2.5 rounded-xl bg-[#0B1936] text-white">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#FDBA74] flex items-center gap-1">
+                  <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+                    <div className="px-3 py-1.5 rounded-xl bg-[#0B1936] text-white shrink-0">
+                      <p className="text-[9.5px] font-bold uppercase tracking-wider text-[#FDBA74] flex items-center gap-1">
                         <Clock className="w-3 h-3" aria-hidden="true" />
                         Ends In
                       </p>
-                      <p className="font-mono text-sm font-bold text-[#FACC15] tabular-nums mt-0.5">
+                      <p className="font-mono text-xs sm:text-sm font-bold text-[#FACC15] tabular-nums">
                         {timer.expired
-                          ? 'Window Ended'
-                          : `${timer.days > 0 ? `${timer.days}d : ` : ''}${pad2(timer.hours)}h : ${pad2(timer.minutes)}m : ${pad2(timer.seconds)}s`}
+                          ? 'Ended'
+                          : `${timer.days > 0 ? `${timer.days}d:` : ''}${pad2(timer.hours)}h:${pad2(timer.minutes)}m:${pad2(timer.seconds)}s`}
                       </p>
                     </div>
-                    <div className="px-4 py-2.5 rounded-xl bg-[#FFF3E6] border border-[#FDBA74] min-w-[175px]">
-                      <div className="flex items-center justify-between text-[11px] font-bold text-[#C2410C]">
-                        <span>{remaining} units left</span>
-                        <span className="font-mono">{pctClaimed}% claimed</span>
+                    <div className="px-3 py-1.5 rounded-xl bg-[#FFF3E6] border border-[#FDBA74] min-w-[148px] shrink-0">
+                      <div className="flex items-center justify-between text-[10.5px] font-bold text-[#C2410C]">
+                        <span>{remaining} left</span>
+                        <span className="font-mono">{pctClaimed}%</span>
                       </div>
-                      <div className="mt-1.5 h-2 rounded-full bg-white overflow-hidden">
+                      <div className="mt-1 h-1.5 rounded-full bg-white overflow-hidden">
                         <div
                           className="h-full bg-gradient-to-r from-[#EA580C] to-[#FB7185]"
                           style={{ width: `${pctClaimed}%` }}
@@ -113,9 +118,12 @@ export default function FlashSalesPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                {/* Horizontal Snap Rail on Mobile, Grid on Desktop */}
+                <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 pb-1 lg:grid lg:grid-cols-4 lg:gap-4">
                   {campaignProducts.map((product) => (
-                    <ProductCard key={product.id} product={product} />
+                    <div key={product.id} className="w-[172px] sm:w-[215px] lg:w-auto shrink-0 snap-start">
+                      <ProductCard product={product} compact />
+                    </div>
                   ))}
                 </div>
               </section>

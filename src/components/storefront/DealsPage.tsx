@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, Flame, PackagePlus, Sparkles, Tag } from 'lucide-react';
+import { Check, Copy, Flame, PackagePlus, Tag } from 'lucide-react';
 import type { Brand, Bundle, Campaign, Offer, Product } from '../../types/store';
 import {
   calculateBundleSubtotal,
@@ -193,7 +193,7 @@ export const DealsPage: React.FC<DealsPageProps> = ({
                 <div>
                   <div className="flex items-center justify-between text-xs font-semibold">
                     <span className="inline-flex items-center gap-1.5 text-[#E5C17B]">
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Flame className="w-3.5 h-3.5" />
                       Save {bundle.discountPercent}%
                     </span>
                     <span className="font-mono text-[#A7F3D0]">

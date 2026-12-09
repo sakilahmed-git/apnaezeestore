@@ -188,22 +188,18 @@ export default function CheckoutPage() {
   return (
     <main className="min-h-screen bg-[#FFFBF5] pb-16">
       <section className="bg-sunset-aura border-b border-[#F1E2D0]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-7 flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#EA580C]">
-              Secure Checkout
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1936] mt-1">
-              Shipping &amp; Payment
-            </h1>
-          </div>
+        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-5 flex items-center justify-between gap-3">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1936] flex items-center gap-2">
+            <Lock className="w-4 h-4 text-[#EA580C]" aria-hidden="true" />
+            <span>Checkout</span>
+          </h1>
           <Link href="/cart" className="text-xs font-bold text-[#0B1936] hover:text-[#EA580C]">
             ← Edit Bag
           </Link>
         </div>
       </section>
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
         {cartCalculation.lineItems.length === 0 ? (
           <div className="bg-white border border-[#F1E2D0] rounded-2xl p-12 text-center space-y-4">
             <h2 className="font-display text-2xl font-bold text-[#0B1936]">Nothing in your checkout bag</h2>

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, ArrowUpRight, ShieldCheck, Truck, Undo2, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Award, ShieldCheck, Truck, Undo2 } from 'lucide-react';
 import type { Campaign, Product } from '../../types/store';
 import { HERO_CAMPAIGN_IMAGE } from '../../data/seed';
 import { formatCurrency, getCampaignAdjustedPrice } from '../../lib/pricing';
@@ -214,7 +214,7 @@ export function StorefrontHero({
             </span>
           </div>
           <div className="flex items-center gap-2.5">
-            <Sparkles className="w-4 h-4 text-[#111111] shrink-0" aria-hidden="true" />
+            <Award className="w-4 h-4 text-[#111111] shrink-0" aria-hidden="true" />
             <span>
               <strong className="font-semibold text-[#111111]">{activeBrandsCount} Vetted Studios</strong> · 2–5 yr warranty
             </span>

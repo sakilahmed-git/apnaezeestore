@@ -8,8 +8,8 @@ import {
   RotateCcw,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Star,
+  Tag,
   Truck,
   ZoomIn,
   ZoomOut,
@@ -329,7 +329,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               {promoPreviewPrice && ezeeOffer && (
                 <div className="mt-3 rounded-xl bg-[#FAF2F0] border border-[#F2D5CF] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 text-[#9A2B1F]">
-                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                    <Tag className="w-3.5 h-3.5 shrink-0" />
                     <span>
                       With <strong className="font-mono">{ezeeOffer.code}</strong>:{' '}
                       <strong className="font-mono">

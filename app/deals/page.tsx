@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Award, Check, Layers, Sparkles, Tag } from 'lucide-react';
+import { Award, Check, Flame, Layers, Tag } from 'lucide-react';
 import { useStore } from '@/src/context/StoreContext';
 import { calculateBundleSubtotal, formatINR } from '@/src/lib/pricing';
 import { filterAndSortProducts } from '@/src/lib/catalog';
@@ -26,44 +26,42 @@ export default function DealsPage() {
   return (
     <main className="min-h-screen bg-[#FFFBF5] pb-16">
       <section className="bg-sunset-runway text-white border-b border-[#FDBA74]/30">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-11 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#FACC15]">
-              Offers, Codes &amp; Bundles
-            </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-bold mt-1.5">
-              Deals &amp; Promo Codes
+            <h1 className="font-display text-xl sm:text-3xl font-bold">
+              Deals &amp; Coupons
             </h1>
-            <p className="mt-2 text-sm text-[#FFEDD5] max-w-xl">
-              Tap any coupon code below to apply instant savings directly to your shopping bag.
+            <p className="text-xs text-[#FFEDD5] mt-0.5 hidden sm:block">
+              Tap any coupon code to apply instant savings directly to your shopping bag.
             </p>
           </div>
           <Link
             href="/flash-sales"
-            className="btn-sheen inline-flex items-center gap-2 h-11 px-6 rounded-full bg-gradient-to-r from-[#FACC15] to-[#F97316] text-[#0B1936] text-xs font-extrabold shrink-0 shadow-sm"
+            prefetch
+            className="btn-sheen inline-flex items-center gap-1.5 h-9 sm:h-10 px-4 sm:px-5 rounded-full bg-gradient-to-r from-[#FACC15] to-[#F97316] text-[#0B1936] text-xs font-extrabold shrink-0 shadow-sm"
           >
-            <Sparkles className="w-4 h-4" aria-hidden="true" />
-            <span>Open Timed Flash Sales</span>
+            <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Flash Drops</span>
           </Link>
         </div>
       </section>
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-9 space-y-12">
-        {/* Promo Codes */}
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-7 space-y-6 sm:space-y-9">
+        {/* Horizontal Swipe Coupons on Mobile */}
         <section>
-          <div className="flex items-center gap-2 mb-5">
+          <div className="flex items-center gap-2 mb-3">
             <Tag className="w-4 h-4 text-[#EA580C]" aria-hidden="true" />
-            <h2 className="font-display text-2xl font-bold text-[#0B1936]">
-              Active Coupon Codes
+            <h2 className="font-display text-base sm:text-2xl font-bold text-[#0B1936]">
+              Coupon Codes
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="flex overflow-x-auto snap-x no-scrollbar gap-3 pb-1 md:grid md:grid-cols-3 md:gap-4">
             {activeOffers.map((offer) => {
               const isApplied = store.appliedPromoCode === offer.code;
               return (
                 <div
                   key={offer.id}
-                  className="bg-white border border-[#F1E2D0] rounded-2xl p-5 flex flex-col justify-between deal-card-glow"
+                  className="bg-white border border-[#F1E2D0] rounded-2xl p-4 sm:p-5 flex flex-col justify-between deal-card-glow min-w-[260px] md:min-w-0 shrink-0 snap-start"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -76,14 +74,14 @@ export default function DealsPage() {
                           : `${formatINR(offer.value)} OFF`}
                       </span>
                     </div>
-                    <h3 className="font-bold text-base text-[#0B1936] mt-2">
+                    <h3 className="font-bold text-sm sm:text-base text-[#0B1936] mt-1.5">
                       {offer.title}
                     </h3>
-                    <p className="text-xs text-[#4E5B73] mt-1 leading-relaxed">
+                    <p className="text-xs text-[#4E5B73] mt-1 line-clamp-2">
                       {offer.description}
                     </p>
                   </div>
-                  <div className="mt-5 pt-4 border-t border-[#F7EAD9] flex items-center justify-between gap-2">
+                  <div className="mt-3.5 pt-3 border-t border-[#F7EAD9] flex items-center justify-between gap-2">
                     <span className="font-mono text-[11px] font-semibold text-[#4E5B73]">
                       Min {formatINR(offer.minSubtotal)}
                     </span>
@@ -93,14 +91,14 @@ export default function DealsPage() {
                         applyPromo(offer.code);
                         setIsBagOpen(true);
                       }}
-                      className={`inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+                      className={`inline-flex items-center gap-1 h-8 px-3.5 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${
                         isApplied
                           ? 'bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]'
                           : 'bg-[#0B1936] text-white hover:bg-[#EA580C]'
                       }`}
                     >
-                      {isApplied && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
-                      <span>{isApplied ? 'Applied' : 'Apply Code'}</span>
+                      {isApplied && <Check className="w-3 h-3" aria-hidden="true" />}
+                      <span>{isApplied ? 'Applied' : 'Apply'}</span>
                     </button>
                   </div>
                 </div>
@@ -109,57 +107,60 @@ export default function DealsPage() {
           </div>
         </section>
 
-        {/* Spend & Save Reward Tiers */}
-        <section className="bg-sunshine-deals border border-[#FACC15]/50 rounded-2xl p-6 sm:p-7">
-          <div className="flex items-center gap-2 mb-4">
+        {/* Reward Tiers Horizontal on Mobile */}
+        <section className="bg-sunshine-deals border border-[#FACC15]/50 rounded-2xl p-3.5 sm:p-5">
+          <div className="flex items-center gap-2 mb-2.5">
             <Award className="w-4 h-4 text-[#EA580C]" aria-hidden="true" />
-            <h2 className="font-display text-2xl font-bold text-[#0B1936]">
-              Spend &amp; Save Milestone Rewards
+            <h2 className="font-display text-base sm:text-xl font-bold text-[#0B1936]">
+              Spend &amp; Save Milestones
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 md:grid md:grid-cols-3 md:gap-3">
             {activeTiers.map((tier, idx) => (
-              <div key={tier.id} className="bg-white border border-[#FDBA74]/50 rounded-xl p-4">
-                <p className="font-mono text-[11px] font-bold uppercase text-[#EA580C]">
-                  Tier 0{idx + 1} · Unlock at {formatINR(tier.threshold)}
+              <div
+                key={tier.id}
+                className="bg-white border border-[#FDBA74]/50 rounded-xl p-3 sm:p-4 min-w-[210px] md:min-w-0 shrink-0 snap-start"
+              >
+                <p className="font-mono text-[10.5px] font-bold uppercase text-[#EA580C]">
+                  Tier 0{idx + 1} · {formatINR(tier.threshold)}+
                 </p>
-                <p className="font-bold text-sm text-[#0B1936] mt-1">{tier.label}</p>
+                <p className="font-bold text-xs sm:text-sm text-[#0B1936] mt-0.5">{tier.label}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Curated Bundles */}
+        {/* Curated Bundles Horizontal on Mobile */}
         <section>
-          <div className="flex items-center gap-2 mb-5">
+          <div className="flex items-center gap-2 mb-3">
             <Layers className="w-4 h-4 text-[#EA580C]" aria-hidden="true" />
-            <h2 className="font-display text-2xl font-bold text-[#0B1936]">
-              Curated Product Sets
+            <h2 className="font-display text-base sm:text-2xl font-bold text-[#0B1936]">
+              Curated Sets
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="flex overflow-x-auto snap-x no-scrollbar gap-3 pb-1 md:grid md:grid-cols-3 md:gap-4">
             {activeBundles.map((bundle) => {
               const totals = calculateBundleSubtotal(bundle, store.products, store.campaigns);
               return (
                 <div
                   key={bundle.id}
-                  className="bg-white border border-[#F1E2D0] rounded-2xl p-6 flex flex-col justify-between"
+                  className="bg-white border border-[#F1E2D0] rounded-2xl p-4 sm:p-5 flex flex-col justify-between w-[285px] md:w-auto shrink-0 snap-start"
                 >
                   <div>
-                    <p className="font-mono text-xs font-bold text-[#EA580C] uppercase">
+                    <p className="font-mono text-[11px] font-bold text-[#EA580C] uppercase">
                       Save {bundle.discountPercent}% · {formatINR(totals.savings)} off
                     </p>
-                    <h3 className="font-display text-xl font-bold text-[#0B1936] mt-1.5">
+                    <h3 className="font-display text-base sm:text-lg font-bold text-[#0B1936] mt-1">
                       {bundle.title}
                     </h3>
-                    <p className="text-xs text-[#4E5B73] mt-1.5 leading-relaxed">
+                    <p className="text-xs text-[#4E5B73] mt-1 line-clamp-2">
                       {bundle.subtitle}
                     </p>
-                    <ul className="mt-4 space-y-1.5 text-xs text-[#0B1936]">
+                    <ul className="mt-3 space-y-1 text-xs text-[#0B1936]">
                       {bundle.items.map((item) => {
                         const prod = store.products.find((p) => p.id === item.productId);
                         return (
-                          <li key={`${item.productId}-${item.variantId}`} className="flex justify-between">
+                          <li key={`${item.productId}-${item.variantId}`} className="flex justify-between gap-2">
                             <span className="truncate">{prod?.name ?? item.productId}</span>
                             <span className="font-mono text-[#4E5B73]">×{item.quantity}</span>
                           </li>
@@ -168,21 +169,21 @@ export default function DealsPage() {
                     </ul>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-[#F7EAD9] flex items-center justify-between">
+                  <div className="mt-4 pt-3 border-t border-[#F7EAD9] flex items-center justify-between">
                     <div>
-                      <p className="font-mono text-lg font-bold text-[#0B1936] tabular-nums">
+                      <p className="font-mono text-base font-bold text-[#0B1936] tabular-nums">
                         {formatINR(totals.bundleTotal)}
                       </p>
-                      <p className="font-mono text-xs text-[#94A3B8] line-through tabular-nums">
+                      <p className="font-mono text-[11px] text-[#94A3B8] line-through tabular-nums">
                         {formatINR(totals.regularTotal)}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => addBundleToBag(bundle)}
-                      className="btn-sheen h-10 px-5 rounded-full bg-[#0B1936] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors cursor-pointer"
+                      className="btn-sheen h-9 px-4 rounded-full bg-[#0B1936] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors cursor-pointer"
                     >
-                      Add Complete Set
+                      Add Set
                     </button>
                   </div>
                 </div>
@@ -191,12 +192,12 @@ export default function DealsPage() {
           </div>
         </section>
 
-        {/* Discounted Products */}
+        {/* Discounted Products Grid */}
         <section>
-          <h2 className="font-display text-2xl font-bold text-[#0B1936] mb-5">
-            Active Price Drops ({dealProducts.length})
+          <h2 className="font-display text-base sm:text-2xl font-bold text-[#0B1936] mb-3.5">
+            Price Drops ({dealProducts.length})
           </h2>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             {dealProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

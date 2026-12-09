@@ -12,20 +12,17 @@ export default function CollectionsPage() {
   return (
     <main className="min-h-screen bg-[#FFFBF5] pb-16">
       <section className="bg-sunset-aura border-b border-[#F1E2D0]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-          <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#EA580C]">
-            Curated Lookbooks
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1936] mt-1">
+        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-6 flex items-center justify-between gap-3">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1936]">
             Featured Collections
           </h1>
-          <p className="mt-1.5 text-xs sm:text-sm text-[#4E5B73] max-w-xl">
-            Seasonal edits pairing tailored fashion, audio craftsmanship, and warm living essentials.
-          </p>
+          <span className="font-mono text-[11px] font-bold text-[#C2410C] bg-white/90 border border-[#FDBA74] px-2.5 py-1 rounded-full shrink-0">
+            {activeCollections.length} edits
+          </span>
         </div>
       </section>
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-7 space-y-4 sm:space-y-6">
         {activeCollections.map((col, idx) => (
           <div
             key={col.id}
@@ -33,7 +30,7 @@ export default function CollectionsPage() {
           >
             <Link
               href={`/collections/${col.slug}`}
-              className={`lg:col-span-7 aspect-[16/10] bg-[#FFF8F0] overflow-hidden block group ${
+              className={`lg:col-span-7 aspect-[16/9] sm:aspect-[16/10] bg-[#FFF8F0] overflow-hidden block group ${
                 idx % 2 === 1 ? 'lg:order-2' : ''
               }`}
             >
@@ -45,30 +42,30 @@ export default function CollectionsPage() {
               />
             </Link>
             <div
-              className="lg:col-span-5 p-7 sm:p-9 flex flex-col justify-between"
+              className="lg:col-span-5 p-4 sm:p-8 flex flex-col justify-between"
               style={{ backgroundColor: col.paletteBg }}
             >
               <div>
                 <p
-                  className="text-[11px] font-extrabold uppercase tracking-widest"
+                  className="text-[10.5px] font-extrabold uppercase tracking-wider"
                   style={{ color: col.paletteAccent }}
                 >
                   {col.eyebrow}
                 </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1936] mt-2">
+                <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B1936] mt-1">
                   {col.title}
                 </h2>
-                <p className="text-sm font-semibold text-[#0B1936] mt-2">{col.subtitle}</p>
-                <p className="text-xs text-[#4E5B73] mt-3 leading-relaxed">{col.essay}</p>
+                <p className="text-xs sm:text-sm font-semibold text-[#0B1936] mt-1">{col.subtitle}</p>
+                <p className="text-xs text-[#4E5B73] mt-2 leading-relaxed hidden sm:block">{col.essay}</p>
               </div>
 
-              <div className="pt-6 mt-6 border-t border-black/10 flex items-center justify-between">
+              <div className="pt-3.5 sm:pt-5 mt-3.5 sm:mt-5 border-t border-black/10 flex items-center justify-between">
                 <span className="font-mono text-xs font-bold text-[#4E5B73] tabular-nums">
                   {col.productIds.length} pieces
                 </span>
                 <Link
                   href={`/collections/${col.slug}`}
-                  className="btn-sheen inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[#0B1936] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors"
+                  className="btn-sheen inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#0B1936] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors"
                 >
                   <span>Explore Lookbook</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

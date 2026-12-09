@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CalendarClock, Layers, Plus, Sparkles, Tag, Trash2 } from 'lucide-react';
+import { CalendarClock, Layers, Plus, Tag, Trash2 } from 'lucide-react';
 import type {
   Bundle,
   Campaign,
@@ -284,7 +284,7 @@ export function CampaignsOffersManager({
 
         <div className="bg-white border border-[#E5E1D8] rounded-2xl p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#C2410C]" aria-hidden="true" />
+            <Tag className="w-4 h-4 text-[#C2410C]" aria-hidden="true" />
             <h3 className="font-display text-base font-semibold text-[#111113]">
               Spend &amp; Save Cart Tiers
             </h3>

@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  PRECACHE_ROUTES,
   PWA_MANIFEST_CONFIG,
   PWA_SHORT_NAME,
+  classifySwRequest,
   detectInstallPlatform,
   isIOSUserAgent,
   shouldCacheSwRequest,
@@ -77,4 +79,32 @@ test('shouldCacheSwRequest skips mutations, API routes, and Next dev HMR sockets
   assert.equal(shouldCacheSwRequest('/api/orders', 'POST'), false);
   assert.equal(shouldCacheSwRequest('/shop', 'POST'), false);
   assert.equal(shouldCacheSwRequest('/_next/webpack-hmr', 'GET'), false);
+});
+
+test('classifySwRequest enforces instant offline-first SWR navigation & RSC separation', () => {
+  assert.ok(PRECACHE_ROUTES.includes('/shop'));
+  assert.ok(PRECACHE_ROUTES.includes('/cart'));
+  assert.ok(PRECACHE_ROUTES.includes('/notifications'));
+  assert.ok(PRECACHE_ROUTES.includes('/deals'));
+
+  assert.equal(
+    classifySwRequest({ pathname: '/manifest.webmanifest' }),
+    'manifest-network-first'
+  );
+  assert.equal(
+    classifySwRequest({ pathname: '/shop', mode: 'navigate' }),
+    'navigate-swr'
+  );
+  assert.equal(
+    classifySwRequest({ pathname: '/shop', search: '?_rsc=abc', hasRscHeader: true }),
+    'rsc-swr'
+  );
+  assert.equal(
+    classifySwRequest({ pathname: '/src/assets/images/footwear_leather_sneaker_1796320649849.jpg' }),
+    'static-cache-first'
+  );
+  assert.equal(
+    classifySwRequest({ pathname: '/api/store', method: 'GET' }),
+    'skip'
+  );
 });

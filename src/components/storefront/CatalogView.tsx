@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpDown, Filter, RotateCcw, SlidersHorizontal, Sparkles, Tag, X } from 'lucide-react';
+import { Filter, Flame, RotateCcw, SlidersHorizontal, Tag, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import {
   extractCatalogFacets,
@@ -38,18 +38,18 @@ const PRICE_BANDS: Array<{ value: PriceBand; label: string }> = [
 ];
 
 const SORT_OPTIONS: Array<{ value: SortMode; label: string }> = [
-  { value: 'featured', label: 'Featured Curations' },
-  { value: 'popular', label: 'Most Popular' },
-  { value: 'newest', label: 'Newest First' },
-  { value: 'price-asc', label: 'Price: Low to High' },
-  { value: 'price-desc', label: 'Price: High to Low' },
-  { value: 'discount', label: 'Highest Discount' },
-  { value: 'rating', label: 'Customer Rating' },
+  { value: 'featured', label: 'Featured' },
+  { value: 'popular', label: 'Popular' },
+  { value: 'newest', label: 'Newest' },
+  { value: 'price-asc', label: 'Price: Low-High' },
+  { value: 'price-desc', label: 'Price: High-Low' },
+  { value: 'discount', label: 'Max Savings' },
+  { value: 'rating', label: 'Top Rated' },
 ];
 
 export function CatalogView({
   title,
-  eyebrow = 'Curated Catalogue',
+  eyebrow,
   subtitle,
   bannerBg,
   initialCriteria,
@@ -59,35 +59,6 @@ export function CatalogView({
 }: CatalogViewProps) {
   const { store } = useStore();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [floatingBarHidden, setFloatingBarHidden] = useState(false);
-  const lastScrollYRef = useRef(0);
-  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    lastScrollYRef.current = window.scrollY;
-    const scheduleReveal = () => {
-      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-      idleTimerRef.current = setTimeout(() => setFloatingBarHidden(false), 420);
-    };
-    const onScroll = () => {
-      const y = window.scrollY;
-      const delta = y - lastScrollYRef.current;
-      if (y < 48) {
-        setFloatingBarHidden(false);
-      } else if (delta > 6) {
-        setFloatingBarHidden(true);
-      } else if (delta < -4) {
-        setFloatingBarHidden(false);
-      }
-      lastScrollYRef.current = y;
-      scheduleReveal();
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-    };
-  }, []);
 
   const [query, setQuery] = useState(initialCriteria?.query ?? '');
   const [departmentSlug, setDepartmentSlug] = useState<DepartmentSlug | 'all'>(
@@ -509,35 +480,67 @@ export function CatalogView({
 
   return (
     <div className="min-h-screen bg-[#FFFBF5] pb-16 lg:pb-12">
-      {/* Compact Sunset Aura Header Strip */}
+      {/* Compact Header Strip — Zero Bloat on Mobile */}
       <section
         className={`border-b border-[#F1E2D0] ${!useCustomBg ? 'bg-sunset-aura' : ''}`}
         style={useCustomBg ? { backgroundColor: bannerBg } : undefined}
       >
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-3.5 sm:py-5">
-          <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#EA580C]">
-            {eyebrow}
-          </p>
-          <div className="mt-0.5 flex items-baseline justify-between gap-3">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1936] tracking-tight">
-              {title}
-            </h1>
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-2.5 sm:py-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-baseline gap-2 min-w-0">
+              {eyebrow && (
+                <span className="hidden sm:inline text-[10.5px] font-extrabold uppercase tracking-wider text-[#EA580C] shrink-0">
+                  {eyebrow} ·
+                </span>
+              )}
+              <h1 className="font-display text-lg sm:text-2xl lg:text-3xl font-bold text-[#0B1936] tracking-tight truncate">
+                {title}
+              </h1>
+              <span className="font-mono text-[11px] font-bold text-[#EA580C] shrink-0">
+                ({results.length})
+              </span>
+            </div>
+
             {subtitle && (
               <p className="hidden lg:block text-xs text-[#4E5B73] max-w-md ml-auto text-right leading-snug">
                 {subtitle}
               </p>
             )}
+
+            {/* Mobile Inline Controls Right Next to Title */}
+            <div className="flex lg:hidden items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(true)}
+                className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full bg-white border border-[#F1E2D0] text-[11px] font-bold text-[#0B1936] cursor-pointer"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
+                <span>Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
+              </button>
+              <select
+                aria-label="Sort products"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortMode)}
+                className="h-8 px-2 rounded-full bg-white border border-[#F1E2D0] text-[11px] font-bold text-[#0B1936]"
+              >
+                {SORT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           {showQuickDeptTabs && !lockDepartment && (
-            <div className="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <div className="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => {
                   setDepartmentSlug('all');
                   setSubcategory('all');
                 }}
-                className={`relative px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 cursor-pointer transition-colors border ${
+                className={`relative px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold shrink-0 cursor-pointer transition-colors border ${
                   departmentSlug === 'all'
                     ? 'text-white border-[#EA580C]'
                     : 'text-[#0B1936] bg-white/95 border-[#F1E2D0] hover:border-[#EA580C]'
@@ -550,7 +553,7 @@ export function CatalogView({
                     className="absolute inset-0 rounded-full bg-gradient-to-r from-[#EA580C] to-[#F97316]"
                   />
                 )}
-                <span className="relative z-10">All Departments</span>
+                <span className="relative z-10">All</span>
               </button>
               {store.departments.map((d) => {
                 const active = departmentSlug === d.slug;
@@ -562,7 +565,7 @@ export function CatalogView({
                       setDepartmentSlug(d.slug);
                       setSubcategory('all');
                     }}
-                    className={`relative px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 cursor-pointer transition-colors border ${
+                    className={`relative px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold shrink-0 cursor-pointer transition-colors border ${
                       active
                         ? 'text-white border-[#EA580C]'
                         : 'text-[#0B1936] bg-white/95 border-[#F1E2D0] hover:border-[#EA580C]'
@@ -582,12 +585,24 @@ export function CatalogView({
             </div>
           )}
 
-          {/* Quick Action Filter Pills */}
-          <div className="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          {/* Single-Line Quick Action Filter Pills */}
+          <div className="mt-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button
+              type="button"
+              onClick={() => setMinDiscount(minDiscount >= 15 ? 0 : 15)}
+              className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-colors ${
+                minDiscount >= 15
+                  ? 'bg-[#EA580C] text-white border-[#EA580C]'
+                  : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
+              }`}
+            >
+              <Flame className="w-3 h-3" aria-hidden="true" />
+              <span>15%+ Off</span>
+            </button>
             <button
               type="button"
               onClick={() => setSort(sort === 'price-asc' ? 'featured' : 'price-asc')}
-              className={`inline-flex items-center gap-1 h-8 px-3.5 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-colors ${
                 sort === 'price-asc'
                   ? 'bg-[#0B1936] text-white border-[#0B1936]'
                   : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
@@ -598,20 +613,8 @@ export function CatalogView({
             </button>
             <button
               type="button"
-              onClick={() => setMinDiscount(minDiscount >= 15 ? 0 : 15)}
-              className={`inline-flex items-center gap-1 h-8 px-3.5 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-colors ${
-                minDiscount >= 15
-                  ? 'bg-[#EA580C] text-white border-[#EA580C]'
-                  : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
-              }`}
-            >
-              <Sparkles className="w-3 h-3" aria-hidden="true" />
-              <span>Price Crash (15%+)</span>
-            </button>
-            <button
-              type="button"
               onClick={() => setSort(sort === 'rating' ? 'featured' : 'rating')}
-              className={`inline-flex items-center gap-1 h-8 px-3.5 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-colors ${
                 sort === 'rating'
                   ? 'bg-[#0B1936] text-white border-[#0B1936]'
                   : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
@@ -622,30 +625,21 @@ export function CatalogView({
             <button
               type="button"
               onClick={() => setInStockOnly(!inStockOnly)}
-              className={`inline-flex items-center gap-1 h-8 px-3.5 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-colors ${
                 inStockOnly
                   ? 'bg-[#059669] text-white border-[#059669]'
                   : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
               }`}
             >
-              <span>In Stock Only</span>
+              <span>In Stock</span>
             </button>
           </div>
         </div>
       </section>
 
       {/* Main Sticky Rail + Product Grid */}
-      <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 py-4 sm:py-6">
-        <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3.5 pb-3 border-b border-[#F1E2D0]">
-          <button
-            type="button"
-            onClick={() => setMobileFiltersOpen(true)}
-            className="lg:hidden inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-white border border-[#F1E2D0] text-xs font-bold text-[#0B1936] cursor-pointer"
-          >
-            <SlidersHorizontal className="w-4 h-4 text-[#EA580C]" aria-hidden="true" />
-            <span>Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}</span>
-          </button>
-
+      <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 pt-3 sm:pt-5">
+        <div className="hidden lg:flex items-center justify-between gap-2.5 mb-3.5 pb-3 border-b border-[#F1E2D0]">
           <p className="text-xs font-medium text-[#4E5B73]">
             Showing <span className="font-mono font-bold text-[#0B1936]">{results.length}</span> product{results.length === 1 ? '' : 's'}
           </p>
@@ -671,13 +665,13 @@ export function CatalogView({
 
         {/* Active Filter Chips Bar */}
         {activeChips.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 mb-4">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3">
             {activeChips.map((chip) => (
               <button
                 key={chip.id}
                 type="button"
                 onClick={() => applyClearPatch(chip.clearPatch)}
-                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-[#FFF3E6] border border-[#FDBA74] text-[11px] font-bold text-[#C2410C] hover:bg-[#EA580C] hover:text-white hover:border-[#EA580C] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-[#FFF3E6] border border-[#FDBA74] text-[11px] font-bold text-[#C2410C] hover:bg-[#EA580C] hover:text-white hover:border-[#EA580C] transition-colors cursor-pointer shrink-0"
               >
                 <span className="capitalize">{chip.label}</span>
                 <X className="w-3 h-3" aria-hidden="true" />
@@ -686,9 +680,9 @@ export function CatalogView({
             <button
               type="button"
               onClick={resetFilters}
-              className="h-7 px-2.5 text-[11px] font-bold text-[#0B1936] hover:text-[#EA580C] underline cursor-pointer"
+              className="h-7 px-2.5 text-[11px] font-bold text-[#0B1936] hover:text-[#EA580C] underline cursor-pointer shrink-0"
             >
-              Clear all
+              Clear
             </button>
           </div>
         )}
@@ -700,28 +694,28 @@ export function CatalogView({
           </aside>
 
           {/* Product Grid */}
-          <div className="lg:col-span-9 space-y-10">
+          <div className="lg:col-span-9 space-y-8">
             {results.length === 0 ? (
-              <div className="bg-white border border-[#F1E2D0] rounded-2xl p-12 text-center space-y-4">
-                <h2 className="font-display text-2xl font-bold text-[#0B1936]">
+              <div className="bg-white border border-[#F1E2D0] rounded-2xl p-10 text-center space-y-4">
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1936]">
                   No pieces match your current filters
                 </h2>
-                <p className="text-sm text-[#4E5B73] max-w-md mx-auto">
-                  Adjust your price band, color, or keyword—or explore active deals.
+                <p className="text-xs sm:text-sm text-[#4E5B73] max-w-md mx-auto">
+                  Adjust your filters or explore active deals.
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                   <button
                     type="button"
                     onClick={resetFilters}
                     className="h-10 px-5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold cursor-pointer"
                   >
-                    Clear All Filters
+                    Clear Filters
                   </button>
                   <Link
                     href="/deals"
                     className="h-10 px-5 rounded-full border border-[#F1E2D0] text-[#0B1936] text-xs font-bold inline-flex items-center hover:border-[#EA580C]"
                   >
-                    Explore Active Deals
+                    Explore Deals
                   </Link>
                 </div>
               </div>
@@ -736,15 +730,17 @@ export function CatalogView({
               </motion.div>
             )}
 
-            {/* Persistent Recently Viewed Rail */}
+            {/* Recently Viewed Horizontal Rail on Mobile */}
             {recentlyViewedProducts.length > 0 && (
-              <section className="pt-6 border-t border-[#F1E2D0]">
-                <h2 className="font-display text-lg font-bold text-[#0B1936] mb-3.5">
+              <section className="pt-5 border-t border-[#F1E2D0]">
+                <h2 className="font-display text-base sm:text-lg font-bold text-[#0B1936] mb-3">
                   Recently Viewed
                 </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 pb-1 sm:grid sm:grid-cols-4 sm:gap-3">
                   {recentlyViewedProducts.map((item) => (
-                    <ProductCard key={item.id} product={item} compact />
+                    <div key={item.id} className="w-[168px] sm:w-auto shrink-0 snap-start">
+                      <ProductCard product={item} compact />
+                    </div>
                   ))}
                 </div>
               </section>
@@ -752,42 +748,6 @@ export function CatalogView({
           </div>
         </div>
       </div>
-
-      {/* Floating Mobile Sort & Filter Bar */}
-      <motion.div
-        initial={false}
-        animate={{
-          y: floatingBarHidden ? '180%' : 0,
-          opacity: floatingBarHidden ? 0 : 1,
-        }}
-        transition={{ type: 'spring', stiffness: 440, damping: 34 }}
-        className="lg:hidden fixed bottom-[62px] left-1/2 -translate-x-1/2 z-20 glass-surface border border-[#F1E2D0] rounded-full shadow-[0_12px_32px_rgba(11,25,54,0.18)] px-2 h-10 flex items-center divide-x divide-[#F1E2D0]"
-      >
-        <button
-          type="button"
-          onClick={() =>
-            setSort(
-              sort === 'featured'
-                ? 'price-asc'
-                : sort === 'price-asc'
-                  ? 'discount'
-                  : 'featured'
-            )
-          }
-          className="inline-flex items-center gap-1.5 px-3.5 h-8 text-xs font-bold text-[#0B1936] whitespace-nowrap cursor-pointer"
-        >
-          <ArrowUpDown className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
-          <span>Sort</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobileFiltersOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 h-8 text-xs font-bold text-[#0B1936] whitespace-nowrap cursor-pointer"
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
-          <span>Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}</span>
-        </button>
-      </motion.div>
 
       {/* Mobile Filter Drawer */}
       <AnimatePresence>

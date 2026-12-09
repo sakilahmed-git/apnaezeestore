@@ -12,9 +12,7 @@ function ShopInner() {
 
   return (
     <CatalogView
-      eyebrow="Complete Catalogue"
-      title="The ApnaEzee Bazaar"
-      subtitle="Every architectural object, tailored garment, acoustic instrument, and botanical piece across 7 curated departments."
+      title="Shop All"
       initialCriteria={{
         query: q,
         occasion: occasionParam ?? 'all',
@@ -25,7 +23,7 @@ function ShopInner() {
 
 export default function ShopPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FFFBF5]" />}>
+    <Suspense fallback={<CatalogView title="Shop All" />}>
       <ShopInner />
     </Suspense>
   );

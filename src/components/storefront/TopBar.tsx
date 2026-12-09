@@ -8,18 +8,20 @@ import {
   ArrowRight,
   Bell,
   ChevronDown,
+  Flame,
   Heart,
   MapPin,
   Menu,
   Search,
   ShoppingBag,
   SlidersHorizontal,
-  Sparkles,
+  Tag,
   User,
   X,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatINR, getProductDisplayPricing } from '../../lib/pricing';
+import { buildRotatingPromos } from '../../lib/offers';
 import { ProductVisual } from './ProductVisual';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 
@@ -72,6 +74,20 @@ export function TopBar() {
   const [searchFocused, setSearchFocused] = useState(false);
   const searchBoxRef = useRef<HTMLDivElement>(null);
 
+  const [promoIdx, setPromoIdx] = useState(0);
+
+  const rotatingPromos = useMemo(
+    () =>
+      buildRotatingPromos(
+        store.offers,
+        store.campaigns,
+        store.shippingConfig.freeShippingThresholdInr
+      ),
+    [store.campaigns, store.offers, store.shippingConfig.freeShippingThresholdInr]
+  );
+
+  const currentPromo = rotatingPromos[promoIdx % Math.max(1, rotatingPromos.length)];
+
   useEffect(() => {
     setPinInput(deliveryPin);
   }, [deliveryPin]);
@@ -85,7 +101,8 @@ export function TopBar() {
   useEffect(() => {
     const id = setInterval(() => {
       setHintIdx((prev) => (prev + 1) % SEARCH_HINTS.length);
-    }, 3200);
+      setPromoIdx((prev) => prev + 1);
+    }, 3400);
     return () => clearInterval(id);
   }, []);
 
@@ -147,17 +164,17 @@ export function TopBar() {
         {/* Mobile Smart App Banner (dismissible) */}
         <PWAInstallButton variant="smart-banner" />
 
-        {/* Slim Deep Navy Announcement Strip with Sunshine Yellow accent */}
-        {store.homepage.announcementActive && !announcementDismissed && pathname !== '/studio' && (
+        {/* Slim Deep Navy Rotating Offer Strip with Sunshine Yellow & Coral accents */}
+        {store.homepage.announcementActive && !announcementDismissed && pathname !== '/studio' && currentPromo && (
           <div className="hidden sm:flex bg-[#0B1936] text-[#FFFBF5] text-xs h-7 px-4 items-center justify-between border-b border-white/10">
             <div className="w-6" />
             <Link
-              href={store.homepage.announcementHref || '/deals'}
+              href={currentPromo.href}
               prefetch
               className="flex items-center gap-2 truncate hover:text-[#FACC15] transition-colors font-medium"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#FACC15] shrink-0" aria-hidden="true" />
-              <span className="truncate">{store.homepage.announcementText}</span>
+              <Flame className="w-3.5 h-3.5 text-[#FACC15] shrink-0" aria-hidden="true" />
+              <span className="truncate">{currentPromo.bannerText}</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#FACC15] shrink-0" aria-hidden="true" />
             </Link>
           <button
@@ -640,18 +657,18 @@ export function TopBar() {
                   </div>
 
                   <Link
-                    href="/deals"
+                    href={currentPromo?.href ?? '/deals'}
                     onClick={() => setMegaOpen(false)}
                     className="block rounded-xl p-4 bg-sunset-runway text-white hover:opacity-95 transition-opacity"
                   >
                     <p className="text-[10px] font-bold uppercase tracking-wider text-[#FACC15]">
-                      Code EZEE15 · 15% Off
+                      {currentPromo?.badge ?? 'LIVE DEALS'}
                     </p>
                     <p className="mt-1 font-display text-base font-bold">
-                      Festive Drops &amp; Bundles
+                      Festive Drops &amp; Flash Savings
                     </p>
                     <p className="mt-0.5 text-xs text-white/85">
-                      Extra bundle savings + Express delivery over ₹2,999
+                      Bundle privileges + Express delivery over ₹{store.shippingConfig.freeShippingThresholdInr.toLocaleString('en-IN')}
                     </p>
                   </Link>
                 </div>
@@ -743,12 +760,24 @@ export function TopBar() {
         </button>
 
         <Link
-          href="/deals"
+          href={currentPromo?.href ?? '/deals'}
           prefetch
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF9C3] border border-[#FACC15]/70 text-[10.5px] font-bold text-[#7C2D12] shadow-2xs"
+          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold shadow-2xs border transition-colors ${
+            currentPromo?.tone === 'coral'
+              ? 'bg-gradient-to-r from-[#EA580C] to-[#E11D48] text-white border-transparent'
+              : currentPromo?.tone === 'navy'
+                ? 'bg-[#0B1936] text-[#FACC15] border-[#0B1936]'
+                : 'bg-[#FEF9C3] text-[#7C2D12] border-[#FACC15]/80'
+          }`}
         >
-          <Sparkles className="w-3 h-3 text-[#EA580C]" aria-hidden="true" />
-          <span>EZEE15 · 15% Off</span>
+          {currentPromo?.tone === 'coral' ? (
+            <Flame className="w-3 h-3 shrink-0" aria-hidden="true" />
+          ) : (
+            <Tag className="w-3 h-3 shrink-0" aria-hidden="true" />
+          )}
+          <span className="truncate max-w-[155px]">
+            {currentPromo?.shortLabel ?? 'Flash Deals'}
+          </span>
         </Link>
 
         <AnimatePresence>

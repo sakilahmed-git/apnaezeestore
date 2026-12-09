@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Check, Minus, Plus, ShoppingBag, Sparkles, Tag, Trash2, X } from 'lucide-react';
+import { ArrowRight, Check, Minus, Plus, ShoppingBag, Tag, Trash2, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatINR, getProductDisplayPricing } from '../../lib/pricing';
 import { ProductVisual } from './ProductVisual';
@@ -301,7 +301,7 @@ export function BagCheckoutDrawer() {
                 {activeOffers.length > 0 && (
                   <div className="space-y-1.5">
                     <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#4E5B73] flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-[#EA580C]" aria-hidden="true" />
+                      <Tag className="w-3 h-3 text-[#EA580C]" aria-hidden="true" />
                       <span>1-Tap Offers</span>
                     </p>
                     <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">

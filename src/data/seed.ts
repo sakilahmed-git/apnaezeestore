@@ -512,7 +512,7 @@ export const SEED_PRODUCTS: Product[] = [
     imageUrl: '/src/assets/images/fashion_mens_overshirt_1796320650026.jpg',
     galleryImages: [
       '/src/assets/images/fashion_mens_overshirt_1796320650026.jpg',
-      '/src/assets/images/footwear_leather_sneaker_1796320649849.jpg',
+      '/src/assets/images/product_merino_knit_crew_1796748484236.jpg',
     ],
     editorialNote:
       'Cut with a relaxed boxy drape that works cleanly over heavyweight cotton tees or crisp poplin shirts across winter evenings.',
@@ -760,7 +760,6 @@ export const SEED_PRODUCTS: Product[] = [
     imageUrl: '/src/assets/images/footwear_leather_sneaker_1796320649849.jpg',
     galleryImages: [
       '/src/assets/images/footwear_leather_sneaker_1796320649849.jpg',
-      '/src/assets/images/product_weekender_duffel_1796318043924.jpg',
     ],
     editorialNote:
       'Sidewall-stitched Margom-profile natural rubber outsole paired with breathable calfskin lining and dual-density cork footbed.',
