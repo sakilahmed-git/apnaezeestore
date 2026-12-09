@@ -197,7 +197,7 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
 
         {/* Swatches */}
         {product.variants.length > 0 && (
-          <div className="mt-1.5 flex items-center gap-1.5 min-w-0">
+          <div className="mt-1.5 flex items-center gap-1.5 min-w-0 py-0.5 pl-0.5">
             {product.variants.slice(0, 4).map((variant) => {
               const active = variant.id === selectedVariant?.id;
               return (

@@ -299,7 +299,7 @@ export function BagCheckoutDrawer() {
               <div className="bg-white border-t border-[#F1E2D0] shadow-[0_-8px_24px_rgba(11,25,54,0.06)] p-3.5 sm:p-4 space-y-2.5">
                 {/* 1-Tap Coupon Selector Chips */}
                 {activeOffers.length > 0 && (
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 px-0.5 -mx-0.5">
                     <Tag className="w-3 h-3 text-[#EA580C] shrink-0" aria-hidden="true" />
                     {activeOffers.map((offer) => {
                       const applied = store.appliedPromoCode === offer.code;

@@ -92,13 +92,14 @@ test('detectDeviceOS and detectInstallPlatform identify iPhone/iPad, Android, De
 test('shouldCacheSwRequest skips mutations, API routes, and Next dev HMR sockets', () => {
   assert.equal(shouldCacheSwRequest('/shop', 'GET'), true);
   assert.equal(shouldCacheSwRequest('/_next/static/chunks/app.js', 'GET'), true);
+  assert.equal(shouldCacheSwRequest('/_next/static/webpack/123.hot-update.js', 'GET'), false);
   assert.equal(shouldCacheSwRequest('/api/store', 'GET'), false);
   assert.equal(shouldCacheSwRequest('/api/orders', 'POST'), false);
   assert.equal(shouldCacheSwRequest('/shop', 'POST'), false);
   assert.equal(shouldCacheSwRequest('/_next/webpack-hmr', 'GET'), false);
 });
 
-test('classifySwRequest enforces instant offline-first SWR navigation & RSC separation', () => {
+test('classifySwRequest enforces network-first HTML/RSC/code & cache-first media assets', () => {
   assert.ok(PRECACHE_ROUTES.includes('/shop'));
   assert.ok(PRECACHE_ROUTES.includes('/cart'));
   assert.ok(PRECACHE_ROUTES.includes('/notifications'));
@@ -111,11 +112,15 @@ test('classifySwRequest enforces instant offline-first SWR navigation & RSC sepa
   );
   assert.equal(
     classifySwRequest({ pathname: '/shop', mode: 'navigate' }),
-    'navigate-swr'
+    'navigate-network-first'
   );
   assert.equal(
     classifySwRequest({ pathname: '/shop', search: '?_rsc=abc', hasRscHeader: true }),
-    'rsc-swr'
+    'rsc-network-first'
+  );
+  assert.equal(
+    classifySwRequest({ pathname: '/_next/static/chunks/app.js' }),
+    'code-network-first'
   );
   assert.equal(
     classifySwRequest({ pathname: '/screenshots/mobile-home.png' }),

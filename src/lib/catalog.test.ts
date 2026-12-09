@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractCatalogFacets, filterAndSortProducts, getActiveFilterChips } from './catalog';
+import {
+  computeExploreBarVisibility,
+  extractCatalogFacets,
+  filterAndSortProducts,
+  getActiveFilterChips,
+} from './catalog';
 import { formatCountdownParts } from './pricing';
 import { SEED_BRANDS, SEED_CAMPAIGNS, SEED_PRODUCTS } from '../data/seed';
 
@@ -50,3 +55,57 @@ test('all seed products have unique primary images across same department', () =
     seenImages.add(p.imageUrl);
   }
 });
+
+test('computeExploreBarVisibility hides while scrolling down and reveals at top or scrolling up', () => {
+  assert.equal(
+    computeExploreBarVisibility({
+      scrollY: 12,
+      prevScrollY: 80,
+      currentVisible: false,
+      isOverlayOpen: false,
+      itemCount: 8,
+    }),
+    true
+  );
+  assert.equal(
+    computeExploreBarVisibility({
+      scrollY: 220,
+      prevScrollY: 140,
+      currentVisible: true,
+      isOverlayOpen: false,
+      itemCount: 8,
+    }),
+    false
+  );
+  assert.equal(
+    computeExploreBarVisibility({
+      scrollY: 180,
+      prevScrollY: 210,
+      currentVisible: false,
+      isOverlayOpen: false,
+      itemCount: 8,
+    }),
+    true
+  );
+  assert.equal(
+    computeExploreBarVisibility({
+      scrollY: 12,
+      prevScrollY: 0,
+      currentVisible: true,
+      isOverlayOpen: true,
+      itemCount: 8,
+    }),
+    false
+  );
+  assert.equal(
+    computeExploreBarVisibility({
+      scrollY: 0,
+      prevScrollY: 0,
+      currentVisible: true,
+      isOverlayOpen: false,
+      itemCount: 0,
+    }),
+    false
+  );
+});
+

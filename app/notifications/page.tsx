@@ -46,7 +46,7 @@ export default function NotificationsPage() {
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible no-scrollbar py-1 px-0.5 -mx-0.5">
             {(
               [
                 { id: 'all', label: 'All Alerts' },

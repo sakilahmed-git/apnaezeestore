@@ -6,8 +6,9 @@ export type DeviceOS = 'ios' | 'android' | 'desktop';
 
 export type SwCacheStrategy =
   | 'manifest-network-first'
-  | 'navigate-swr'
-  | 'rsc-swr'
+  | 'navigate-network-first'
+  | 'rsc-network-first'
+  | 'code-network-first'
   | 'static-cache-first'
   | 'skip';
 
@@ -185,6 +186,7 @@ export function shouldCacheSwRequest(urlPathname: string, method = 'GET'): boole
   if (method.toUpperCase() !== 'GET') return false;
   if (urlPathname.startsWith('/api/')) return false;
   if (urlPathname.startsWith('/_next/webpack-hmr')) return false;
+  if (urlPathname.startsWith('/_next/static/webpack/')) return false;
   return true;
 }
 
@@ -204,19 +206,25 @@ export function classifySwRequest(options: {
 
   const search = options.search ?? '';
   if (options.hasRscHeader || search.includes('_rsc=')) {
-    return 'rsc-swr';
+    return 'rsc-network-first';
   }
 
   if (options.mode === 'navigate') {
-    return 'navigate-swr';
+    return 'navigate-network-first';
   }
 
-  const isStaticAsset =
+  if (
     options.pathname.startsWith('/_next/static/') ||
+    /\.(?:js|css)$/i.test(options.pathname)
+  ) {
+    return 'code-network-first';
+  }
+
+  const isMediaAsset =
     options.pathname.startsWith('/assets/') ||
     options.pathname.startsWith('/src/assets/') ||
     options.pathname.startsWith('/screenshots/') ||
-    /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js)$/i.test(options.pathname);
+    /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(options.pathname);
 
-  return isStaticAsset ? 'static-cache-first' : 'skip';
+  return isMediaAsset ? 'static-cache-first' : 'skip';
 }

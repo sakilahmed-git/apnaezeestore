@@ -175,7 +175,7 @@ export function SearchOverlay() {
                       Clear All
                     </button>
                   </div>
-                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap">
+                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 -mx-0.5 sm:flex-wrap">
                     {recentSearches.map((term) => {
                       const sample = store.products.find(
                         (p) =>
@@ -282,7 +282,7 @@ export function SearchOverlay() {
                 </div>
               )}
 
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 -mx-0.5">
                 {(
                   [
                     { id: 'all', label: 'All Matches', icon: SlidersHorizontal },

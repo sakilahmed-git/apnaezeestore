@@ -99,7 +99,7 @@ export function StoreQuickViewModal() {
               </div>
 
               {gallery.length > 1 && (
-                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 -mx-0.5">
                   {gallery.map((src) => (
                     <button
                       key={src}

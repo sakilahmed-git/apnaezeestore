@@ -433,7 +433,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       onAddToBag(product.id, selectedVariant.id, quantity);
                     }
                   }}
-                  className="btn-sheen flex-1 h-12 inline-flex items-center justify-center gap-2 rounded-full bg-[#141210] text-white text-sm font-semibold hover:bg-[#0F3D33] disabled:bg-[#E7E5E0] cursor-pointer transition-colors"
+                  className="flex-1 h-12 inline-flex items-center justify-center gap-2 rounded-full bg-[#F7F5F0] border border-[#0F3D33]/35 text-[#0F3D33] text-sm font-semibold hover:bg-[#EFECE5] hover:border-[#0F3D33] disabled:opacity-45 cursor-pointer transition-colors"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>
@@ -463,7 +463,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     onBuyNow(product.id, selectedVariant.id, quantity);
                   }
                 }}
-                className="w-full h-11 rounded-full bg-[#0F3D33] text-white text-xs font-semibold hover:bg-[#165245] disabled:bg-[#E7E5E0] transition-colors cursor-pointer"
+                className="btn-sheen w-full h-11 rounded-full bg-[#0F3D33] text-white text-xs font-semibold hover:bg-[#165245] disabled:bg-[#E7E5E0] transition-colors cursor-pointer shadow-sm"
               >
                 Buy Now — Express Card or Cash on Delivery
               </button>
@@ -585,7 +585,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       {/* Tabbed Editorial Story, Specs & Verified Reviews */}
       <section className="max-w-[1280px] mx-auto px-4 md:px-8 pt-12">
         <div className="bg-white border border-[#E5E2DA] rounded-3xl p-6 sm:p-8">
-          <div className="flex items-center gap-6 border-b border-[#EFECE5] pb-3 overflow-x-auto">
+          <div className="flex items-center gap-6 border-b border-[#EFECE5] pb-3 pt-1 overflow-x-auto sm:overflow-visible no-scrollbar">
             {(
               [
                 { id: 'overview', label: 'Craft & Editorial Story' },

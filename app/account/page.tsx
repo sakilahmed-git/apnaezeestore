@@ -86,7 +86,7 @@ export default function AccountPage() {
 
       <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
         <div className="lg:col-span-7 space-y-4 sm:space-y-6">
-          <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 pb-1 sm:grid sm:grid-cols-4 sm:gap-3">
+          <div className="flex overflow-x-auto sm:overflow-visible snap-x no-scrollbar gap-2.5 px-1 -mx-1 py-1.5 -my-1 sm:mx-0 sm:my-0 sm:px-0 sm:py-0 sm:grid sm:grid-cols-4 sm:gap-3">
             <Link
               href="/orders"
               className="p-3.5 rounded-2xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] space-y-1 transition-colors min-w-[125px] sm:min-w-0 shrink-0 snap-start"

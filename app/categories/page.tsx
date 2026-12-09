@@ -72,7 +72,7 @@ export default function CategoriesPage() {
                   </p>
                 </div>
 
-                <div className="mt-2.5 sm:mt-4 pt-2.5 sm:pt-3 border-t border-black/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap">
+                <div className="mt-2.5 sm:mt-4 pt-2.5 sm:pt-3 border-t border-black/10 flex items-center gap-1.5 overflow-x-auto sm:overflow-visible no-scrollbar sm:flex-wrap py-1 px-0.5 -mx-0.5">
                   {dept.subcategories.map((sub) => {
                     const subSlug = sub
                       .toLowerCase()

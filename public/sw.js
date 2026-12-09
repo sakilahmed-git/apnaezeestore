@@ -1,6 +1,6 @@
-const CACHE_VERSION = 'apnaezee-pwa-v5';
-const PAGE_CACHE = 'apnaezee-pages-v5';
-const RSC_CACHE = 'apnaezee-rsc-v5';
+const CACHE_VERSION = 'apnaezee-pwa-v6';
+const PAGE_CACHE = 'apnaezee-pages-v6';
+const RSC_CACHE = 'apnaezee-rsc-v6';
 
 const PRECACHE_ROUTES = [
   '/',
@@ -126,6 +126,7 @@ function shouldHandleRequest(request) {
   if (url.origin !== self.location.origin) return false;
   if (url.pathname.startsWith('/api/')) return false;
   if (url.pathname.startsWith('/_next/webpack-hmr')) return false;
+  if (url.pathname.startsWith('/_next/static/webpack/')) return false;
   return true;
 }
 
@@ -168,69 +169,97 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Next.js Client RSC payloads: Cache-First / Stale-While-Revalidate keyed by pathname
+  // 2. Next.js Client RSC payloads: Network-First so navigation never uses stale chunk manifests
   if (isRscRequest(request, url)) {
     const rscCacheKey = new Request(url.origin + url.pathname + '?__rsc=1');
     event.respondWith(
       caches.open(RSC_CACHE).then(async (cache) => {
-        const cached = await cache.match(rscCacheKey);
-        const networkPromise = fetch(request)
-          .then((response) => {
-            if (response && response.status === 200) {
-              cache.put(rscCacheKey, response.clone());
-            }
-            return response;
-          })
-          .catch(() => cached || Response.error());
-
-        return cached || networkPromise;
+        try {
+          const response = await fetch(request);
+          const contentType = response.headers.get('content-type') || '';
+          if (response && response.status === 200 && !contentType.includes('text/html')) {
+            cache.put(rscCacheKey, response.clone());
+          }
+          return response;
+        } catch {
+          const cached = await cache.match(rscCacheKey);
+          return cached || Response.error();
+        }
       })
     );
     return;
   }
 
-  // 3. HTML Page Navigations: Instant Stale-While-Revalidate
+  // 3. HTML Page Navigations: Network-First (never serve stale HTML pointing to deleted JS chunks)
   if (request.mode === 'navigate') {
     const pageCacheKey = new Request(url.origin + url.pathname);
     event.respondWith(
       caches.open(PAGE_CACHE).then(async (cache) => {
-        const cached = (await cache.match(pageCacheKey)) || (await cache.match(request));
-        const networkPromise = fetch(request)
-          .then((response) => {
-            if (response && response.status === 200 && response.type === 'basic') {
-              cache.put(pageCacheKey, response.clone());
-            }
-            return response;
-          })
-          .catch(async () => {
-            if (cached) return cached;
-            const home = await cache.match('/');
-            if (home) return home;
-            return new Response(OFFLINE_FALLBACK_HTML, {
-              status: 200,
-              headers: { 'Content-Type': 'text/html; charset=utf-8' },
-            });
+        try {
+          const response = await fetch(request);
+          const contentType = response.headers.get('content-type') || '';
+          if (
+            response &&
+            response.status === 200 &&
+            response.type === 'basic' &&
+            contentType.includes('text/html')
+          ) {
+            cache.put(pageCacheKey, response.clone());
+          }
+          return response;
+        } catch {
+          const cached = (await cache.match(pageCacheKey)) || (await cache.match(request));
+          if (cached) return cached;
+          const home = await cache.match('/');
+          if (home) return home;
+          return new Response(OFFLINE_FALLBACK_HTML, {
+            status: 200,
+            headers: { 'Content-Type': 'text/html; charset=utf-8' },
           });
-
-        if (cached) {
-          event.waitUntil(networkPromise);
-          return cached;
         }
-        return networkPromise;
       })
     );
     return;
   }
 
-  // 4. Static Next.js bundles, CSS, fonts, icons, screenshots & product photos: Cache-first + silent refresh
-  const isStaticAsset =
-    url.pathname.startsWith('/_next/static/') ||
+  // 4. JS/CSS bundles: Network-First & reject HTML error pages (prevents SyntaxError: Unexpected token '<')
+  const isCodeAsset =
+    url.pathname.startsWith('/_next/static/') || /\.(?:js|css)$/i.test(url.pathname);
+
+  if (isCodeAsset) {
+    event.respondWith(
+      caches.open(CACHE_VERSION).then(async (cache) => {
+        try {
+          const response = await fetch(request);
+          const contentType = response.headers.get('content-type') || '';
+          if (
+            response &&
+            response.status === 200 &&
+            response.type === 'basic' &&
+            !contentType.includes('text/html')
+          ) {
+            cache.put(request, response.clone());
+          }
+          return response;
+        } catch {
+          const cached =
+            (await cache.match(request)) ||
+            (await cache.match(request, { ignoreSearch: true }));
+          return cached || Response.error();
+        }
+      })
+    );
+    return;
+  }
+
+  // 5. Images, fonts, icons & screenshots: Cache-first + silent background refresh
+  const isMediaAsset =
     url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/src/assets/') ||
     url.pathname.startsWith('/screenshots/') ||
-    /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js)$/i.test(url.pathname);
+    /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname);
 
-  if (isStaticAsset) {
+  if (isMediaAsset) {
     event.respondWith(
       caches.open(CACHE_VERSION).then(async (cache) => {
         const cached =
@@ -238,7 +267,13 @@ self.addEventListener('fetch', (event) => {
           (await cache.match(request, { ignoreSearch: true }));
         const networkPromise = fetch(request)
           .then((response) => {
-            if (response && response.status === 200 && response.type === 'basic') {
+            const contentType = response.headers.get('content-type') || '';
+            if (
+              response &&
+              response.status === 200 &&
+              response.type === 'basic' &&
+              !contentType.includes('text/html')
+            ) {
               cache.put(request, response.clone());
             }
             return response;

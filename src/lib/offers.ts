@@ -61,3 +61,11 @@ export function buildRotatingPromos(
 
   return promos;
 }
+
+export function formatCompactOfferLabel(offer: Offer): string {
+  if (offer.type === 'percentage') {
+    return `${offer.value}% off`;
+  }
+  return `₹${offer.value.toLocaleString('en-IN')} off`;
+}
+

@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { Filter, Flame, RotateCcw, SlidersHorizontal, Tag, X } from 'lucide-react';
+import { ArrowUpDown, Check, Filter, Flame, RotateCcw, SlidersHorizontal, Tag, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import {
+  computeExploreBarVisibility,
   extractCatalogFacets,
   filterAndSortProducts,
   getActiveFilterChips,
@@ -57,8 +58,12 @@ export function CatalogView({
   lockBrandId,
   showQuickDeptTabs = true,
 }: CatalogViewProps) {
-  const { store } = useStore();
+  const { store, isBagOpen, isSearchOpen } = useStore();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [mobileSortOpen, setMobileSortOpen] = useState(false);
+  const [exploreBarVisible, setExploreBarVisible] = useState(true);
+  const lastScrollYRef = useRef(0);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [query, setQuery] = useState(initialCriteria?.query ?? '');
   const [departmentSlug, setDepartmentSlug] = useState<DepartmentSlug | 'all'>(
@@ -127,6 +132,53 @@ export function CatalogView({
     () => filterAndSortProducts(store.products, store.brands, store.campaigns, activeCriteria),
     [activeCriteria, store.brands, store.campaigns, store.products]
   );
+
+  useEffect(() => {
+    lastScrollYRef.current = window.scrollY;
+    const isOverlayOpen = mobileFiltersOpen || mobileSortOpen || isBagOpen || isSearchOpen;
+
+    const scheduleReveal = () => {
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = setTimeout(() => {
+        if (!isOverlayOpen && results.length > 0) {
+          setExploreBarVisible(true);
+        }
+      }, 900);
+    };
+
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      setExploreBarVisible((prev) =>
+        computeExploreBarVisibility({
+          scrollY: currentY,
+          prevScrollY: lastScrollYRef.current,
+          currentVisible: prev,
+          isOverlayOpen,
+          itemCount: results.length,
+        })
+      );
+      lastScrollYRef.current = currentY;
+      scheduleReveal();
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    };
+  }, [isBagOpen, isSearchOpen, mobileFiltersOpen, mobileSortOpen, results.length]);
+
+  useEffect(() => {
+    if (!mobileFiltersOpen && !mobileSortOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileFiltersOpen(false);
+        setMobileSortOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileFiltersOpen, mobileSortOpen]);
 
   const rawChips = useMemo(
     () => getActiveFilterChips(activeCriteria, store.brands),
@@ -478,8 +530,16 @@ export function CatalogView({
 
   const useCustomBg = bannerBg && !['#F3F1EC', '#FAF9F6', '#F5F6FA'].includes(bannerBg);
 
+  const showExplorePill =
+    exploreBarVisible &&
+    !mobileFiltersOpen &&
+    !mobileSortOpen &&
+    !isBagOpen &&
+    !isSearchOpen &&
+    results.length > 0;
+
   return (
-    <div className="min-h-screen bg-[#FFFBF5] pb-16 lg:pb-12">
+    <div className="min-h-screen bg-[#FFFBF5] pb-24 lg:pb-12">
       {/* Compact Header Strip — Zero Bloat on Mobile */}
       <section
         className={`border-b border-[#F1E2D0] ${!useCustomBg ? 'bg-sunset-aura' : ''}`}
@@ -506,34 +566,10 @@ export function CatalogView({
                 {subtitle}
               </p>
             )}
-
-            {/* Mobile Inline Controls Right Next to Title */}
-            <div className="flex lg:hidden items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setMobileFiltersOpen(true)}
-                className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full bg-white border border-[#F1E2D0] text-[11px] font-bold text-[#0B1936] cursor-pointer"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
-                <span>Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
-              </button>
-              <select
-                aria-label="Sort products"
-                value={sort}
-                onChange={(e) => setSort(e.target.value as SortMode)}
-                className="h-8 px-2 rounded-full bg-white border border-[#F1E2D0] text-[11px] font-bold text-[#0B1936]"
-              >
-                {SORT_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
 
           {showQuickDeptTabs && !lockDepartment && (
-            <div className="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <div className="mt-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 px-0.5 -mx-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -586,7 +622,7 @@ export function CatalogView({
           )}
 
           {/* Single-Line Quick Action Filter Pills */}
-          <div className="mt-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div className="mt-0.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 px-0.5 -mx-0.5">
             <button
               type="button"
               onClick={() => setMinDiscount(minDiscount >= 15 ? 0 : 15)}
@@ -665,7 +701,7 @@ export function CatalogView({
 
         {/* Active Filter Chips Bar */}
         {activeChips.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 px-0.5 -mx-0.5 mb-2">
             {activeChips.map((chip) => (
               <button
                 key={chip.id}
@@ -736,7 +772,7 @@ export function CatalogView({
                 <h2 className="font-display text-base sm:text-lg font-bold text-[#0B1936] mb-3">
                   Recently Viewed
                 </h2>
-                <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 pb-1 sm:grid sm:grid-cols-4 sm:gap-3">
+                <div className="flex overflow-x-auto sm:overflow-visible snap-x no-scrollbar gap-2.5 px-1 -mx-1 pt-2.5 pb-5 -mb-4 sm:mx-0 sm:px-0 sm:pt-0 sm:pb-1 sm:mb-0 sm:grid sm:grid-cols-4 sm:gap-3">
                   {recentlyViewedProducts.map((item) => (
                     <div key={item.id} className="w-[168px] sm:w-auto shrink-0 snap-start">
                       <ProductCard product={item} compact />
@@ -748,6 +784,126 @@ export function CatalogView({
           </div>
         </div>
       </div>
+
+      {/* Hovering Minimal Sunset Ivory Sort | Filter Capsule (Mobile & Tablet) */}
+      <div
+        aria-hidden={!showExplorePill}
+        className={`lg:hidden fixed bottom-[58px] inset-x-0 z-30 flex justify-center px-4 pointer-events-none transition-all duration-200 ease-out will-change-transform ${
+          showExplorePill ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+        }`}
+      >
+        <div
+          role="group"
+          aria-label="Sort and filter products"
+          className={`inline-flex items-center h-10 p-1 rounded-full glass-surface border border-[#FED7AA] shadow-[0_10px_24px_-8px_rgba(194,65,12,0.22),0_2px_8px_-2px_rgba(11,25,54,0.08)] ${
+            showExplorePill ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
+        >
+          <button
+            type="button"
+            tabIndex={showExplorePill ? 0 : -1}
+            onClick={() => setMobileSortOpen(true)}
+            aria-label="Sort products"
+            className={`inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-semibold tracking-tight whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-[0.97] ${
+              sort !== 'featured'
+                ? 'bg-[#FFF3E6] text-[#C2410C]'
+                : 'text-[#0B1936] hover:bg-[#FFF3E6]/70'
+            }`}
+          >
+            <ArrowUpDown className="w-3.5 h-3.5 text-[#EA580C] shrink-0" aria-hidden="true" />
+            <span>Sort</span>
+            {sort !== 'featured' && (
+              <span className="w-1.5 h-1.5 rounded-full bg-[#EA580C] shrink-0" aria-hidden="true" />
+            )}
+          </button>
+
+          <span className="w-px h-4 bg-[#F1E2D0] mx-0.5 shrink-0" aria-hidden="true" />
+
+          <button
+            type="button"
+            tabIndex={showExplorePill ? 0 : -1}
+            onClick={() => setMobileFiltersOpen(true)}
+            aria-label="Filter products"
+            className={`inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-semibold tracking-tight whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-[0.97] ${
+              activeFilterCount > 0
+                ? 'bg-[#FFF3E6] text-[#C2410C]'
+                : 'text-[#0B1936] hover:bg-[#FFF3E6]/70'
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#EA580C] shrink-0" aria-hidden="true" />
+            <span>Filter</span>
+            {activeFilterCount > 0 && (
+              <span className="min-w-[17px] h-[17px] px-1 rounded-full bg-[#EA580C] text-white font-mono text-[10px] font-bold flex items-center justify-center leading-none">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Sort Bottom Sheet */}
+      <AnimatePresence>
+        {mobileSortOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-50 bg-[#0B1936]/45 backdrop-blur-[2px] flex items-end lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Sort products"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setMobileSortOpen(false);
+            }}
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', stiffness: 400, damping: 36 }}
+              className="w-full rounded-t-3xl bg-[#FFFBF5] border-t border-[#FED7AA] pb-6 shadow-2xl"
+            >
+              <div className="px-5 py-3.5 border-b border-[#F1E2D0] flex items-center justify-between">
+                <span className="font-display font-bold text-sm text-[#0B1936]">
+                  Sort Products
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileSortOpen(false)}
+                  aria-label="Close sort options"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-[#4E5B73] hover:bg-[#FFF3E6] cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+              <div className="p-3 space-y-1">
+                {SORT_OPTIONS.map((opt) => {
+                  const selected = sort === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setSort(opt.value);
+                        setMobileSortOpen(false);
+                      }}
+                      className={`w-full px-4 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-[#FFF3E6] text-[#C2410C] font-bold border border-[#FED7AA]'
+                          : 'text-[#0B1936] hover:bg-white'
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      {selected && <Check className="w-4 h-4 text-[#EA580C]" aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Mobile Filter Drawer */}
       <AnimatePresence>

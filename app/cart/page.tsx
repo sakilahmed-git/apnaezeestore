@@ -182,7 +182,7 @@ export default function CartPage() {
 
                 {/* Horizontal Scrollable 1-Tap Coupon Selector Chips */}
                 {activeOffers.length > 0 && (
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                  <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible sm:flex-wrap no-scrollbar py-1 px-0.5 -mx-0.5">
                     {activeOffers.map((offer) => {
                       const applied = store.appliedPromoCode === offer.code;
                       return (

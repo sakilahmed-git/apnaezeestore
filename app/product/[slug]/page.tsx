@@ -445,7 +445,7 @@ export default function ProductDetailPage() {
             </div>
 
             {gallery.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto no-scrollbar">
+              <div className="flex gap-2 overflow-x-auto sm:overflow-visible no-scrollbar py-1 px-0.5 -mx-0.5">
                 {gallery.map((src, i) => (
                   <button
                     key={src}
@@ -581,7 +581,7 @@ export default function ProductDetailPage() {
 
                 {/* Horizontal 1-Tap Coupon Selector (Wraps cleanly on desktop) */}
                 {activeOffers.length > 0 && (
-                  <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible sm:flex-wrap no-scrollbar pt-0.5">
+                  <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible sm:flex-wrap no-scrollbar py-1 px-0.5 -mx-0.5">
                     {activeOffers.map((offer) => {
                       const applied = store.appliedPromoCode === offer.code;
                       const label =
@@ -639,7 +639,7 @@ export default function ProductDetailPage() {
                   </div>
                 </div>
 
-                <div className="flex overflow-x-auto no-scrollbar gap-2 sm:grid sm:grid-cols-2">
+                <div className="flex overflow-x-auto sm:overflow-visible no-scrollbar gap-2 py-1 px-0.5 -mx-0.5 sm:mx-0 sm:px-0 sm:py-0.5 sm:grid sm:grid-cols-2">
                   {product.variants.map((v) => {
                     const active = v.id === variant?.id;
                     return (
@@ -706,9 +706,11 @@ export default function ProductDetailPage() {
                     onClick={() =>
                       variant && addToBag(product.id, variant.id, quantity, true)
                     }
-                    className="btn-sheen flex-1 h-10 sm:h-11 rounded-full bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:from-[#C2410C] hover:to-[#9A3412] text-white disabled:opacity-45 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
+                    className={`h-10 sm:h-11 rounded-full bg-[#FFF8F0] hover:bg-[#FFF3E6] border border-[#FDBA74] hover:border-[#EA580C] text-[#C2410C] disabled:opacity-45 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
+                      variant && variant.stock > 0 ? 'px-3.5 sm:px-5 shrink-0' : 'flex-1'
+                    }`}
                   >
-                    <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+                    <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{variant && variant.stock > 0 ? 'Add to Bag' : 'Out of Stock'}</span>
                   </motion.button>
 
@@ -717,7 +719,7 @@ export default function ProductDetailPage() {
                       whileTap={{ scale: 0.96 }}
                       type="button"
                       onClick={handleBuyNow}
-                      className="h-10 sm:h-11 px-3.5 sm:px-5 rounded-full bg-[#0B1936] hover:bg-[#15284E] text-[#FACC15] text-xs font-extrabold tracking-wide transition-colors cursor-pointer shrink-0"
+                      className="btn-sheen flex-1 h-10 sm:h-11 px-4 sm:px-6 rounded-full bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:from-[#C2410C] hover:to-[#9A3412] text-white text-xs sm:text-sm font-bold tracking-wide inline-flex items-center justify-center transition-all cursor-pointer shadow-[0_10px_22px_-10px_rgba(234,88,12,0.55)] whitespace-nowrap"
                     >
                       Buy Now
                     </motion.button>
@@ -891,7 +893,7 @@ export default function ProductDetailPage() {
                     Add {1 + selectedPairedProducts.length} Items →
                   </button>
                 </div>
-                <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 sm:flex-col sm:gap-2">
+                <div className="flex overflow-x-auto sm:overflow-visible snap-x no-scrollbar gap-2.5 py-1 px-0.5 -mx-0.5 sm:mx-0 sm:px-0 sm:py-0 sm:flex-col sm:gap-2">
                   {pairedProducts.slice(0, 3).map((p) => {
                     const pPricing = getProductDisplayPricing(p, 0, store.campaigns);
                     const checked = selectedPairingIds.includes(p.id);
@@ -1044,7 +1046,7 @@ export default function ProductDetailPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-9 flex overflow-x-auto snap-x no-scrollbar gap-3 pb-1 md:grid md:grid-cols-3 md:gap-3.5">
+          <div className="lg:col-span-9 flex overflow-x-auto md:overflow-visible snap-x no-scrollbar gap-3 pt-1 pb-2 -mb-1 md:mb-0 md:pt-0 md:pb-1 md:grid md:grid-cols-3 md:gap-3.5">
             {allReviews.map((rev, idx) => {
               const voted = Boolean(helpfulMap[rev.id]);
               const baseVotes = ((idx + 1) * 7) % 19 + 3;
@@ -1105,7 +1107,7 @@ export default function ProductDetailPage() {
               </Link>
             )}
           </div>
-          <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 pb-1 lg:grid lg:grid-cols-4 lg:gap-4">
+          <div className="flex overflow-x-auto lg:overflow-visible snap-x no-scrollbar gap-2.5 px-1 -mx-1 pt-2.5 pb-5 -mb-4 lg:mx-0 lg:px-0 lg:pt-0 lg:pb-1 lg:mb-0 lg:grid lg:grid-cols-4 lg:gap-4">
             {relatedProducts.map((p) => (
               <div key={p.id} className="w-[172px] sm:w-[210px] lg:w-auto shrink-0 snap-start">
                 <ProductCard product={p} compact />
@@ -1121,7 +1123,7 @@ export default function ProductDetailPage() {
           <h2 className="font-display text-lg sm:text-2xl font-bold text-[#0B1936] mb-3">
             Recently Viewed
           </h2>
-          <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 pb-1 lg:grid lg:grid-cols-4 lg:gap-4">
+          <div className="flex overflow-x-auto lg:overflow-visible snap-x no-scrollbar gap-2.5 px-1 -mx-1 pt-2.5 pb-5 -mb-4 lg:mx-0 lg:px-0 lg:pt-0 lg:pb-1 lg:mb-0 lg:grid lg:grid-cols-4 lg:gap-4">
             {recentlyViewed.map((p) => (
               <div key={p.id} className="w-[172px] sm:w-[210px] lg:w-auto shrink-0 snap-start">
                 <ProductCard product={p} compact />
@@ -1160,17 +1162,19 @@ export default function ProductDetailPage() {
               type="button"
               disabled={!variant || variant.stock <= 0}
               onClick={() => variant && addToBag(product.id, variant.id, quantity, true)}
-              className="btn-sheen flex-1 h-10 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white disabled:opacity-45 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+              className={`h-10 rounded-xl bg-[#FFF8F0] hover:bg-[#FFF3E6] border border-[#FDBA74] hover:border-[#EA580C] text-[#C2410C] disabled:opacity-45 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
+                variant && variant.stock > 0 ? 'px-3.5 shrink-0' : 'flex-1'
+              }`}
             >
-              <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Add · {formatINR(pricing.effectiveUnitPrice)}</span>
+              <ShoppingBag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{variant && variant.stock > 0 ? `Add · ${formatINR(pricing.effectiveUnitPrice)}` : 'Out of Stock'}</span>
             </button>
 
             {variant && variant.stock > 0 && (
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="h-10 px-4 rounded-xl bg-[#0B1936] text-[#FACC15] text-xs font-extrabold cursor-pointer shrink-0"
+                className="btn-sheen flex-1 h-10 px-4 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:from-[#C2410C] hover:to-[#9A3412] text-white text-xs font-bold tracking-wide cursor-pointer shadow-[0_8px_18px_-8px_rgba(234,88,12,0.55)] whitespace-nowrap"
               >
                 Buy Now
               </button>

@@ -278,8 +278,8 @@ export function HomeExperience() {
     <main className="bg-[#FFFBF5] pb-16 lg:pb-12">
       {/* 1. Curved Sunset Audience Folder Tabs + Category Strip */}
       <section className="bg-sunset-aura border-b border-[#FDBA74]/40">
-        <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 pt-2 flex items-end justify-between gap-2">
-          <div className="flex items-end gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+        <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 pt-0.5 flex items-end justify-between gap-2">
+          <div className="flex items-end gap-1 sm:gap-2 overflow-x-auto no-scrollbar pt-1.5 px-0.5 -mx-0.5">
             {AUDIENCE_TABS.map((tab) => {
               const isActive = audienceTab === tab.id;
               return (
@@ -318,8 +318,8 @@ export function HomeExperience() {
 
         {/* Category Photography Shelf */}
         <div className="bg-white border-t border-[#FDBA74]/30">
-          <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 py-2.5 sm:py-3">
-            <div className="grid grid-flow-col auto-cols-[66px] sm:auto-cols-[80px] lg:grid-flow-row lg:grid-cols-10 gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
+          <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 py-0.5 sm:py-1">
+            <div className="grid grid-flow-col auto-cols-[66px] sm:auto-cols-[80px] lg:grid-flow-row lg:grid-cols-10 gap-2 sm:gap-3 px-1 -mx-1 py-2.5 lg:mx-0 lg:px-0 lg:py-2 overflow-x-auto lg:overflow-visible no-scrollbar">
               {categoryTiles.slice(0, 10).map((tile) => (
                 <Link
                   key={tile.label}
@@ -328,7 +328,7 @@ export function HomeExperience() {
                   className="flex flex-col items-center gap-1 group"
                 >
                   <motion.div
-                    whileHover={{ y: -2, scale: 1.04 }}
+                    whileHover={{ y: -2, scale: 1.03 }}
                     whileTap={{ scale: 0.92 }}
                     transition={{ type: 'spring', stiffness: 440, damping: 26 }}
                     className="relative specular-card w-13 h-13 sm:w-15 sm:h-15 rounded-2xl overflow-hidden bg-[#FFF8F0] border border-[#F1E2D0] group-hover:border-[#EA580C] shadow-2xs"
@@ -676,7 +676,7 @@ export function HomeExperience() {
               Full Store →
             </Link>
           </div>
-          <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 pb-1 sm:grid sm:grid-cols-5 sm:gap-3">
+          <div className="flex overflow-x-auto sm:overflow-visible snap-x no-scrollbar gap-2.5 px-1.5 -mx-1.5 py-2 -my-1 sm:mx-0 sm:my-0 sm:px-0 sm:py-1 sm:grid sm:grid-cols-5 sm:gap-3">
             {KEEP_SHOPPING_TILES.map((tile) => {
               const isSelected = activeTab === tile.tab;
               return (
@@ -739,7 +739,7 @@ export function HomeExperience() {
             </Link>
           </div>
 
-          <div className="flex overflow-x-auto snap-x no-scrollbar gap-2 pb-1 lg:grid lg:grid-cols-6 lg:gap-3">
+          <div className="flex overflow-x-auto lg:overflow-visible snap-x no-scrollbar gap-2 px-1 -mx-1 pt-2 pb-4 -mb-3 lg:mx-0 lg:px-0 lg:pt-1 lg:pb-1 lg:mb-0 lg:grid lg:grid-cols-6 lg:gap-3">
             {offerShowcaseCards.map((prod) => {
               const pricing = getProductDisplayPricing(prod, 0, store.campaigns);
               const brandName = store.brands.find((b) => b.id === prod.brandId)?.name ?? prod.category;
@@ -794,7 +794,7 @@ export function HomeExperience() {
             </Link>
           </div>
 
-          <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 pb-1 md:grid md:grid-cols-3 md:gap-3">
+          <div className="flex overflow-x-auto md:overflow-visible snap-x no-scrollbar gap-2.5 px-1 -mx-1 pt-2 pb-4 -mb-3 md:mx-0 md:px-0 md:pt-1 md:pb-1 md:mb-0 md:grid md:grid-cols-3 md:gap-3">
             {activeBundles.map((bundle) => {
               const summary = calculateBundleSubtotal(bundle, store.products, store.campaigns);
               const firstProd = store.products.find((p) => p.id === bundle.items[0]?.productId);
@@ -865,7 +865,7 @@ export function HomeExperience() {
               </Link>
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible no-scrollbar py-1 -my-0.5 px-0.5 -mx-0.5">
               {QUICK_TABS.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (

@@ -323,3 +323,27 @@ export function getActiveFilterChips(
 
   return chips;
 }
+
+export function computeExploreBarVisibility(options: {
+  scrollY: number;
+  prevScrollY: number;
+  currentVisible: boolean;
+  isOverlayOpen: boolean;
+  itemCount: number;
+}): boolean {
+  if (options.isOverlayOpen || options.itemCount <= 0) {
+    return false;
+  }
+  if (options.scrollY < 48) {
+    return true;
+  }
+  const delta = options.scrollY - options.prevScrollY;
+  if (delta > 6) {
+    return false;
+  }
+  if (delta < -4) {
+    return true;
+  }
+  return options.currentVisible;
+}
+

@@ -45,7 +45,7 @@ export default function GiftsPage() {
 
             {/* Interactive Gift Finder Controls (horizontal scroll on mobile) */}
             <div className="space-y-2">
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible no-scrollbar sm:flex-wrap py-1 px-0.5 -mx-0.5">
                 {(['all', 'For Her', 'For Him', 'For Home', 'For Creators'] as const).map((r) => (
                   <button
                     key={r}
@@ -61,7 +61,7 @@ export default function GiftsPage() {
                   </button>
                 ))}
               </div>
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap">
+              <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible no-scrollbar sm:flex-wrap py-1 px-0.5 -mx-0.5">
                 {(
                   [
                     { id: 'all', label: 'Any Budget' },

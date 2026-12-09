@@ -119,7 +119,7 @@ export default function FlashSalesPage() {
                 </div>
 
                 {/* Horizontal Snap Rail on Mobile, Grid on Desktop */}
-                <div className="flex overflow-x-auto snap-x no-scrollbar gap-2.5 pb-1 lg:grid lg:grid-cols-4 lg:gap-4">
+                <div className="flex overflow-x-auto lg:overflow-visible snap-x no-scrollbar gap-2.5 px-1 -mx-1 pt-2.5 pb-5 -mb-4 lg:mx-0 lg:px-0 lg:pt-0 lg:pb-1 lg:mb-0 lg:grid lg:grid-cols-4 lg:gap-4">
                   {campaignProducts.map((product) => (
                     <div key={product.id} className="w-[172px] sm:w-[215px] lg:w-auto shrink-0 snap-start">
                       <ProductCard product={product} compact />

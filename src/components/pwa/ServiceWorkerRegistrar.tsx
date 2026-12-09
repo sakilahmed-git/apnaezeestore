@@ -9,6 +9,9 @@ export function ServiceWorkerRegistrar() {
     const register = () => {
       navigator.serviceWorker
         .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+        .then((reg) => {
+          reg.update().catch(() => {});
+        })
         .catch(() => {
           // Silently ignore registration errors in unsupported/restricted sandboxes
         });
