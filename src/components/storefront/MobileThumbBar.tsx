@@ -69,21 +69,21 @@ export function MobileThumbBar() {
         opacity: isVisible ? 1 : 0,
       }}
       transition={{ type: 'spring', stiffness: 440, damping: 34, mass: 0.85 }}
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 glass-surface border-t border-[#FBCFE8]/70 h-[52px] px-1.5 grid grid-cols-5 items-center shadow-[0_-10px_28px_-10px_rgba(190,18,60,0.16)] will-change-transform"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 glass-surface border-t border-[#FED7AA] h-[48px] px-1.5 grid grid-cols-5 items-center shadow-[0_-10px_28px_-10px_rgba(194,65,12,0.18)] will-change-transform"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <Link
         href="/"
         prefetch
         className={`relative flex flex-col items-center justify-center gap-0.5 h-11 rounded-xl text-[10px] font-semibold transition-transform active:scale-92 ${
-          isHome ? 'text-[#FF3F6C]' : 'text-[#475569]'
+          isHome ? 'text-[#EA580C]' : 'text-[#4E5B73]'
         }`}
       >
         {isHome && (
           <motion.span
             layoutId="mobileThumbActive"
             transition={{ type: 'spring', stiffness: 520, damping: 32 }}
-            className="absolute top-0 w-7 h-[2.5px] rounded-full bg-gradient-to-r from-[#FF3F6C] to-[#EA580C]"
+            className="absolute top-0 w-7 h-[2.5px] rounded-full bg-gradient-to-r from-[#F97316] to-[#FB7185]"
           />
         )}
         <Home
@@ -99,14 +99,14 @@ export function MobileThumbBar() {
         href="/shop"
         prefetch
         className={`relative flex flex-col items-center justify-center gap-0.5 h-11 rounded-xl text-[10px] font-semibold transition-transform active:scale-92 ${
-          isShop ? 'text-[#FF3F6C]' : 'text-[#475569]'
+          isShop ? 'text-[#EA580C]' : 'text-[#4E5B73]'
         }`}
       >
         {isShop && (
           <motion.span
             layoutId="mobileThumbActive"
             transition={{ type: 'spring', stiffness: 520, damping: 32 }}
-            className="absolute top-0 w-7 h-[2.5px] rounded-full bg-gradient-to-r from-[#FF3F6C] to-[#EA580C]"
+            className="absolute top-0 w-7 h-[2.5px] rounded-full bg-gradient-to-r from-[#F97316] to-[#FB7185]"
           />
         )}
         <LayoutGrid
@@ -122,14 +122,14 @@ export function MobileThumbBar() {
         href="/flash-sales"
         prefetch
         className={`relative flex flex-col items-center justify-center gap-0.5 h-11 rounded-xl text-[10px] font-semibold transition-transform active:scale-92 ${
-          isFlash ? 'text-[#EA580C]' : 'text-[#475569]'
+          isFlash ? 'text-[#C2410C]' : 'text-[#4E5B73]'
         }`}
       >
         {isFlash && (
           <motion.span
             layoutId="mobileThumbActive"
             transition={{ type: 'spring', stiffness: 520, damping: 32 }}
-            className="absolute top-0 w-7 h-[2.5px] rounded-full bg-gradient-to-r from-[#EA580C] to-[#F59E0B]"
+            className="absolute top-0 w-7 h-[2.5px] rounded-full bg-gradient-to-r from-[#EA580C] to-[#FACC15]"
           />
         )}
         <Flame
@@ -145,14 +145,14 @@ export function MobileThumbBar() {
         href="/account"
         prefetch
         className={`relative flex flex-col items-center justify-center gap-0.5 h-11 rounded-xl text-[10px] font-semibold transition-transform active:scale-92 ${
-          isAccount ? 'text-[#FF3F6C]' : 'text-[#475569]'
+          isAccount ? 'text-[#EA580C]' : 'text-[#4E5B73]'
         }`}
       >
         {isAccount && (
           <motion.span
             layoutId="mobileThumbActive"
             transition={{ type: 'spring', stiffness: 520, damping: 32 }}
-            className="absolute top-0 w-7 h-[2.5px] rounded-full bg-gradient-to-r from-[#FF3F6C] to-[#EA580C]"
+            className="absolute top-0 w-7 h-[2.5px] rounded-full bg-gradient-to-r from-[#F97316] to-[#FB7185]"
           />
         )}
         <User
@@ -172,12 +172,12 @@ export function MobileThumbBar() {
         whileTap={{ scale: 0.9 }}
         type="button"
         onClick={() => setIsBagOpen(true)}
-        className="relative flex flex-col items-center justify-center gap-0.5 h-11 rounded-xl text-[10px] font-semibold text-[#0F172A] cursor-pointer"
+        className="relative flex flex-col items-center justify-center gap-0.5 h-11 rounded-xl text-[10px] font-semibold text-[#0B1936] cursor-pointer"
       >
         <ShoppingBag className="w-[18px] h-[18px]" aria-hidden="true" />
         <span>Bag</span>
         {cartCalculation.itemCount > 0 && (
-          <span className="absolute top-1 right-3.5 min-w-[16px] h-4 px-1 rounded-full bg-[#FF3F6C] text-white font-mono text-[9.5px] font-bold flex items-center justify-center shadow-sm">
+          <span className="absolute top-1 right-3.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EA580C] text-white font-mono text-[9.5px] font-bold flex items-center justify-center shadow-sm">
             {cartCalculation.itemCount}
           </span>
         )}

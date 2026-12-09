@@ -190,9 +190,15 @@ export function filterAndSortProducts(
   });
 }
 
+export interface ColorSwatchFacet {
+  name: string;
+  hex: string;
+}
+
 export function extractCatalogFacets(products: Product[]) {
   const sizes = new Set<string>();
   const colors = new Set<string>();
+  const swatchMap = new Map<string, string>();
   const subcategories = new Set<string>();
 
   for (const p of products) {
@@ -200,13 +206,120 @@ export function extractCatalogFacets(products: Product[]) {
     subcategories.add(p.subcategory);
     for (const v of p.variants) {
       if (v.size) sizes.add(v.size);
-      if (v.colorName) colors.add(v.colorName);
+      if (v.colorName) {
+        colors.add(v.colorName);
+        if (!swatchMap.has(v.colorName) && v.swatchHex) {
+          swatchMap.set(v.colorName, v.swatchHex);
+        }
+      }
     }
   }
 
   return {
     sizes: Array.from(sizes),
     colors: Array.from(colors),
+    colorSwatches: Array.from(swatchMap.entries()).map(([name, hex]) => ({ name, hex })),
     subcategories: Array.from(subcategories).sort(),
   };
+}
+
+export interface ActiveFilterChip {
+  id: string;
+  label: string;
+  clearPatch: Partial<CatalogFilterCriteria>;
+}
+
+const PRICE_BAND_LABELS: Record<Exclude<PriceBand, 'all'>, string> = {
+  'under-2500': 'Under ₹2,500',
+  '2500-7500': '₹2,500 – ₹7,500',
+  '7500-15000': '₹7,500 – ₹15,000',
+  '15000-plus': '₹15,000+',
+};
+
+export function getActiveFilterChips(
+  criteria: CatalogFilterCriteria,
+  brands: Brand[]
+): ActiveFilterChip[] {
+  const chips: ActiveFilterChip[] = [];
+
+  if (criteria.query?.trim()) {
+    chips.push({
+      id: 'query',
+      label: `"${criteria.query.trim()}"`,
+      clearPatch: { query: '' },
+    });
+  }
+  if (criteria.departmentSlug && criteria.departmentSlug !== 'all') {
+    chips.push({
+      id: 'dept',
+      label: criteria.departmentSlug.replace(/-/g, ' '),
+      clearPatch: { departmentSlug: 'all', subcategory: 'all' },
+    });
+  }
+  if (criteria.subcategory && criteria.subcategory !== 'all') {
+    chips.push({
+      id: 'subcat',
+      label: criteria.subcategory,
+      clearPatch: { subcategory: 'all' },
+    });
+  }
+  if (criteria.brandId && criteria.brandId !== 'all') {
+    const brandName = brands.find((b) => b.id === criteria.brandId)?.name ?? criteria.brandId;
+    chips.push({
+      id: 'brand',
+      label: brandName,
+      clearPatch: { brandId: 'all' },
+    });
+  }
+  if (criteria.priceBand && criteria.priceBand !== 'all') {
+    chips.push({
+      id: 'price',
+      label: PRICE_BAND_LABELS[criteria.priceBand],
+      clearPatch: { priceBand: 'all' },
+    });
+  }
+  if (criteria.colorName && criteria.colorName !== 'all') {
+    chips.push({
+      id: 'color',
+      label: `Color: ${criteria.colorName}`,
+      clearPatch: { colorName: 'all' },
+    });
+  }
+  if (criteria.size && criteria.size !== 'all') {
+    chips.push({
+      id: 'size',
+      label: `Size: ${criteria.size}`,
+      clearPatch: { size: 'all' },
+    });
+  }
+  if (criteria.minDiscount && criteria.minDiscount > 0) {
+    chips.push({
+      id: 'discount',
+      label: `${criteria.minDiscount}%+ Off`,
+      clearPatch: { minDiscount: 0 },
+    });
+  }
+  if (criteria.inStockOnly) {
+    chips.push({
+      id: 'stock',
+      label: 'In Stock Only',
+      clearPatch: { inStockOnly: false },
+    });
+  }
+  if (criteria.minRating && criteria.minRating > 0) {
+    chips.push({
+      id: 'rating',
+      label: `${criteria.minRating}★ & above`,
+      clearPatch: { minRating: 0 },
+    });
+  }
+  if (criteria.occasion && criteria.occasion !== 'all') {
+    chips.push({
+      id: 'occasion',
+      label: `Edit: ${criteria.occasion}`,
+      clearPatch: { occasion: 'all' },
+    });
+  }
+
+  return chips;
 }

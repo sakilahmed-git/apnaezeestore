@@ -110,7 +110,7 @@ export function SearchOverlay() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-start justify-center sm:pt-10 sm:px-4"
+          className="fixed inset-0 z-50 bg-[#0B1936]/50 backdrop-blur-sm flex items-start justify-center sm:pt-10 sm:px-4"
           role="dialog"
           aria-modal="true"
           aria-label="Search store catalog"
@@ -123,19 +123,18 @@ export function SearchOverlay() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.985 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full sm:max-w-[780px] h-full sm:h-auto sm:max-h-[86vh] bg-white sm:rounded-3xl shadow-[0_28px_72px_rgba(15,23,42,0.28)] overflow-hidden flex flex-col text-[#0F172A]"
+            className="w-full sm:max-w-[780px] h-full sm:h-auto sm:max-h-[86vh] bg-[#FFFBF5] sm:rounded-3xl shadow-[0_28px_72px_rgba(11,25,54,0.3)] overflow-hidden flex flex-col text-[#0B1936]"
           >
-            {/* Sunrise Aura Top Search Bar (Screenshot 1) */}
-            <div className="bg-sunrise-header px-3 sm:px-5 pt-3 pb-3 border-b border-[#FBCFE8]/60">
+            <div className="bg-sunset-header px-3 sm:px-5 pt-3 pb-3 border-b border-[#FED7AA]">
               <form
                 onSubmit={handleSubmit}
-                className="flex items-center gap-2 bg-white border border-[#FBCFE8] rounded-full px-3 h-11 shadow-xs"
+                className="flex items-center gap-2 bg-white border border-[#FED7AA] rounded-full px-3 h-11 shadow-xs"
               >
                 <button
                   type="button"
                   onClick={() => setIsSearchOpen(false)}
                   aria-label="Close search"
-                  className="w-8 h-8 -ml-1 rounded-full flex items-center justify-center text-[#0F172A] hover:bg-[#FFF1F2] cursor-pointer shrink-0"
+                  className="w-8 h-8 -ml-1 rounded-full flex items-center justify-center text-[#0B1936] hover:bg-[#FFF3E6] cursor-pointer shrink-0"
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -146,33 +145,32 @@ export function SearchOverlay() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder='Search "Kurtas", "Sneakers", "Headphones"...'
-                  className="flex-1 bg-transparent text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none min-w-0"
+                  className="flex-1 bg-transparent text-sm text-[#0B1936] placeholder-[#4E5B73] focus:outline-none min-w-0"
                 />
                 {query ? (
                   <button
                     type="button"
                     onClick={() => setQuery('')}
                     aria-label="Clear search"
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                    className="w-7 h-7 rounded-full flex items-center justify-center text-[#4E5B73] hover:text-[#0B1936] cursor-pointer"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 ) : (
-                  <Search className="w-4 h-4 text-[#FF3F6C] shrink-0 mr-1" aria-hidden="true" />
+                  <Search className="w-4 h-4 text-[#EA580C] shrink-0 mr-1" aria-hidden="true" />
                 )}
               </form>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 bg-white">
-              {/* Recent Searches with Thumbnail Chips (Screenshot 1) */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 bg-[#FFFBF5]">
               {!normalized && recentSearches.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
-                    <p className="text-xs font-bold text-[#0F172A]">Recent searches</p>
+                    <p className="text-xs font-bold text-[#0B1936]">Recent searches</p>
                     <button
                       type="button"
                       onClick={clearRecentSearches}
-                      className="text-xs font-semibold text-[#64748B] hover:text-[#FF3F6C] underline underline-offset-2 cursor-pointer"
+                      className="text-xs font-semibold text-[#4E5B73] hover:text-[#EA580C] underline underline-offset-2 cursor-pointer"
                     >
                       Clear All
                     </button>
@@ -191,9 +189,9 @@ export function SearchOverlay() {
                           key={term}
                           type="button"
                           onClick={() => setQuery(term)}
-                          className="inline-flex items-center gap-2 h-9 pl-1.5 pr-3.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#FF3F6C] text-xs font-medium text-[#0F172A] shrink-0 cursor-pointer transition-colors"
+                          className="inline-flex items-center gap-2 h-9 pl-1.5 pr-3.5 rounded-full bg-white border border-[#F1E2D0] hover:border-[#EA580C] text-xs font-medium text-[#0B1936] shrink-0 cursor-pointer transition-colors"
                         >
-                          <span className="w-6 h-6 rounded-full overflow-hidden bg-white border border-[#E2E8F0] shrink-0">
+                          <span className="w-6 h-6 rounded-full overflow-hidden bg-[#FFF8F0] border border-[#F1E2D0] shrink-0">
                             {sample ? (
                               <img
                                 src={sample.imageUrl}
@@ -202,7 +200,7 @@ export function SearchOverlay() {
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <Search className="w-3 h-3 m-1.5 text-[#64748B]" aria-hidden="true" />
+                              <Search className="w-3 h-3 m-1.5 text-[#4E5B73]" aria-hidden="true" />
                             )}
                           </span>
                           <span className="whitespace-nowrap">{term}</span>
@@ -213,16 +211,15 @@ export function SearchOverlay() {
                 </div>
               )}
 
-              {/* Continue Browsing These Brands (Screenshot 1 Tall Cards) */}
               <div>
                 <div className="flex items-center justify-between mb-2.5">
-                  <p className="text-sm font-display font-bold text-[#0F172A]">
+                  <p className="text-sm font-display font-bold text-[#0B1936]">
                     {normalized ? 'Matching brand houses' : 'Continue browsing these brands'}
                   </p>
                   <Link
                     href="/brands"
                     onClick={() => setIsSearchOpen(false)}
-                    className="text-xs font-semibold text-[#FF3F6C] hover:underline"
+                    className="text-xs font-semibold text-[#C2410C] hover:underline"
                   >
                     All Brands →
                   </Link>
@@ -238,9 +235,9 @@ export function SearchOverlay() {
                         key={brand.id}
                         href={`/brands/${brand.slug}`}
                         onClick={() => setIsSearchOpen(false)}
-                        className="group rounded-2xl border border-[#E2E8F0] hover:border-[#FF3F6C] bg-white overflow-hidden flex flex-col shadow-2xs transition-all"
+                        className="group rounded-2xl border border-[#F1E2D0] hover:border-[#EA580C] bg-white overflow-hidden flex flex-col shadow-2xs transition-all"
                       >
-                        <div className="aspect-[4/4.2] w-full bg-[#F8FAFC] overflow-hidden">
+                        <div className="aspect-[4/4.2] w-full bg-[#FFF8F0] overflow-hidden">
                           {brandProduct ? (
                             <img
                               src={brandProduct.imageUrl}
@@ -249,14 +246,14 @@ export function SearchOverlay() {
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             />
                           ) : (
-                            <div className="w-full h-full bg-sunrise-aura" />
+                            <div className="w-full h-full bg-sunset-aura" />
                           )}
                         </div>
                         <div className="p-2.5 text-center">
-                          <p className="font-display text-xs font-bold uppercase tracking-wide text-[#0F172A] truncate">
+                          <p className="font-display text-xs font-bold uppercase tracking-wide text-[#0B1936] truncate">
                             {brand.name}
                           </p>
-                          <p className="text-[10.5px] text-[#64748B] truncate mt-0.5">
+                          <p className="text-[10.5px] text-[#4E5B73] truncate mt-0.5">
                             {brandProduct?.subcategory ?? brand.origin}
                           </p>
                         </div>
@@ -266,7 +263,6 @@ export function SearchOverlay() {
                 </div>
               </div>
 
-              {/* Matching Departments when searching */}
               {matchingDepts.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {matchingDepts.map((dept) => (
@@ -274,19 +270,18 @@ export function SearchOverlay() {
                       key={dept.slug}
                       href={`/category/${dept.slug}`}
                       onClick={() => setIsSearchOpen(false)}
-                      className="p-2.5 rounded-xl bg-[#FFF1F5] border border-[#FBCFE8] hover:border-[#FF3F6C] flex items-center justify-between"
+                      className="p-2.5 rounded-xl bg-[#FFF3E6] border border-[#FED7AA] hover:border-[#EA580C] flex items-center justify-between"
                     >
                       <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase text-[#FF3F6C]">Department</p>
-                        <p className="text-xs font-bold text-[#0F172A] truncate">{dept.name}</p>
+                        <p className="text-[10px] font-bold uppercase text-[#C2410C]">Department</p>
+                        <p className="text-xs font-bold text-[#0B1936] truncate">{dept.name}</p>
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#FF3F6C] shrink-0" aria-hidden="true" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#EA580C] shrink-0" aria-hidden="true" />
                     </Link>
                   ))}
                 </div>
               )}
 
-              {/* Quick Interactive Filter Chips (Screenshot 1) */}
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
                 {(
                   [
@@ -305,8 +300,8 @@ export function SearchOverlay() {
                       onClick={() => setQuickFilter(chip.id)}
                       className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold border shrink-0 cursor-pointer transition-colors ${
                         active
-                          ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                          : 'bg-white text-[#334155] border-[#E2E8F0] hover:border-[#0F172A]'
+                          ? 'bg-[#0B1936] text-[#FACC15] border-[#0B1936]'
+                          : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
                       }`}
                     >
                       <Icon className="w-3 h-3" aria-hidden="true" />
@@ -316,10 +311,9 @@ export function SearchOverlay() {
                 })}
               </div>
 
-              {/* Matching Product Results */}
               <div>
                 <div className="flex items-center justify-between mb-2.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E5B73]">
                     {normalized ? `Results (${matchingProducts.length})` : 'Instant Picks'}
                   </p>
                   <Link
@@ -328,18 +322,18 @@ export function SearchOverlay() {
                       if (query.trim()) addRecentSearch(query.trim());
                       setIsSearchOpen(false);
                     }}
-                    className="text-xs font-bold text-[#FF3F6C] hover:underline"
+                    className="text-xs font-bold text-[#C2410C] hover:underline"
                   >
                     See all results →
                   </Link>
                 </div>
 
                 {matchingProducts.length === 0 ? (
-                  <div className="py-8 text-center bg-[#F8FAFC] rounded-2xl border border-[#E2E8F0]">
-                    <p className="text-sm font-semibold text-[#0F172A]">
+                  <div className="py-8 text-center bg-white rounded-2xl border border-[#F1E2D0]">
+                    <p className="text-sm font-semibold text-[#0B1936]">
                       No products found for &ldquo;{query}&rdquo;
                     </p>
-                    <p className="text-xs text-[#475569] mt-1">
+                    <p className="text-xs text-[#4E5B73] mt-1">
                       Try Overshirt, Headphones, Kurta, Sneakers, or Gifts.
                     </p>
                   </div>
@@ -362,25 +356,25 @@ export function SearchOverlay() {
                               if (query.trim()) addRecentSearch(query.trim());
                               setIsSearchOpen(false);
                             }}
-                            className="flex items-center gap-3 p-2.5 rounded-2xl border border-[#E2E8F0] hover:border-[#FF3F6C] bg-white transition-all"
+                            className="flex items-center gap-3 p-2.5 rounded-2xl border border-[#F1E2D0] hover:border-[#EA580C] bg-white transition-all"
                           >
-                            <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-[#F8FAFC]">
+                            <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-[#FFF8F0]">
                               <ProductVisual product={product} zoomOnHover={false} className="w-full h-full" />
                               {inBag && (
-                                <span className="absolute bottom-0.5 left-0.5 right-0.5 bg-[#7C3AED]/90 text-white text-[8.5px] font-bold text-center rounded">
+                                <span className="absolute bottom-0.5 left-0.5 right-0.5 bg-[#0B1936]/92 text-[#FACC15] text-[8.5px] font-bold text-center rounded">
                                   In bag
                                 </span>
                               )}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] truncate">
+                              <p className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C] truncate">
                                 {brandName} · {product.subcategory}
                               </p>
-                              <p className="font-display text-xs sm:text-sm font-bold text-[#0F172A] truncate mt-0.5">
+                              <p className="font-display text-xs sm:text-sm font-bold text-[#0B1936] truncate mt-0.5">
                                 {product.name}
                               </p>
                               <div className="flex items-baseline gap-1.5 mt-1">
-                                <span className="font-mono text-xs sm:text-sm font-bold text-[#0F172A] tabular-nums">
+                                <span className="font-mono text-xs sm:text-sm font-bold text-[#0B1936] tabular-nums">
                                   {formatINR(pricing.effectiveUnitPrice)}
                                 </span>
                                 {pricing.compareAtPrice && (

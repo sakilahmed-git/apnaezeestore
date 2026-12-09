@@ -7,9 +7,9 @@ export default function TrendingPage() {
   return (
     <CatalogView
       eyebrow="High Velocity"
-      title="Trending Across India"
-      subtitle="Most added, shared, and rated pieces across Bengaluru, Mumbai, New Delhi, and Pune this week."
-      bannerBg="#EFF4FF"
+      title="Trending Now"
+      subtitle="Most popular pieces across India this week."
+      bannerBg="#FFE8EC"
       initialCriteria={{ onlyTrending: true, sort: 'popular' }}
     />
   );

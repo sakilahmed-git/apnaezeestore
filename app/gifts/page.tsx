@@ -29,34 +29,33 @@ export default function GiftsPage() {
   }, [budget, recipient, store.campaigns, store.products]);
 
   return (
-    <main className="min-h-screen pb-16">
-      <section className="bg-[#FEF9EC] border-b border-[#E5E1D8]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <main className="min-h-screen bg-[#FFFBF5] pb-16">
+      <section className="bg-sunshine-deals border-b border-[#F1E2D0]">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-11 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-[#B45309] flex items-center gap-1.5">
+            <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#EA580C] flex items-center gap-1.5">
               <Gift className="w-3.5 h-3.5" aria-hidden="true" />
-              Gifting Concierge
+              Gifting Edit
             </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#111113]">
-              Thoughtful Objects, Wrapped to Keep
+            <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#0B1936]">
+              Curated Gifts for Every Occasion
             </h1>
-            <p className="text-sm sm:text-base text-[#52525B] max-w-xl">
-              Select recipient and INR budget below. Every gifting order supports complimentary
-              cotton-paper gift messages at checkout.
+            <p className="text-sm text-[#4E5B73] max-w-xl">
+              Filter by recipient and budget below. Complimentary gift notes included at checkout.
             </p>
 
             {/* Interactive Gift Finder Controls */}
-            <div className="pt-2 space-y-3">
+            <div className="pt-1 space-y-3">
               <div className="flex flex-wrap gap-2">
                 {(['all', 'For Her', 'For Him', 'For Home', 'For Creators'] as const).map((r) => (
                   <button
                     key={r}
                     type="button"
                     onClick={() => setRecipient(r)}
-                    className={`h-9 px-4 rounded-lg text-xs font-semibold border cursor-pointer ${
+                    className={`h-9 px-4 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
                       recipient === r
-                        ? 'bg-[#111113] text-white border-[#111113]'
-                        : 'bg-white text-[#141416] border-[#E5E1D8]'
+                        ? 'bg-[#0B1936] text-white border-[#0B1936]'
+                        : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
                     }`}
                   >
                     {r === 'all' ? 'All Recipients' : r}
@@ -76,10 +75,10 @@ export default function GiftsPage() {
                     key={b.id}
                     type="button"
                     onClick={() => setBudget(b.id)}
-                    className={`h-8 px-3 rounded-lg font-mono text-xs border cursor-pointer ${
+                    className={`h-8 px-3.5 rounded-full font-mono text-xs border cursor-pointer transition-colors ${
                       budget === b.id
-                        ? 'bg-[#FFF4ED] text-[#C2410C] border-[#FED7AA] font-semibold'
-                        : 'bg-white text-[#52525B] border-[#E5E1D8]'
+                        ? 'bg-[#EA580C] text-white border-[#EA580C] font-bold'
+                        : 'bg-white text-[#4E5B73] border-[#F1E2D0] hover:border-[#EA580C]'
                     }`}
                   >
                     {b.label}
@@ -90,7 +89,7 @@ export default function GiftsPage() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="aspect-[16/10] rounded-2xl overflow-hidden border border-[#E5E1D8]">
+            <div className="aspect-[16/10] rounded-2xl overflow-hidden border border-[#F1E2D0]">
               <img
                 src="/src/assets/images/collection_gift_atelier_1796320652089.jpg"
                 alt="Curated Gifting Atelier"
@@ -102,14 +101,14 @@ export default function GiftsPage() {
         </div>
       </section>
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-9">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="font-display text-2xl font-semibold text-[#111113]">
-            Curated Gift Recommendations ({giftProducts.length})
+          <h2 className="font-display text-2xl font-bold text-[#0B1936]">
+            Gift Picks ({giftProducts.length})
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {giftProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

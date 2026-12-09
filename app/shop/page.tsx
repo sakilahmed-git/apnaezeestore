@@ -25,7 +25,7 @@ function ShopInner() {
 
 export default function ShopPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAF9F6]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FFFBF5]" />}>
       <ShopInner />
     </Suspense>
   );

@@ -73,6 +73,8 @@ interface StoreContextValue {
   setIsSearchOpen: (open: boolean) => void;
   isPartnerModalOpen: boolean;
   setIsPartnerModalOpen: (open: boolean) => void;
+  quickViewProductId: string | null;
+  setQuickViewProductId: (productId: string | null) => void;
   shippingSpeed: ShippingSpeed;
   setShippingSpeed: (speed: ShippingSpeed) => void;
 
@@ -185,6 +187,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isBagOpen, setIsBagOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isPartnerModalOpen, setIsPartnerModalOpen] = useState(false);
+  const [quickViewProductId, setQuickViewProductId] = useState<string | null>(null);
   const [shippingSpeed, setShippingSpeed] = useState<ShippingSpeed>('standard');
   const [bagPulseKey, setBagPulseKey] = useState(0);
   const [recentSearches, setRecentSearches] = useState<string[]>([
@@ -1120,6 +1123,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setIsSearchOpen,
     isPartnerModalOpen,
     setIsPartnerModalOpen,
+    quickViewProductId,
+    setQuickViewProductId,
     shippingSpeed,
     setShippingSpeed,
     cartCalculation,

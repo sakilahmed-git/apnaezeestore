@@ -69,6 +69,30 @@ export function formatCurrency(amount: number): string {
 
 export const formatINR = formatCurrency;
 
+export interface CountdownParts {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  expired: boolean;
+}
+
+export function formatCountdownParts(endsAtIso: string, nowMs = Date.now()): CountdownParts {
+  const endMs = Date.parse(endsAtIso);
+  if (Number.isNaN(endMs)) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0, expired: true };
+  }
+  const diffSec = Math.max(0, Math.floor((endMs - nowMs) / 1000));
+  if (diffSec === 0) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0, expired: true };
+  }
+  const days = Math.floor(diffSec / 86400);
+  const hours = Math.floor((diffSec % 86400) / 3600);
+  const minutes = Math.floor((diffSec % 3600) / 60);
+  const seconds = diffSec % 60;
+  return { days, hours, minutes, seconds, expired: false };
+}
+
 export function getProductTotalStock(product: Product): number {
   return product.variants.reduce((sum, variant) => sum + Math.max(0, variant.stock), 0);
 }

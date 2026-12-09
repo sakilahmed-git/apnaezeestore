@@ -15,13 +15,13 @@ export default function DepartmentDetailPage() {
   if (!dept) {
     return (
       <main className="max-w-[1360px] mx-auto px-4 py-20 text-center space-y-4">
-        <h1 className="font-display text-3xl font-semibold">Department not found</h1>
-        <p className="text-sm text-[#52525B]">
+        <h1 className="font-display text-3xl font-bold text-[#0B1936]">Department not found</h1>
+        <p className="text-sm text-[#4E5B73]">
           Browse all seven curated departments in our directory.
         </p>
         <Link
           href="/categories"
-          className="inline-flex items-center h-10 px-6 rounded-full bg-[#111113] text-white text-xs font-semibold"
+          className="inline-flex items-center h-10 px-6 rounded-full bg-[#EA580C] text-white text-xs font-bold"
         >
           Back to Categories
         </Link>

@@ -11,6 +11,9 @@ import { MobileThumbBar } from './storefront/MobileThumbBar';
 import { SearchOverlay } from './storefront/SearchOverlay';
 import { BagCheckoutDrawer } from './storefront/BagCheckoutDrawer';
 import { BrandPartnerModal } from './storefront/BrandPartnerModal';
+import { StoreQuickViewModal } from './storefront/StoreQuickViewModal';
+import { ServiceWorkerRegistrar } from './pwa/ServiceWorkerRegistrar';
+import { OfflineIndicator } from './pwa/OfflineIndicator';
 
 const PREFETCH_ROUTES = [
   '/shop',
@@ -73,8 +76,8 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#F5F6FA] text-[#0F172A] overflow-x-clip">
-        {/* Top Rose-Gold Route Progress Bar */}
+      <div className="min-h-screen flex flex-col bg-[#FFFBF5] text-[#0B1936] overflow-x-clip">
+        {/* Top Sunset Orange Route Progress Bar */}
         <AnimatePresence>
           {navProgressVisible && (
             <motion.div
@@ -84,7 +87,7 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               style={{ transformOrigin: 'left center' }}
-              className="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-gradient-to-r from-[#FF3F6C] via-[#EA580C] to-[#1D4ED8] shadow-[0_0_12px_rgba(255,63,108,0.65)] pointer-events-none"
+              className="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-gradient-to-r from-[#F97316] via-[#FB7185] to-[#FACC15] shadow-[0_0_12px_rgba(249,115,22,0.6)] pointer-events-none"
             />
           )}
         </AnimatePresence>
@@ -107,6 +110,9 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
         <SearchOverlay />
         <BagCheckoutDrawer />
         <BrandPartnerModal />
+        <StoreQuickViewModal />
+        <ServiceWorkerRegistrar />
+        <OfflineIndicator />
 
         <AnimatePresence>
           {toastMessage && (
@@ -120,7 +126,7 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
               aria-live="polite"
               className="fixed bottom-16 lg:bottom-6 right-3 sm:right-6 z-50 max-w-sm glass-dark text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium"
             >
-              <CheckCircle2 className="w-4 h-4 text-[#34D399] shrink-0" aria-hidden="true" />
+              <CheckCircle2 className="w-4 h-4 text-[#FACC15] shrink-0" aria-hidden="true" />
               <span className="flex-1">{toastMessage}</span>
               <button
                 type="button"

@@ -40,13 +40,13 @@ function ReturnsInner() {
   };
 
   return (
-    <main className="min-h-screen pb-16">
-      <section className="bg-white border-b border-[#E5E1D8]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-9">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#1D4ED8]">
+    <main className="min-h-screen bg-[#FFFBF5] pb-16">
+      <section className="bg-sunset-aura border-b border-[#F1E2D0]">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#EA580C]">
             14-Day Doorstep Pickup
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111113] mt-1">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1936] mt-1">
             Returns &amp; Size Exchanges
           </h1>
         </div>
@@ -55,26 +55,26 @@ function ReturnsInner() {
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-5 bg-white border border-[#E5E1D8] rounded-2xl p-6 space-y-4"
+          className="lg:col-span-5 bg-white border border-[#F1E2D0] rounded-2xl p-6 space-y-4"
         >
-          <h2 className="font-display text-xl font-semibold text-[#111113] flex items-center gap-2">
-            <Undo2 className="w-5 h-5 text-[#1D4ED8]" aria-hidden="true" />
+          <h2 className="font-display text-xl font-bold text-[#0B1936] flex items-center gap-2">
+            <Undo2 className="w-5 h-5 text-[#EA580C]" aria-hidden="true" />
             <span>Initiate a Return</span>
           </h2>
 
           {errorMsg && (
-            <p className="p-3 rounded-lg bg-[#FFF1F2] border border-[#FECDD3] text-xs text-[#BE123C]">
+            <p className="p-3 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-xs font-semibold text-[#E11D48]">
               {errorMsg}
             </p>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-[#52525B] mb-1">Order ID</label>
+            <label className="block text-xs font-bold text-[#4E5B73] mb-1">Order ID</label>
             <select
               value={orderId}
               onChange={(e) => setOrderId(e.target.value)}
               required
-              className="w-full h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] font-mono text-sm"
+              className="w-full h-10 px-3 rounded-xl bg-[#FFFBF5] border border-[#F1E2D0] font-mono text-sm text-[#0B1936]"
             >
               {eligibleOrders.length === 0 && (
                 <option value="">No Delivered / In Transit orders eligible</option>
@@ -88,17 +88,17 @@ function ReturnsInner() {
           </div>
 
           <div>
-            <p className="text-xs font-medium text-[#52525B] mb-1.5">Preferred Resolution</p>
+            <p className="text-xs font-bold text-[#4E5B73] mb-1.5">Preferred Resolution</p>
             <div className="grid grid-cols-2 gap-2.5">
               {(['Exchange', 'Refund'] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => setResolution(mode)}
-                  className={`h-10 rounded-lg border text-xs font-semibold cursor-pointer ${
+                  className={`h-10 rounded-xl border text-xs font-bold cursor-pointer ${
                     resolution === mode
-                      ? 'bg-[#111113] text-white border-[#111113]'
-                      : 'border-[#E5E1D8]'
+                      ? 'bg-[#0B1936] text-white border-[#0B1936]'
+                      : 'border-[#F1E2D0] text-[#0B1936]'
                   }`}
                 >
                   {mode}
@@ -108,7 +108,7 @@ function ReturnsInner() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#52525B] mb-1">
+            <label className="block text-xs font-bold text-[#4E5B73] mb-1">
               Reason &amp; Pickup Notes
             </label>
             <textarea
@@ -117,47 +117,47 @@ function ReturnsInner() {
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Size exchange needed (prefer L instead of M) or item care issue..."
-              className="w-full p-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] text-sm"
+              className="w-full p-3 rounded-xl bg-[#FFFBF5] border border-[#F1E2D0] text-sm text-[#0B1936]"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting || !orderId}
-            className="btn-sheen w-full h-11 rounded-full bg-[#111113] text-white text-xs font-semibold disabled:opacity-45 cursor-pointer"
+            className="btn-sheen w-full h-11 rounded-full bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white text-xs font-bold disabled:opacity-45 cursor-pointer"
           >
             {submitting ? 'Submitting...' : 'Schedule Return Pickup'}
           </button>
         </form>
 
         <div className="lg:col-span-7 space-y-4">
-          <h2 className="font-display text-xl font-semibold text-[#111113]">
-            Return &amp; Refund Ledger ({store.returns.length})
+          <h2 className="font-display text-xl font-bold text-[#0B1936]">
+            Return &amp; Refund Requests ({store.returns.length})
           </h2>
           {store.returns.length === 0 ? (
-            <div className="bg-white border border-[#E5E1D8] rounded-2xl p-8 text-sm text-[#52525B]">
+            <div className="bg-white border border-[#F1E2D0] rounded-2xl p-8 text-sm text-[#4E5B73]">
               No active return or exchange requests yet.
             </div>
           ) : (
             store.returns.map((ret) => (
               <div
                 key={ret.id}
-                className="bg-white border border-[#E5E1D8] rounded-2xl p-5 space-y-2.5"
+                className="bg-white border border-[#F1E2D0] rounded-2xl p-5 space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-semibold text-[#111113]">
+                  <span className="font-mono text-sm font-bold text-[#0B1936]">
                     {ret.id} · Order {ret.orderId}
                   </span>
-                  <span className="font-mono text-xs font-semibold uppercase text-[#1D4ED8]">
+                  <span className="font-mono text-xs font-bold uppercase text-[#EA580C]">
                     {ret.status}
                   </span>
                 </div>
-                <p className="text-xs text-[#52525B]">
+                <p className="text-xs text-[#4E5B73]">
                   {ret.resolution}: {ret.reason}
                 </p>
                 {ret.staffNote && (
-                  <p className="text-xs text-[#047857] bg-[#ECFDF5] p-2.5 rounded-lg">
-                    Studio Note: {ret.staffNote}
+                  <p className="text-xs text-[#059669] bg-[#ECFDF5] p-2.5 rounded-xl">
+                    Support Note: {ret.staffNote}
                   </p>
                 )}
               </div>
@@ -171,7 +171,7 @@ function ReturnsInner() {
 
 export default function ReturnsPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAF9F6]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FFFBF5]" />}>
       <ReturnsInner />
     </Suspense>
   );

@@ -8,6 +8,7 @@ import { useStore } from '../../context/StoreContext';
 import {
   extractCatalogFacets,
   filterAndSortProducts,
+  getActiveFilterChips,
   type CatalogFilterCriteria,
   type PriceBand,
   type SortMode,
@@ -50,7 +51,7 @@ export function CatalogView({
   title,
   eyebrow = 'Curated Catalogue',
   subtitle,
-  bannerBg = '#F3F1EC',
+  bannerBg,
   initialCriteria,
   lockDepartment,
   lockBrandId,
@@ -118,22 +119,21 @@ export function CatalogView({
     return extractCatalogFacets(scopeProducts);
   }, [departmentSlug, store.products]);
 
-  const results = useMemo(
-    () =>
-      filterAndSortProducts(store.products, store.brands, store.campaigns, {
-        ...initialCriteria,
-        query,
-        departmentSlug: lockDepartment ?? departmentSlug,
-        subcategory,
-        brandId: lockBrandId ?? brandId,
-        priceBand,
-        colorName,
-        size,
-        minDiscount,
-        occasion,
-        inStockOnly,
-        sort,
-      }),
+  const activeCriteria: CatalogFilterCriteria = useMemo(
+    () => ({
+      ...initialCriteria,
+      query,
+      departmentSlug: lockDepartment ?? departmentSlug,
+      subcategory,
+      brandId: lockBrandId ?? brandId,
+      priceBand,
+      colorName,
+      size,
+      minDiscount,
+      occasion,
+      inStockOnly,
+      sort,
+    }),
     [
       brandId,
       colorName,
@@ -148,24 +148,46 @@ export function CatalogView({
       query,
       size,
       sort,
-      store.brands,
-      store.campaigns,
-      store.products,
       subcategory,
     ]
   );
 
-  const activeFilterCount =
-    (departmentSlug !== 'all' && !lockDepartment ? 1 : 0) +
-    (subcategory !== 'all' ? 1 : 0) +
-    (brandId !== 'all' && !lockBrandId ? 1 : 0) +
-    (priceBand !== 'all' ? 1 : 0) +
-    (colorName !== 'all' ? 1 : 0) +
-    (size !== 'all' ? 1 : 0) +
-    (minDiscount > 0 ? 1 : 0) +
-    (occasion !== 'all' ? 1 : 0) +
-    (inStockOnly ? 1 : 0) +
-    (query.trim() ? 1 : 0);
+  const results = useMemo(
+    () => filterAndSortProducts(store.products, store.brands, store.campaigns, activeCriteria),
+    [activeCriteria, store.brands, store.campaigns, store.products]
+  );
+
+  const rawChips = useMemo(
+    () => getActiveFilterChips(activeCriteria, store.brands),
+    [activeCriteria, store.brands]
+  );
+
+  const activeChips = useMemo(
+    () =>
+      rawChips.filter((chip) => {
+        if (chip.id === 'dept' && lockDepartment) return false;
+        if (chip.id === 'brand' && lockBrandId) return false;
+        return true;
+      }),
+    [lockBrandId, lockDepartment, rawChips]
+  );
+
+  const applyClearPatch = (patch: Partial<CatalogFilterCriteria>) => {
+    if ('query' in patch) setQuery(patch.query ?? '');
+    if ('departmentSlug' in patch && !lockDepartment) {
+      setDepartmentSlug(patch.departmentSlug ?? 'all');
+    }
+    if ('subcategory' in patch) setSubcategory(patch.subcategory ?? 'all');
+    if ('brandId' in patch && !lockBrandId) setBrandId(patch.brandId ?? 'all');
+    if ('priceBand' in patch) setPriceBand(patch.priceBand ?? 'all');
+    if ('colorName' in patch) setColorName(patch.colorName ?? 'all');
+    if ('size' in patch) setSize(patch.size ?? 'all');
+    if ('minDiscount' in patch) setMinDiscount(patch.minDiscount ?? 0);
+    if ('inStockOnly' in patch) setInStockOnly(Boolean(patch.inStockOnly));
+    if ('occasion' in patch) setOccasion(patch.occasion ?? 'all');
+  };
+
+  const activeFilterCount = activeChips.length;
 
   const resetFilters = () => {
     setQuery('');
@@ -183,18 +205,27 @@ export function CatalogView({
 
   const activeBrands = store.brands.filter((b) => b.status === 'ACTIVE');
 
+  const recentlyViewedProducts = useMemo(() => {
+    const shownIds = new Set(results.map((r) => r.id));
+    return store.customerProfile.recentlyViewedIds
+      .filter((id) => !shownIds.has(id))
+      .map((id) => store.products.find((p) => p.id === id && p.active))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p))
+      .slice(0, 4);
+  }, [results, store.customerProfile.recentlyViewedIds, store.products]);
+
   const filterRailContent = (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-widest text-[#111113] flex items-center gap-1.5">
-          <Filter className="w-3.5 h-3.5" aria-hidden="true" />
+        <span className="text-xs font-extrabold uppercase tracking-wider text-[#0B1936] flex items-center gap-1.5">
+          <Filter className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
           Refine Results
         </span>
         {activeFilterCount > 0 && (
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#EA580C] hover:underline cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" aria-hidden="true" />
             Reset ({activeFilterCount})
@@ -202,9 +233,9 @@ export function CatalogView({
         )}
       </div>
 
-      {/* Search within view */}
+      {/* Keyword Search */}
       <div>
-        <label htmlFor="catalog-search-filter" className="block text-[11px] font-semibold uppercase tracking-wider text-[#52525B] mb-1.5">
+        <label htmlFor="catalog-search-filter" className="block text-[11px] font-bold uppercase tracking-wider text-[#4E5B73] mb-1.5">
           Filter Keyword
         </label>
         <input
@@ -213,14 +244,14 @@ export function CatalogView({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Material, SKU, piece..."
-          className="w-full h-9 px-3 rounded-lg bg-white border border-[#E5E1D8] text-xs focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+          className="w-full h-9 px-3 rounded-xl bg-[#FFFBF5] border border-[#F1E2D0] text-xs text-[#0B1936] focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
         />
       </div>
 
       {/* Department */}
       {!lockDepartment && (
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#52525B] mb-2">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E5B73] mb-2">
             Department
           </p>
           <div className="space-y-1">
@@ -230,10 +261,10 @@ export function CatalogView({
                 setDepartmentSlug('all');
                 setSubcategory('all');
               }}
-              className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${
+              className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
                 departmentSlug === 'all'
-                  ? 'bg-[#111113] text-white'
-                  : 'text-[#141416] hover:bg-[#F3F1EC]'
+                  ? 'bg-[#0B1936] text-white'
+                  : 'text-[#0B1936] hover:bg-[#FFF3E6]'
               }`}
             >
               All 7 Departments
@@ -246,10 +277,10 @@ export function CatalogView({
                   setDepartmentSlug(d.slug);
                   setSubcategory('all');
                 }}
-                className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${
+                className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
                   departmentSlug === d.slug
-                    ? 'bg-[#111113] text-white'
-                    : 'text-[#141416] hover:bg-[#F3F1EC]'
+                    ? 'bg-[#0B1936] text-white'
+                    : 'text-[#0B1936] hover:bg-[#FFF3E6]'
                 }`}
               >
                 {d.name}
@@ -262,17 +293,17 @@ export function CatalogView({
       {/* Subcategories */}
       {facets.subcategories.length > 0 && (
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#52525B] mb-2">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E5B73] mb-2">
             Subcategory
           </p>
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => setSubcategory('all')}
-              className={`px-2.5 py-1 rounded text-xs font-medium border cursor-pointer ${
+              className={`px-2.5 py-1 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
                 subcategory === 'all'
-                  ? 'bg-[#111113] text-white border-[#111113]'
-                  : 'bg-white text-[#52525B] border-[#E5E1D8] hover:border-[#111113]'
+                  ? 'bg-[#0B1936] text-white border-[#0B1936]'
+                  : 'bg-white text-[#4E5B73] border-[#F1E2D0] hover:border-[#EA580C]'
               }`}
             >
               All
@@ -282,10 +313,10 @@ export function CatalogView({
                 key={sub}
                 type="button"
                 onClick={() => setSubcategory(sub)}
-                className={`px-2.5 py-1 rounded text-xs font-medium border cursor-pointer ${
+                className={`px-2.5 py-1 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
                   subcategory === sub
-                    ? 'bg-[#111113] text-white border-[#111113]'
-                    : 'bg-white text-[#52525B] border-[#E5E1D8] hover:border-[#111113]'
+                    ? 'bg-[#0B1936] text-white border-[#0B1936]'
+                    : 'bg-white text-[#4E5B73] border-[#F1E2D0] hover:border-[#EA580C]'
                 }`}
               >
                 {sub}
@@ -295,9 +326,52 @@ export function CatalogView({
         </div>
       )}
 
+      {/* Color Swatch Filter */}
+      {facets.colorSwatches.length > 0 && (
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E5B73] mb-2">
+            Color
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setColorName('all')}
+              className={`px-2.5 py-1 rounded-xl text-xs font-semibold border cursor-pointer ${
+                colorName === 'all'
+                  ? 'bg-[#0B1936] text-white border-[#0B1936]'
+                  : 'bg-white text-[#4E5B73] border-[#F1E2D0] hover:border-[#EA580C]'
+              }`}
+            >
+              All
+            </button>
+            {facets.colorSwatches.slice(0, 10).map((swatch) => {
+              const active = colorName.toLowerCase() === swatch.name.toLowerCase();
+              return (
+                <button
+                  key={swatch.name}
+                  type="button"
+                  onClick={() => setColorName(active ? 'all' : swatch.name)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
+                    active
+                      ? 'bg-[#FFF3E6] text-[#C2410C] border-[#F97316]'
+                      : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
+                  }`}
+                >
+                  <span
+                    className="w-3 h-3 rounded-full border border-black/15 shrink-0"
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                  <span>{swatch.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Price Band */}
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#52525B] mb-2">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E5B73] mb-2">
           Price Range (INR)
         </p>
         <div className="space-y-1">
@@ -306,10 +380,10 @@ export function CatalogView({
               key={band.value}
               type="button"
               onClick={() => setPriceBand(band.value)}
-              className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${
+              className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
                 priceBand === band.value
-                  ? 'bg-[#EFF4FF] text-[#1D4ED8] font-semibold'
-                  : 'text-[#141416] hover:bg-[#F3F1EC]'
+                  ? 'bg-[#FFF3E6] text-[#C2410C]'
+                  : 'text-[#0B1936] hover:bg-[#FFFBF5]'
               }`}
             >
               {band.label}
@@ -321,14 +395,14 @@ export function CatalogView({
       {/* Brand */}
       {!lockBrandId && (
         <div>
-          <label htmlFor="brand-filter" className="block text-[11px] font-semibold uppercase tracking-wider text-[#52525B] mb-1.5">
-            Verified Studio / Brand
+          <label htmlFor="brand-filter" className="block text-[11px] font-bold uppercase tracking-wider text-[#4E5B73] mb-1.5">
+            Partner Brand
           </label>
           <select
             id="brand-filter"
             value={brandId}
             onChange={(e) => setBrandId(e.target.value)}
-            className="w-full h-9 px-2.5 rounded-lg bg-white border border-[#E5E1D8] text-xs"
+            className="w-full h-9 px-2.5 rounded-xl bg-[#FFFBF5] border border-[#F1E2D0] text-xs font-medium text-[#0B1936]"
           >
             <option value="all">All Brands ({activeBrands.length})</option>
             {activeBrands.map((b) => (
@@ -340,20 +414,20 @@ export function CatalogView({
         </div>
       )}
 
-      {/* Size & Colour */}
+      {/* Size & Spec */}
       {facets.sizes.length > 0 && (
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#52525B] mb-2">
-            Size / Spec
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E5B73] mb-2">
+            Size / Option
           </p>
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => setSize('all')}
-              className={`px-2.5 py-1 rounded text-xs font-mono border cursor-pointer ${
+              className={`px-2.5 py-1 rounded-xl text-xs font-mono border cursor-pointer ${
                 size === 'all'
-                  ? 'bg-[#111113] text-white border-[#111113]'
-                  : 'bg-white text-[#52525B] border-[#E5E1D8]'
+                  ? 'bg-[#0B1936] text-white border-[#0B1936]'
+                  : 'bg-white text-[#4E5B73] border-[#F1E2D0]'
               }`}
             >
               All
@@ -363,10 +437,10 @@ export function CatalogView({
                 key={s}
                 type="button"
                 onClick={() => setSize(s)}
-                className={`px-2.5 py-1 rounded text-xs font-mono border cursor-pointer ${
+                className={`px-2.5 py-1 rounded-xl text-xs font-mono border cursor-pointer ${
                   size === s
-                    ? 'bg-[#111113] text-white border-[#111113]'
-                    : 'bg-white text-[#52525B] border-[#E5E1D8]'
+                    ? 'bg-[#0B1936] text-white border-[#0B1936]'
+                    : 'bg-white text-[#4E5B73] border-[#F1E2D0]'
                 }`}
               >
                 {s}
@@ -378,14 +452,14 @@ export function CatalogView({
 
       {/* Occasion */}
       <div>
-        <label htmlFor="occasion-filter" className="block text-[11px] font-semibold uppercase tracking-wider text-[#52525B] mb-1.5">
+        <label htmlFor="occasion-filter" className="block text-[11px] font-bold uppercase tracking-wider text-[#4E5B73] mb-1.5">
           Occasion Edit
         </label>
         <select
           id="occasion-filter"
           value={occasion}
           onChange={(e) => setOccasion(e.target.value as OccasionKey | 'all')}
-          className="w-full h-9 px-2.5 rounded-lg bg-white border border-[#E5E1D8] text-xs"
+          className="w-full h-9 px-2.5 rounded-xl bg-[#FFFBF5] border border-[#F1E2D0] text-xs font-medium text-[#0B1936]"
         >
           <option value="all">All Occasions</option>
           {OCCASION_META.map((o) => (
@@ -398,7 +472,7 @@ export function CatalogView({
 
       {/* Discount */}
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#52525B] mb-2">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E5B73] mb-2">
           Minimum Savings
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -407,10 +481,10 @@ export function CatalogView({
               key={pct}
               type="button"
               onClick={() => setMinDiscount(pct)}
-              className={`px-2.5 py-1 rounded text-xs font-mono border cursor-pointer ${
+              className={`px-2.5 py-1 rounded-xl text-xs font-mono border cursor-pointer ${
                 minDiscount === pct
-                  ? 'bg-[#FFF4ED] text-[#C2410C] border-[#FED7AA] font-semibold'
-                  : 'bg-white text-[#52525B] border-[#E5E1D8]'
+                  ? 'bg-[#FFF3E6] text-[#C2410C] border-[#FDBA74] font-bold'
+                  : 'bg-white text-[#4E5B73] border-[#F1E2D0]'
               }`}
             >
               {pct === 0 ? 'Any' : `${pct}%+`}
@@ -419,49 +493,44 @@ export function CatalogView({
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-xs font-medium text-[#141416] cursor-pointer pt-1">
+      <label className="flex items-center gap-2 text-xs font-semibold text-[#0B1936] cursor-pointer pt-1">
         <input
           type="checkbox"
           checked={inStockOnly}
           onChange={(e) => setInStockOnly(e.target.checked)}
-          className="rounded border-[#E5E1D8] text-[#1D4ED8]"
+          className="rounded border-[#F1E2D0] text-[#EA580C] accent-[#EA580C]"
         />
-        In-stock pieces only
+        In-stock items only
       </label>
     </div>
   );
 
+  const useCustomBg = bannerBg && !['#F3F1EC', '#FAF9F6', '#F5F6FA'].includes(bannerBg);
+
   return (
-    <div className="min-h-screen pb-16 lg:pb-10">
-      {/* Crisp Sunrise / Tinted Banner Header */}
+    <div className="min-h-screen bg-[#FFFBF5] pb-16 lg:pb-12">
+      {/* Compact Sunset Aura Header Strip */}
       <section
-        className={`border-b border-[#E2E8F0] ${
-          bannerBg === '#F3F1EC' ? 'bg-sunrise-aura' : ''
-        }`}
-        style={bannerBg !== '#F3F1EC' ? { backgroundColor: bannerBg } : undefined}
+        className={`border-b border-[#F1E2D0] ${!useCustomBg ? 'bg-sunset-aura' : ''}`}
+        style={useCustomBg ? { backgroundColor: bannerBg } : undefined}
       >
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-4 sm:py-6">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#FF3F6C]">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-3.5 sm:py-5">
+          <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#EA580C]">
             {eyebrow}
           </p>
-          <div className="mt-1 flex flex-col md:flex-row md:items-end justify-between gap-2">
-            <div>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight">
-                {title}
-              </h1>
-              {subtitle && (
-                <p className="hidden sm:block mt-1 text-xs sm:text-sm text-[#475569] max-w-xl">
-                  {subtitle}
-                </p>
-              )}
-            </div>
-            <p className="font-mono text-xs font-semibold text-[#475569] shrink-0 tabular-nums">
-              {results.length} item{results.length === 1 ? '' : 's'}
-            </p>
+          <div className="mt-0.5 flex items-baseline justify-between gap-3">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1936] tracking-tight">
+              {title}
+            </h1>
+            {subtitle && (
+              <p className="hidden lg:block text-xs text-[#4E5B73] max-w-md ml-auto text-right leading-snug">
+                {subtitle}
+              </p>
+            )}
           </div>
 
           {showQuickDeptTabs && !lockDepartment && (
-            <div className="mt-3.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <div className="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
               <button
                 type="button"
                 onClick={() => {
@@ -470,15 +539,15 @@ export function CatalogView({
                 }}
                 className={`relative px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 cursor-pointer transition-colors border ${
                   departmentSlug === 'all'
-                    ? 'text-white border-[#FF3F6C]'
-                    : 'text-[#0F172A] bg-white/90 border-[#E2E8F0] hover:border-[#FF3F6C]'
+                    ? 'text-white border-[#EA580C]'
+                    : 'text-[#0B1936] bg-white/95 border-[#F1E2D0] hover:border-[#EA580C]'
                 }`}
               >
                 {departmentSlug === 'all' && (
                   <motion.span
                     layoutId="catalogDeptPill"
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#FF3F6C]"
+                    className="absolute inset-0 rounded-full bg-gradient-to-r from-[#EA580C] to-[#F97316]"
                   />
                 )}
                 <span className="relative z-10">All Departments</span>
@@ -495,15 +564,15 @@ export function CatalogView({
                     }}
                     className={`relative px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 cursor-pointer transition-colors border ${
                       active
-                        ? 'text-white border-[#FF3F6C]'
-                        : 'text-[#0F172A] bg-white/90 border-[#E2E8F0] hover:border-[#FF3F6C]'
+                        ? 'text-white border-[#EA580C]'
+                        : 'text-[#0B1936] bg-white/95 border-[#F1E2D0] hover:border-[#EA580C]'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="catalogDeptPill"
                         transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                        className="absolute inset-0 rounded-full bg-[#FF3F6C]"
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#EA580C] to-[#F97316]"
                       />
                     )}
                     <span className="relative z-10">{d.name}</span>
@@ -513,15 +582,15 @@ export function CatalogView({
             </div>
           )}
 
-          {/* Screenshot 4 Compact Quick Filter Strip */}
+          {/* Quick Action Filter Pills */}
           <div className="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             <button
               type="button"
               onClick={() => setSort(sort === 'price-asc' ? 'featured' : 'price-asc')}
-              className={`inline-flex items-center gap-1 h-8 px-3 rounded-full text-[11px] font-semibold border shrink-0 cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1 h-8 px-3.5 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-colors ${
                 sort === 'price-asc'
-                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                  : 'bg-white text-[#0F172A] border-[#E2E8F0]'
+                  ? 'bg-[#0B1936] text-white border-[#0B1936]'
+                  : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
               }`}
             >
               <Tag className="w-3 h-3" aria-hidden="true" />
@@ -530,10 +599,10 @@ export function CatalogView({
             <button
               type="button"
               onClick={() => setMinDiscount(minDiscount >= 15 ? 0 : 15)}
-              className={`inline-flex items-center gap-1 h-8 px-3 rounded-full text-[11px] font-semibold border shrink-0 cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1 h-8 px-3.5 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-colors ${
                 minDiscount >= 15
-                  ? 'bg-[#FF3F6C] text-white border-[#FF3F6C]'
-                  : 'bg-white text-[#0F172A] border-[#E2E8F0]'
+                  ? 'bg-[#EA580C] text-white border-[#EA580C]'
+                  : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
               }`}
             >
               <Sparkles className="w-3 h-3" aria-hidden="true" />
@@ -542,10 +611,10 @@ export function CatalogView({
             <button
               type="button"
               onClick={() => setSort(sort === 'rating' ? 'featured' : 'rating')}
-              className={`inline-flex items-center gap-1 h-8 px-3 rounded-full text-[11px] font-semibold border shrink-0 cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1 h-8 px-3.5 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-colors ${
                 sort === 'rating'
-                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                  : 'bg-white text-[#0F172A] border-[#E2E8F0]'
+                  ? 'bg-[#0B1936] text-white border-[#0B1936]'
+                  : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
               }`}
             >
               <span>Top Rated</span>
@@ -553,10 +622,10 @@ export function CatalogView({
             <button
               type="button"
               onClick={() => setInStockOnly(!inStockOnly)}
-              className={`inline-flex items-center gap-1 h-8 px-3 rounded-full text-[11px] font-semibold border shrink-0 cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1 h-8 px-3.5 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-colors ${
                 inStockOnly
                   ? 'bg-[#059669] text-white border-[#059669]'
-                  : 'bg-white text-[#0F172A] border-[#E2E8F0]'
+                  : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
               }`}
             >
               <span>In Stock Only</span>
@@ -565,41 +634,31 @@ export function CatalogView({
         </div>
       </section>
 
-      {/* Main Sticky Rail + Grid */}
+      {/* Main Sticky Rail + Product Grid */}
       <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 py-4 sm:py-6">
-        {/* Mobile Controls + Desktop Sort Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4 pb-3 border-b border-[#E2E8F0]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3.5 pb-3 border-b border-[#F1E2D0]">
           <button
             type="button"
             onClick={() => setMobileFiltersOpen(true)}
-            className="lg:hidden inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-white border border-[#E5E1D8] text-xs font-semibold cursor-pointer"
+            className="lg:hidden inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-white border border-[#F1E2D0] text-xs font-bold text-[#0B1936] cursor-pointer"
           >
-            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+            <SlidersHorizontal className="w-4 h-4 text-[#EA580C]" aria-hidden="true" />
             <span>Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}</span>
           </button>
 
-          <div className="hidden lg:flex items-center gap-2 text-xs text-[#52525B]">
-            <span>Showing {results.length} verified studio products</span>
-            {activeFilterCount > 0 && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
-              >
-                · Clear {activeFilterCount} filter{activeFilterCount === 1 ? '' : 's'}
-              </button>
-            )}
-          </div>
+          <p className="text-xs font-medium text-[#4E5B73]">
+            Showing <span className="font-mono font-bold text-[#0B1936]">{results.length}</span> product{results.length === 1 ? '' : 's'}
+          </p>
 
           <div className="flex items-center gap-2 ml-auto">
-            <label htmlFor="sort-mode" className="text-xs font-medium text-[#52525B]">
+            <label htmlFor="sort-mode" className="text-xs font-semibold text-[#4E5B73]">
               Sort:
             </label>
             <select
               id="sort-mode"
               value={sort}
               onChange={(e) => setSort(e.target.value as SortMode)}
-              className="h-9 px-3 rounded-lg bg-white border border-[#E5E1D8] text-xs font-semibold text-[#111113]"
+              className="h-9 px-3 rounded-xl bg-white border border-[#F1E2D0] text-xs font-bold text-[#0B1936]"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -610,33 +669,57 @@ export function CatalogView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Active Filter Chips Bar */}
+        {activeChips.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 mb-4">
+            {activeChips.map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={() => applyClearPatch(chip.clearPatch)}
+                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-[#FFF3E6] border border-[#FDBA74] text-[11px] font-bold text-[#C2410C] hover:bg-[#EA580C] hover:text-white hover:border-[#EA580C] transition-colors cursor-pointer"
+              >
+                <span className="capitalize">{chip.label}</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="h-7 px-2.5 text-[11px] font-bold text-[#0B1936] hover:text-[#EA580C] underline cursor-pointer"
+            >
+              Clear all
+            </button>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Desktop Sticky Filter Rail */}
-          <aside className="hidden lg:block lg:col-span-3 sticky top-20 bg-white border border-[#E2E8F0] rounded-xl p-5">
+          <aside className="hidden lg:block lg:col-span-3 sticky top-20 bg-white border border-[#F1E2D0] rounded-2xl p-5">
             {filterRailContent}
           </aside>
 
           {/* Product Grid */}
-          <div className="lg:col-span-9">
+          <div className="lg:col-span-9 space-y-10">
             {results.length === 0 ? (
-              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-12 text-center space-y-4">
-                <h2 className="font-display text-2xl font-bold text-[#0F172A]">
+              <div className="bg-white border border-[#F1E2D0] rounded-2xl p-12 text-center space-y-4">
+                <h2 className="font-display text-2xl font-bold text-[#0B1936]">
                   No pieces match your current filters
                 </h2>
-                <p className="text-sm text-[#475569] max-w-md mx-auto">
-                  Adjust your price band, department, or keyword—or explore active deals.
+                <p className="text-sm text-[#4E5B73] max-w-md mx-auto">
+                  Adjust your price band, color, or keyword—or explore active deals.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="h-10 px-5 rounded-xl bg-[#1D4ED8] text-white text-xs font-bold cursor-pointer"
+                    className="h-10 px-5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold cursor-pointer"
                   >
                     Clear All Filters
                   </button>
                   <Link
                     href="/deals"
-                    className="h-10 px-5 rounded-xl border border-[#E2E8F0] text-xs font-semibold inline-flex items-center"
+                    className="h-10 px-5 rounded-full border border-[#F1E2D0] text-[#0B1936] text-xs font-bold inline-flex items-center hover:border-[#EA580C]"
                   >
                     Explore Active Deals
                   </Link>
@@ -652,11 +735,25 @@ export function CatalogView({
                 ))}
               </motion.div>
             )}
+
+            {/* Persistent Recently Viewed Rail */}
+            {recentlyViewedProducts.length > 0 && (
+              <section className="pt-6 border-t border-[#F1E2D0]">
+                <h2 className="font-display text-lg font-bold text-[#0B1936] mb-3.5">
+                  Recently Viewed
+                </h2>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {recentlyViewedProducts.map((item) => (
+                    <ProductCard key={item.id} product={item} compact />
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Floating Mobile Sort & Filter Pill (Hides on scroll down, pops back on idle — Screenshot 4) */}
+      {/* Floating Mobile Sort & Filter Bar */}
       <motion.div
         initial={false}
         animate={{
@@ -664,7 +761,7 @@ export function CatalogView({
           opacity: floatingBarHidden ? 0 : 1,
         }}
         transition={{ type: 'spring', stiffness: 440, damping: 34 }}
-        className="lg:hidden fixed bottom-[62px] left-1/2 -translate-x-1/2 z-20 glass-surface border border-[#E2E8F0] rounded-full shadow-[0_12px_32px_rgba(15,23,42,0.18)] px-2 h-10 flex items-center divide-x divide-[#E2E8F0]"
+        className="lg:hidden fixed bottom-[62px] left-1/2 -translate-x-1/2 z-20 glass-surface border border-[#F1E2D0] rounded-full shadow-[0_12px_32px_rgba(11,25,54,0.18)] px-2 h-10 flex items-center divide-x divide-[#F1E2D0]"
       >
         <button
           type="button"
@@ -677,22 +774,22 @@ export function CatalogView({
                   : 'featured'
             )
           }
-          className="inline-flex items-center gap-1.5 px-3.5 h-8 text-xs font-bold text-[#0F172A] whitespace-nowrap cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 h-8 text-xs font-bold text-[#0B1936] whitespace-nowrap cursor-pointer"
         >
-          <ArrowUpDown className="w-3.5 h-3.5 text-[#FF3F6C]" aria-hidden="true" />
+          <ArrowUpDown className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
           <span>Sort</span>
         </button>
         <button
           type="button"
           onClick={() => setMobileFiltersOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 h-8 text-xs font-bold text-[#0F172A] whitespace-nowrap cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 h-8 text-xs font-bold text-[#0B1936] whitespace-nowrap cursor-pointer"
         >
-          <SlidersHorizontal className="w-3.5 h-3.5 text-[#FF3F6C]" aria-hidden="true" />
+          <SlidersHorizontal className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
           <span>Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}</span>
         </button>
       </motion.div>
 
-      {/* Animated Mobile Filter Drawer */}
+      {/* Mobile Filter Drawer */}
       <AnimatePresence>
         {mobileFiltersOpen && (
           <motion.div
@@ -700,7 +797,7 @@ export function CatalogView({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="fixed inset-0 z-50 bg-[#0F172A]/50 backdrop-blur-[2px] flex justify-end lg:hidden"
+            className="fixed inset-0 z-50 bg-[#0B1936]/55 backdrop-blur-[2px] flex justify-end lg:hidden"
             role="dialog"
             aria-modal="true"
             onClick={(e) => {
@@ -712,24 +809,25 @@ export function CatalogView({
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 380, damping: 36 }}
-              className="w-full max-w-[360px] bg-[#F5F6FA] h-full flex flex-col"
+              className="w-full max-w-[360px] bg-[#FFFBF5] h-full flex flex-col"
             >
-              <div className="px-5 py-4 bg-white border-b border-[#E2E8F0] flex items-center justify-between">
-                <span className="font-display font-bold text-sm text-[#0F172A]">Filter Catalogue</span>
+              <div className="px-5 py-4 bg-white border-b border-[#F1E2D0] flex items-center justify-between">
+                <span className="font-display font-bold text-sm text-[#0B1936]">Filter Catalogue</span>
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(false)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#F3F5F9] cursor-pointer"
+                  aria-label="Close filters"
+                  className="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-[#FFF3E6] cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto p-5">{filterRailContent}</div>
-              <div className="p-4 bg-white border-t border-[#E2E8F0]">
+              <div className="p-4 bg-white border-t border-[#F1E2D0]">
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(false)}
-                  className="w-full h-11 rounded-full bg-[#FF3F6C] hover:bg-[#E11D48] text-white text-xs font-bold cursor-pointer"
+                  className="w-full h-11 rounded-full bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white text-xs font-bold cursor-pointer"
                 >
                   Show {results.length} Products
                 </button>

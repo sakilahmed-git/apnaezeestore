@@ -8,8 +8,8 @@ export default function NewArrivalsPage() {
     <CatalogView
       eyebrow="Fresh Releases"
       title="New Arrivals"
-      subtitle="Just landed across Jaipur handloom tailoring, calfskin footwear, beryllium acoustics, and Kannauj botanicals."
-      bannerBg="#FFF4ED"
+      subtitle="Just landed across fashion, audio, workspace, and home."
+      bannerBg="#FFF3E6"
       initialCriteria={{ onlyNew: true, sort: 'newest' }}
     />
   );

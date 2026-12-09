@@ -7,9 +7,9 @@ export default function BestsellersPage() {
   return (
     <CatalogView
       eyebrow="Signature Icons"
-      title="Bestsellers & Repeat Classics"
-      subtitle="Our highest-rated perennial icons verified by hundreds of Indian households and studios."
-      bannerBg="#ECFDF5"
+      title="Bestsellers"
+      subtitle="Highest-rated customer favorites across every department."
+      bannerBg="#FEF9C3"
       initialCriteria={{ onlyBestseller: true, sort: 'rating' }}
     />
   );

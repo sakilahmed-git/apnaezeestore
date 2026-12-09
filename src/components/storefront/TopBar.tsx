@@ -21,6 +21,7 @@ import {
 import { useStore } from '../../context/StoreContext';
 import { formatINR, getProductDisplayPricing } from '../../lib/pricing';
 import { ProductVisual } from './ProductVisual';
+import { PWAInstallButton } from '../pwa/PWAInstallButton';
 
 const QUICK_PINS = [
   { pin: '400050', city: 'Mumbai' },
@@ -141,19 +142,24 @@ export function TopBar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40">
-      {/* Slim Desktop Promo Strip */}
-      {store.homepage.announcementActive && !announcementDismissed && pathname !== '/studio' && (
-        <div className="hidden sm:flex bg-[#4C0519] text-white text-xs h-7 px-4 items-center justify-between border-b border-white/10">
-          <div className="w-6" />
-          <Link
-            href={store.homepage.announcementHref || '/deals'}
-            prefetch
-            className="flex items-center gap-2 truncate hover:text-[#FDE68A] transition-colors font-medium"
-          >
-            <span className="truncate">{store.homepage.announcementText}</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          </Link>
+    <>
+      <header className="sticky top-0 z-40">
+        {/* Mobile Smart App Banner (dismissible) */}
+        <PWAInstallButton variant="smart-banner" />
+
+        {/* Slim Deep Navy Announcement Strip with Sunshine Yellow accent */}
+        {store.homepage.announcementActive && !announcementDismissed && pathname !== '/studio' && (
+          <div className="hidden sm:flex bg-[#0B1936] text-[#FFFBF5] text-xs h-7 px-4 items-center justify-between border-b border-white/10">
+            <div className="w-6" />
+            <Link
+              href={store.homepage.announcementHref || '/deals'}
+              prefetch
+              className="flex items-center gap-2 truncate hover:text-[#FACC15] transition-colors font-medium"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#FACC15] shrink-0" aria-hidden="true" />
+              <span className="truncate">{store.homepage.announcementText}</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#FACC15] shrink-0" aria-hidden="true" />
+            </Link>
           <button
             type="button"
             onClick={() => setAnnouncementDismissed(true)}
@@ -165,101 +171,19 @@ export function TopBar() {
         </div>
       )}
 
-      {/* Main Sticky Commerce Bar with Sunrise Aura Wash */}
+      {/* Main Sticky Commerce Bar with Sunset Header Gradient */}
       <div
         className={`relative border-b transition-all duration-200 ${
           scrolled
-            ? 'glass-surface border-[#E2E8F0] shadow-[0_10px_28px_-12px_rgba(15,23,42,0.16)]'
-            : 'bg-sunrise-header border-[#FBCFE8]/50'
+            ? 'glass-surface border-[#F1E2D0] shadow-[0_10px_28px_-12px_rgba(11,25,54,0.14)]'
+            : 'bg-sunset-header border-[#FED7AA]/75'
         }`}
         onMouseLeave={() => setMegaOpen(false)}
       >
-        {/* Mobile Micro Delivery + Promo Row (Matches Indian Mobile Bazaar Header) */}
-        <div
-          ref={pinRef}
-          className="md:hidden relative max-w-[1440px] mx-auto px-3 pt-1.5 pb-1 flex items-center justify-between gap-2"
-        >
-          <button
-            type="button"
-            onClick={() => setPinPopoverOpen((v) => !v)}
-            aria-label={`Change delivery PIN ${deliveryPin}`}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F172A] cursor-pointer"
-          >
-            <MapPin className="w-3.5 h-3.5 text-[#FF3F6C] shrink-0" aria-hidden="true" />
-            <span className="text-[#475569] font-medium">Deliver to</span>
-            <span className="font-mono font-bold text-[#0F172A]">{deliveryPin}</span>
-            <ChevronDown className="w-3 h-3 text-[#475569]" aria-hidden="true" />
-          </button>
-
-          <Link
-            href="/deals"
-            prefetch
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/85 border border-[#A7F3D0] text-[10.5px] font-bold text-[#047857] shadow-2xs"
-          >
-            <Sparkles className="w-3 h-3 text-[#059669]" aria-hidden="true" />
-            <span>EZEE15 · 15% Off</span>
-          </Link>
-
-          <AnimatePresence>
-            {pinPopoverOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                className="md:hidden absolute left-3 top-full mt-1 w-72 glass-surface border border-[#E2E8F0] rounded-2xl shadow-2xl p-4 z-50"
-              >
-                <p className="text-xs font-bold text-[#0F172A]">
-                  Set Delivery Location (India)
-                </p>
-                <p className="text-[11px] text-[#475569] mt-0.5">
-                  Live dispatch speed updates across all cards.
-                </p>
-                <form onSubmit={handlePinSubmit} className="mt-3 flex gap-2">
-                  <input
-                    type="text"
-                    maxLength={6}
-                    value={pinInput}
-                    onChange={(e) => setPinInput(e.target.value)}
-                    placeholder="400050"
-                    className="flex-1 h-9 px-3 rounded-lg bg-[#F3F5F9] border border-[#E2E8F0] font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[#FF3F6C]"
-                  />
-                  <button
-                    type="submit"
-                    className="h-9 px-3.5 rounded-lg bg-[#FF3F6C] text-white text-xs font-bold hover:bg-[#E11D48] cursor-pointer"
-                  >
-                    Apply
-                  </button>
-                </form>
-                {pinError && <p className="text-[11px] text-[#BE123C] mt-1.5">{pinError}</p>}
-                <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] grid grid-cols-2 gap-1.5">
-                  {QUICK_PINS.map((city) => (
-                    <button
-                      key={city.pin}
-                      type="button"
-                      onClick={() => {
-                        setDeliveryPin(city.pin);
-                        setPinPopoverOpen(false);
-                      }}
-                      className={`px-2 py-1.5 rounded-md text-left text-[11px] border cursor-pointer transition-colors ${
-                        deliveryPin === city.pin
-                          ? 'bg-[#FFF1F2] border-[#FF3F6C] text-[#BE123C] font-semibold'
-                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#0F172A]'
-                      }`}
-                    >
-                      {city.city} · <span className="font-mono">{city.pin}</span>
-                    </button>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Main Row: Mobile Pill Search + Icons / Desktop Full 3-Zone Bar */}
+        {/* Main Row */}
         <div
           className={`max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-4 transition-[height] duration-200 ${
-            scrolled ? 'h-12 sm:h-14' : 'h-12 sm:h-15'
+            scrolled ? 'h-11 sm:h-14' : 'h-11 sm:h-15'
           }`}
         >
           {/* Mobile Compact Pill Search + Menu + Right Icons */}
@@ -268,7 +192,7 @@ export function TopBar() {
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Toggle navigation menu"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#0F172A] hover:bg-white/60 cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-[#0B1936] hover:bg-white/60 cursor-pointer shrink-0"
             >
               {mobileMenuOpen ? <X className="w-[18px] h-[18px]" /> : <Menu className="w-[18px] h-[18px]" />}
             </button>
@@ -277,27 +201,31 @@ export function TopBar() {
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search store catalog"
-              className="flex-1 min-w-0 h-9 pl-2 pr-2.5 rounded-full bg-white border border-[#FBCFE8]/80 shadow-2xs flex items-center gap-2 text-left cursor-pointer active:scale-[0.99] transition-transform"
+              className="flex-1 min-w-0 h-9 pl-1.5 pr-2.5 rounded-full bg-white border border-[#FED7AA] shadow-2xs flex items-center gap-2 text-left cursor-pointer active:scale-[0.99] transition-transform"
             >
-              <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#FF3F6C] to-[#EA580C] text-white font-display font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
-                A
+              <span className="w-6 h-6 rounded-full bg-[#FFF8F0] border border-[#FED7AA] p-0.5 flex items-center justify-center shrink-0">
+                <img
+                  src="/assets/aistudio/logo1_bdbcf33d.png"
+                  alt="ApnaEzeeStore"
+                  className="w-full h-full object-contain"
+                />
               </span>
-              <span className="flex-1 min-w-0 text-xs text-[#64748B] truncate">
+              <span className="flex-1 min-w-0 text-xs text-[#4E5B73] truncate">
                 {SEARCH_HINTS[hintIdx]}
               </span>
-              <Search className="w-3.5 h-3.5 text-[#475569] shrink-0" aria-hidden="true" />
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#475569] shrink-0" aria-hidden="true" />
+              <Search className="w-3.5 h-3.5 text-[#EA580C] shrink-0" aria-hidden="true" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#0B1936] shrink-0" aria-hidden="true" />
             </button>
 
             <Link
               href="/notifications"
               prefetch
               aria-label={`Notifications (${unreadNotificationCount} unread)`}
-              className="relative w-8 h-8 rounded-full flex items-center justify-center text-[#0F172A] hover:bg-white/60 shrink-0"
+              className="relative w-8 h-8 rounded-full flex items-center justify-center text-[#0B1936] hover:bg-white/60 shrink-0"
             >
               <Bell className="w-[18px] h-[18px]" aria-hidden="true" />
               {unreadNotificationCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 min-w-[14px] h-3.5 px-1 rounded-full bg-[#FF3F6C] text-white font-mono text-[8.5px] font-bold flex items-center justify-center">
+                <span className="absolute top-0.5 right-0.5 min-w-[14px] h-3.5 px-1 rounded-full bg-[#EA580C] text-white font-mono text-[8.5px] font-bold flex items-center justify-center">
                   {unreadNotificationCount}
                 </span>
               )}
@@ -307,29 +235,33 @@ export function TopBar() {
               href="/wishlist"
               prefetch
               aria-label={`Wishlist (${wishlistCount} saved)`}
-              className="relative w-8 h-8 rounded-full flex items-center justify-center text-[#0F172A] hover:bg-white/60 shrink-0"
+              className="relative w-8 h-8 rounded-full flex items-center justify-center text-[#0B1936] hover:bg-white/60 shrink-0"
             >
               <Heart className="w-[18px] h-[18px]" aria-hidden="true" />
               {wishlistCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 min-w-[14px] h-3.5 px-1 rounded-full bg-[#0F172A] text-white font-mono text-[8.5px] font-bold flex items-center justify-center">
+                <span className="absolute top-0.5 right-0.5 min-w-[14px] h-3.5 px-1 rounded-full bg-[#0B1936] text-white font-mono text-[8.5px] font-bold flex items-center justify-center">
                   {wishlistCount}
                 </span>
               )}
             </Link>
           </div>
 
-          {/* Desktop Zone 1: Brand Wordmark + PIN Trigger */}
+          {/* Desktop Zone 1: Brand Wordmark + Logo + PIN Trigger */}
           <div className="hidden md:flex items-center gap-3.5 shrink-0 min-w-0">
             <Link
               href="/"
               prefetch
-              className="flex items-center gap-2 focus:outline-none whitespace-nowrap shrink-0"
+              className="flex items-center gap-2 focus:outline-none whitespace-nowrap shrink-0 group"
             >
-              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF3F6C] via-[#FB7185] to-[#EA580C] text-white font-display font-bold text-sm flex items-center justify-center shadow-sm">
-                A
+              <span className="w-9 h-9 rounded-xl bg-white border border-[#FDBA74] p-1 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+                <img
+                  src="/assets/aistudio/logo1_bdbcf33d.png"
+                  alt="ApnaEzeeStore Logo"
+                  className="w-full h-full object-contain"
+                />
               </span>
-              <span className="font-display text-[21px] font-bold tracking-tight text-[#0F172A]">
-                ApnaEzee<span className="text-[#FF3F6C]">Store</span>
+              <span className="font-display text-[21px] font-bold tracking-tight text-[#0B1936]">
+                ApnaEzee<span className="text-[#EA580C]">Store</span>
               </span>
             </Link>
 
@@ -338,17 +270,17 @@ export function TopBar() {
                 type="button"
                 onClick={() => setPinPopoverOpen((v) => !v)}
                 aria-label={`Change delivery PIN ${deliveryPin} (${deliveryEtaLabel})`}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/80 hover:bg-white border border-[#E2E8F0] text-left transition-colors cursor-pointer shadow-2xs"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-[#F1E2D0] text-left transition-colors cursor-pointer shadow-2xs"
                 aria-expanded={pinPopoverOpen}
               >
-                <MapPin className="w-3.5 h-3.5 text-[#FF3F6C] shrink-0" aria-hidden="true" />
+                <MapPin className="w-3.5 h-3.5 text-[#EA580C] shrink-0" aria-hidden="true" />
                 <div className="leading-tight">
                   <p className="text-[10px] font-bold text-[#059669] uppercase tracking-wide whitespace-nowrap">
                     {deliveryEtaLabel}
                   </p>
-                  <p className="font-mono text-[11px] font-semibold text-[#0F172A] flex items-center gap-0.5 whitespace-nowrap">
+                  <p className="font-mono text-[11px] font-semibold text-[#0B1936] flex items-center gap-0.5 whitespace-nowrap">
                     <span>PIN {deliveryPin}</span>
-                    <ChevronDown className="w-3 h-3 text-[#475569]" aria-hidden="true" />
+                    <ChevronDown className="w-3 h-3 text-[#4E5B73]" aria-hidden="true" />
                   </p>
                 </div>
               </button>
@@ -360,13 +292,13 @@ export function TopBar() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.98 }}
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute left-0 top-full mt-2 w-72 glass-surface border border-[#E2E8F0] rounded-2xl shadow-2xl p-4 z-50"
+                    className="absolute left-0 top-full mt-2 w-72 glass-surface border border-[#F1E2D0] rounded-2xl shadow-2xl p-4 z-50"
                   >
-                    <p className="text-xs font-bold text-[#0F172A]">
+                    <p className="text-xs font-bold text-[#0B1936]">
                       Set Delivery Location (India)
                     </p>
-                    <p className="text-[11px] text-[#475569] mt-0.5">
-                      Live dispatch speed updates across all cards.
+                    <p className="text-[11px] text-[#4E5B73] mt-0.5">
+                      Dispatch speed updates live across cards.
                     </p>
                     <form onSubmit={handlePinSubmit} className="mt-3 flex gap-2">
                       <input
@@ -375,17 +307,17 @@ export function TopBar() {
                         value={pinInput}
                         onChange={(e) => setPinInput(e.target.value)}
                         placeholder="400050"
-                        className="flex-1 h-9 px-3 rounded-lg bg-[#F3F5F9] border border-[#E2E8F0] font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[#FF3F6C]"
+                        className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#F1E2D0] font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
                       />
                       <button
                         type="submit"
-                        className="h-9 px-3.5 rounded-lg bg-[#FF3F6C] text-white text-xs font-bold hover:bg-[#E11D48] cursor-pointer"
+                        className="h-9 px-3.5 rounded-lg bg-[#EA580C] text-white text-xs font-bold hover:bg-[#C2410C] cursor-pointer"
                       >
                         Apply
                       </button>
                     </form>
-                    {pinError && <p className="text-[11px] text-[#BE123C] mt-1.5">{pinError}</p>}
-                    <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] grid grid-cols-2 gap-1.5">
+                    {pinError && <p className="text-[11px] text-[#E11D48] mt-1.5">{pinError}</p>}
+                    <div className="mt-3 pt-2.5 border-t border-[#F1E2D0] grid grid-cols-2 gap-1.5">
                       {QUICK_PINS.map((city) => (
                         <button
                           key={city.pin}
@@ -396,8 +328,8 @@ export function TopBar() {
                           }}
                           className={`px-2 py-1.5 rounded-md text-left text-[11px] border cursor-pointer transition-colors ${
                             deliveryPin === city.pin
-                              ? 'bg-[#FFF1F2] border-[#FF3F6C] text-[#BE123C] font-semibold'
-                              : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#0F172A] hover:border-[#94A3B8]'
+                              ? 'bg-[#FFF3E6] border-[#EA580C] text-[#C2410C] font-semibold'
+                              : 'bg-white border-[#F1E2D0] text-[#0B1936] hover:border-[#FDBA74]'
                           }`}
                         >
                           {city.city} · <span className="font-mono">{city.pin}</span>
@@ -415,7 +347,7 @@ export function TopBar() {
             <div ref={searchBoxRef} className="relative flex-1">
               <form onSubmit={handleInlineSearchSubmit} className="relative flex items-center">
                 <Search
-                  className="w-4 h-4 text-[#FF3F6C] absolute left-3.5 pointer-events-none"
+                  className="w-4 h-4 text-[#EA580C] absolute left-3.5 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -430,13 +362,13 @@ export function TopBar() {
                   }}
                   placeholder={`Search ${SEARCH_HINTS[hintIdx].replace(/"/g, '')}, gifts...`}
                   aria-label="Search ApnaEzeeStore products"
-                  className="w-full h-10 pl-10 pr-12 rounded-full bg-white/95 border border-[#E2E8F0] focus:bg-white focus:border-[#FF3F6C] focus:outline-none text-xs sm:text-sm text-[#0F172A] placeholder-[#64748B] shadow-2xs transition-colors"
+                  className="w-full h-10 pl-10 pr-12 rounded-full bg-white border border-[#FED7AA] focus:border-[#EA580C] focus:outline-none text-xs sm:text-sm text-[#0B1936] placeholder-[#4E5B73]/75 shadow-2xs transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setIsSearchOpen(true)}
                   title="Open full search"
-                  className="absolute right-2.5 px-1.5 py-0.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-[10px] text-[#475569] hover:text-[#0F172A] cursor-pointer"
+                  className="absolute right-2.5 px-1.5 py-0.5 rounded-md bg-[#FFF8F0] border border-[#F1E2D0] font-mono text-[10px] text-[#4E5B73] hover:text-[#0B1936] cursor-pointer"
                 >
                   ⌘K
                 </button>
@@ -449,9 +381,9 @@ export function TopBar() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 4 }}
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute left-0 right-0 top-full mt-2 glass-surface border border-[#E2E8F0] rounded-2xl shadow-2xl overflow-hidden z-50"
+                    className="absolute left-0 right-0 top-full mt-2 glass-surface border border-[#F1E2D0] rounded-2xl shadow-2xl overflow-hidden z-50"
                   >
-                    <div className="px-3.5 py-2 bg-[#FFF1F5] border-b border-[#FBCFE8]/60 flex items-center justify-between text-[11px] font-semibold text-[#475569]">
+                    <div className="px-3.5 py-2 bg-[#FFF3E6] border-b border-[#FED7AA]/70 flex items-center justify-between text-[11px] font-semibold text-[#4E5B73]">
                       <span>{inlineQuery.trim() ? 'Instant Matches' : 'Popular Right Now'}</span>
                       <Link
                         href={
@@ -460,14 +392,14 @@ export function TopBar() {
                             : '/shop'
                         }
                         onClick={() => setSearchFocused(false)}
-                        className="text-[#FF3F6C] hover:underline font-bold"
+                        className="text-[#C2410C] hover:underline font-bold"
                       >
                         See all →
                       </Link>
                     </div>
-                    <div className="divide-y divide-[#F1F5F9] max-h-80 overflow-y-auto">
+                    <div className="divide-y divide-[#F7EAD9] max-h-80 overflow-y-auto">
                       {inlineResults.length === 0 ? (
-                        <p className="p-4 text-xs text-[#475569] text-center">
+                        <p className="p-4 text-xs text-[#4E5B73] text-center">
                           No matches for &ldquo;{inlineQuery}&rdquo;. Try Kurtas, Audio, or Sneakers.
                         </p>
                       ) : (
@@ -478,9 +410,9 @@ export function TopBar() {
                               key={item.id}
                               href={`/product/${item.slug}`}
                               onClick={() => setSearchFocused(false)}
-                              className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[#FFF1F5]/55 transition-colors"
+                              className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[#FFF3E6]/65 transition-colors"
                             >
-                              <div className="w-11 h-9 rounded-lg overflow-hidden bg-[#F3F5F9] shrink-0">
+                              <div className="w-11 h-9 rounded-lg overflow-hidden bg-[#FFF8F0] shrink-0">
                                 <ProductVisual
                                   product={item}
                                   zoomOnHover={false}
@@ -488,14 +420,14 @@ export function TopBar() {
                                 />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-xs font-semibold text-[#0F172A] truncate">
+                                <p className="text-xs font-semibold text-[#0B1936] truncate">
                                   {item.name}
                                 </p>
-                                <p className="text-[11px] text-[#475569] truncate">
+                                <p className="text-[11px] text-[#4E5B73] truncate">
                                   {item.category} · {item.subcategory}
                                 </p>
                               </div>
-                              <span className="font-mono text-xs font-bold text-[#0F172A] tabular-nums shrink-0">
+                              <span className="font-mono text-xs font-bold text-[#0B1936] tabular-nums shrink-0">
                                 {formatINR(pricing.effectiveUnitPrice)}
                               </span>
                             </Link>
@@ -518,8 +450,8 @@ export function TopBar() {
               aria-expanded={megaOpen}
               className={`inline-flex items-center gap-1 text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                 pathname.startsWith('/category') || megaOpen
-                  ? 'text-[#FF3F6C]'
-                  : 'text-[#0F172A] hover:text-[#FF3F6C]'
+                  ? 'text-[#EA580C]'
+                  : 'text-[#0B1936] hover:text-[#EA580C]'
               }`}
             >
               <span>Departments</span>
@@ -538,7 +470,7 @@ export function TopBar() {
                   href={item.href}
                   prefetch
                   className={`relative py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
-                    active ? 'text-[#FF3F6C]' : 'text-[#0F172A] hover:text-[#FF3F6C]'
+                    active ? 'text-[#EA580C]' : 'text-[#0B1936] hover:text-[#EA580C]'
                   }`}
                 >
                   <span>{item.label}</span>
@@ -546,7 +478,7 @@ export function TopBar() {
                     <motion.span
                       layoutId="topNavActiveLine"
                       transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                      className="absolute left-0 right-0 bottom-0 h-0.5 rounded-full bg-gradient-to-r from-[#FF3F6C] to-[#EA580C]"
+                      className="absolute left-0 right-0 bottom-0 h-0.5 rounded-full bg-gradient-to-r from-[#F97316] to-[#FB7185]"
                     />
                   )}
                 </Link>
@@ -554,17 +486,19 @@ export function TopBar() {
             })}
           </nav>
 
-          {/* Desktop Zone 3: Quick Actions & Spring Bag Pill */}
+          {/* Desktop Zone 3: Quick Actions & Sunset Bag Pill */}
           <div className="hidden md:flex items-center gap-1.5 shrink-0">
+            <PWAInstallButton variant="topbar" />
+
             <Link
               href="/notifications"
               prefetch
               aria-label={`Notifications (${unreadNotificationCount} unread)`}
-              className="relative w-9 h-9 rounded-full flex items-center justify-center text-[#0F172A] hover:bg-white/75 transition-colors"
+              className="relative w-9 h-9 rounded-full flex items-center justify-center text-[#0B1936] hover:bg-white/80 transition-colors"
             >
               <Bell className="w-[18px] h-[18px]" aria-hidden="true" />
               {unreadNotificationCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[15px] h-3.5 px-1 rounded-full bg-[#FF3F6C] text-white font-mono text-[9px] font-bold flex items-center justify-center">
+                <span className="absolute top-1 right-1 min-w-[15px] h-3.5 px-1 rounded-full bg-[#EA580C] text-white font-mono text-[9px] font-bold flex items-center justify-center">
                   {unreadNotificationCount}
                 </span>
               )}
@@ -574,11 +508,11 @@ export function TopBar() {
               href="/wishlist"
               prefetch
               aria-label={`Wishlist (${wishlistCount} saved)`}
-              className="relative w-9 h-9 rounded-full flex items-center justify-center text-[#0F172A] hover:bg-white/75 transition-colors"
+              className="relative w-9 h-9 rounded-full flex items-center justify-center text-[#0B1936] hover:bg-white/80 transition-colors"
             >
               <Heart className="w-[18px] h-[18px]" aria-hidden="true" />
               {wishlistCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[14px] h-3.5 px-1 rounded-full bg-[#0F172A] text-white font-mono text-[9px] font-bold flex items-center justify-center">
+                <span className="absolute top-1 right-1 min-w-[14px] h-3.5 px-1 rounded-full bg-[#0B1936] text-white font-mono text-[9px] font-bold flex items-center justify-center">
                   {wishlistCount}
                 </span>
               )}
@@ -588,7 +522,7 @@ export function TopBar() {
               href="/account"
               prefetch
               aria-label="Customer Account"
-              className="w-9 h-9 rounded-full flex items-center justify-center text-[#0F172A] hover:bg-white/75 transition-colors"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-[#0B1936] hover:bg-white/80 transition-colors"
               title={customerSession ? customerSession.name : 'Customer Account'}
             >
               <User className="w-[18px] h-[18px]" aria-hidden="true" />
@@ -603,16 +537,16 @@ export function TopBar() {
               type="button"
               onClick={() => setIsBagOpen(true)}
               aria-label={`Open shopping bag (${cartCalculation.itemCount} items)`}
-              className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full text-white transition-colors text-xs font-bold cursor-pointer shadow-sm ${
+              className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full text-white transition-all text-xs font-bold cursor-pointer shadow-sm ${
                 cartCalculation.itemCount > 0
-                  ? 'bg-[#059669] hover:bg-[#047857]'
-                  : 'bg-[#FF3F6C] hover:bg-[#E11D48]'
+                  ? 'bg-[#0B1936] hover:bg-[#15284E]'
+                  : 'bg-gradient-to-r from-[#F97316] to-[#C2410C] hover:from-[#EA580C] hover:to-[#9A3412]'
               }`}
             >
               <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="font-mono tabular-nums">{cartCalculation.itemCount}</span>
               {cartCalculation.subtotal > 0 && (
-                <span className="hidden xl:inline font-mono tabular-nums text-white/95">
+                <span className="hidden xl:inline font-mono tabular-nums text-[#FACC15]">
                   · {formatINR(cartCalculation.total)}
                 </span>
               )}
@@ -628,18 +562,18 @@ export function TopBar() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="hidden lg:block absolute left-0 right-0 top-full glass-surface border-b border-[#E2E8F0] shadow-[0_24px_48px_-16px_rgba(15,23,42,0.2)] z-50"
+              className="hidden lg:block absolute left-0 right-0 top-full glass-surface border-b border-[#F1E2D0] shadow-[0_24px_48px_-16px_rgba(11,25,54,0.2)] z-50"
             >
               <div className="max-w-[1440px] mx-auto px-6 py-6 grid grid-cols-12 gap-6">
                 <div className="col-span-8">
                   <div className="flex items-center justify-between mb-3.5">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E5B73]">
                       7 Shop Departments
                     </p>
                     <Link
                       href="/categories"
                       onClick={() => setMegaOpen(false)}
-                      className="text-xs font-bold text-[#FF3F6C] hover:underline"
+                      className="text-xs font-bold text-[#C2410C] hover:underline"
                     >
                       All Categories →
                     </Link>
@@ -648,15 +582,15 @@ export function TopBar() {
                     {store.departments.map((dept) => (
                       <div
                         key={dept.slug}
-                        className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#FF3F6C]/50 transition-colors"
+                        className="p-3 rounded-xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] transition-colors"
                       >
                         <Link
                           href={`/category/${dept.slug}`}
                           onClick={() => setMegaOpen(false)}
-                          className="font-bold text-xs text-[#0F172A] hover:text-[#FF3F6C] flex items-center justify-between"
+                          className="font-bold text-xs text-[#0B1936] hover:text-[#C2410C] flex items-center justify-between"
                         >
                           <span>{dept.name}</span>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#64748B]" aria-hidden="true" />
+                          <ArrowRight className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
                         </Link>
                         <div className="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-1">
                           {dept.subcategories.slice(0, 3).map((sub) => (
@@ -667,7 +601,7 @@ export function TopBar() {
                                 .replace(/[^a-z0-9]+/g, '-')
                                 .replace(/^-|-$/g, '')}`}
                               onClick={() => setMegaOpen(false)}
-                              className="text-[11px] text-[#475569] hover:text-[#0F172A]"
+                              className="text-[11px] text-[#4E5B73] hover:text-[#0B1936]"
                             >
                               {sub}
                             </Link>
@@ -678,28 +612,28 @@ export function TopBar() {
                   </div>
                 </div>
 
-                <div className="col-span-4 border-l border-[#E2E8F0] pl-6 flex flex-col justify-between gap-4">
+                <div className="col-span-4 border-l border-[#F1E2D0] pl-6 flex flex-col justify-between gap-4">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-2.5">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E5B73] mb-2.5">
                       Quick Destinations
                     </p>
                     <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
-                      <Link href="/new-arrivals" onClick={() => setMegaOpen(false)} className="text-[#0F172A] hover:text-[#FF3F6C]">
+                      <Link href="/new-arrivals" onClick={() => setMegaOpen(false)} className="text-[#0B1936] hover:text-[#EA580C]">
                         New Arrivals
                       </Link>
-                      <Link href="/trending" onClick={() => setMegaOpen(false)} className="text-[#0F172A] hover:text-[#FF3F6C]">
+                      <Link href="/trending" onClick={() => setMegaOpen(false)} className="text-[#0B1936] hover:text-[#EA580C]">
                         Trending Now
                       </Link>
-                      <Link href="/bestsellers" onClick={() => setMegaOpen(false)} className="text-[#0F172A] hover:text-[#FF3F6C]">
+                      <Link href="/bestsellers" onClick={() => setMegaOpen(false)} className="text-[#0B1936] hover:text-[#EA580C]">
                         Bestsellers
                       </Link>
-                      <Link href="/flash-sales" onClick={() => setMegaOpen(false)} className="text-[#EA580C] hover:underline">
+                      <Link href="/flash-sales" onClick={() => setMegaOpen(false)} className="text-[#C2410C] hover:underline">
                         Flash Drops
                       </Link>
-                      <Link href="/gifts" onClick={() => setMegaOpen(false)} className="text-[#0F172A] hover:text-[#FF3F6C]">
+                      <Link href="/gifts" onClick={() => setMegaOpen(false)} className="text-[#0B1936] hover:text-[#EA580C]">
                         Gift Finder
                       </Link>
-                      <Link href="/brands" onClick={() => setMegaOpen(false)} className="text-[#0F172A] hover:text-[#FF3F6C]">
+                      <Link href="/brands" onClick={() => setMegaOpen(false)} className="text-[#0B1936] hover:text-[#EA580C]">
                         Verified Brands
                       </Link>
                     </div>
@@ -708,9 +642,9 @@ export function TopBar() {
                   <Link
                     href="/deals"
                     onClick={() => setMegaOpen(false)}
-                    className="block rounded-xl p-4 bg-crimson-runway text-white hover:opacity-95 transition-opacity"
+                    className="block rounded-xl p-4 bg-sunset-runway text-white hover:opacity-95 transition-opacity"
                   >
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#FDE68A]">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#FACC15]">
                       Code EZEE15 · 15% Off
                     </p>
                     <p className="mt-1 font-display text-base font-bold">
@@ -734,26 +668,31 @@ export function TopBar() {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:hidden glass-surface border-t border-[#E2E8F0] overflow-hidden shadow-xl"
+              className="lg:hidden glass-surface border-t border-[#F1E2D0] overflow-hidden shadow-xl"
             >
               <div className="px-4 py-4 space-y-4 max-h-[75vh] overflow-y-auto">
                 <div className="grid grid-cols-2 gap-2">
-                  <Link href="/shop" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-bold">
+                  <Link href="/shop" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-xl bg-white border border-[#F1E2D0] text-xs font-bold text-[#0B1936]">
                     Shop All Products
                   </Link>
-                  <Link href="/flash-sales" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-xs font-bold text-[#BE123C]">
+                  <Link href="/flash-sales" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-xl bg-[#FFF3E6] border border-[#FDBA74] text-xs font-bold text-[#C2410C]">
                     Live Flash Drops
                   </Link>
-                  <Link href="/deals" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-xs font-bold text-[#1D4ED8]">
-                    Promo Codes &amp; Sets
+                  <Link href="/deals" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-xl bg-[#FEF9C3]/75 border border-[#FACC15]/70 text-xs font-bold text-[#7C2D12]">
+                    Offers &amp; Bundles
                   </Link>
-                  <Link href="/studio" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-xl bg-[#0F172A] text-white text-xs font-bold">
+                  <Link href="/studio" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-xl bg-[#0B1936] text-white text-xs font-bold">
                     Store Studio Ops
                   </Link>
                 </div>
 
+                <PWAInstallButton
+                  variant="mobile-menu"
+                  onActionComplete={() => setMobileMenuOpen(false)}
+                />
+
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E5B73] mb-2">
                     Departments
                   </p>
                   <div className="grid grid-cols-1 gap-1">
@@ -762,23 +701,23 @@ export function TopBar() {
                         key={dept.slug}
                         href={`/category/${dept.slug}`}
                         onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-[#FFF1F2]/60 text-xs font-semibold"
+                        className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-[#FFF3E6] text-xs font-semibold text-[#0B1936]"
                       >
                         <span>{dept.name}</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#64748B]" aria-hidden="true" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
                       </Link>
                     ))}
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#E2E8F0] grid grid-cols-3 gap-2 text-xs font-semibold">
-                  <Link href="/orders" onClick={() => setMobileMenuOpen(false)} className="py-2 text-center rounded-lg bg-[#F3F5F9]">
+                <div className="pt-2 border-t border-[#F1E2D0] grid grid-cols-3 gap-2 text-xs font-semibold">
+                  <Link href="/orders" onClick={() => setMobileMenuOpen(false)} className="py-2 text-center rounded-lg bg-white border border-[#F1E2D0]">
                     Orders
                   </Link>
-                  <Link href="/wishlist" onClick={() => setMobileMenuOpen(false)} className="py-2 text-center rounded-lg bg-[#F3F5F9]">
+                  <Link href="/wishlist" onClick={() => setMobileMenuOpen(false)} className="py-2 text-center rounded-lg bg-white border border-[#F1E2D0]">
                     Wishlist
                   </Link>
-                  <Link href="/support" onClick={() => setMobileMenuOpen(false)} className="py-2 text-center rounded-lg bg-[#F3F5F9]">
+                  <Link href="/support" onClick={() => setMobileMenuOpen(false)} className="py-2 text-center rounded-lg bg-white border border-[#F1E2D0]">
                     Help
                   </Link>
                 </div>
@@ -788,5 +727,83 @@ export function TopBar() {
         </AnimatePresence>
       </div>
     </header>
+
+      {/* Mobile Non-Sticky Delivery & Promo Strip */}
+      <div className="md:hidden relative bg-sunset-header border-b border-[#FED7AA]/75 px-3 py-1 flex items-center justify-between gap-2 z-20">
+        <button
+          type="button"
+          onClick={() => setPinPopoverOpen((v) => !v)}
+          aria-label={`Change delivery PIN ${deliveryPin}`}
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0B1936] cursor-pointer"
+        >
+          <MapPin className="w-3.5 h-3.5 text-[#EA580C] shrink-0" aria-hidden="true" />
+          <span className="text-[#4E5B73] font-medium">Deliver to</span>
+          <span className="font-mono font-bold text-[#0B1936]">{deliveryPin}</span>
+          <ChevronDown className="w-3 h-3 text-[#4E5B73]" aria-hidden="true" />
+        </button>
+
+        <Link
+          href="/deals"
+          prefetch
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF9C3] border border-[#FACC15]/70 text-[10.5px] font-bold text-[#7C2D12] shadow-2xs"
+        >
+          <Sparkles className="w-3 h-3 text-[#EA580C]" aria-hidden="true" />
+          <span>EZEE15 · 15% Off</span>
+        </Link>
+
+        <AnimatePresence>
+          {pinPopoverOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 4, scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+              className="md:hidden absolute left-3 top-full mt-1 w-72 glass-surface border border-[#F1E2D0] rounded-2xl shadow-2xl p-4 z-50"
+            >
+              <p className="text-xs font-bold text-[#0B1936]">Set Delivery Location (India)</p>
+              <p className="text-[11px] text-[#4E5B73] mt-0.5">
+                Dispatch speed updates live across cards.
+              </p>
+              <form onSubmit={handlePinSubmit} className="mt-3 flex gap-2">
+                <input
+                  type="text"
+                  maxLength={6}
+                  value={pinInput}
+                  onChange={(e) => setPinInput(e.target.value)}
+                  placeholder="400050"
+                  className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#F1E2D0] font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+                />
+                <button
+                  type="submit"
+                  className="h-9 px-3.5 rounded-lg bg-[#EA580C] text-white text-xs font-bold hover:bg-[#C2410C] cursor-pointer"
+                >
+                  Apply
+                </button>
+              </form>
+              {pinError && <p className="text-[11px] text-[#E11D48] mt-1.5">{pinError}</p>}
+              <div className="mt-3 pt-2.5 border-t border-[#F1E2D0] grid grid-cols-2 gap-1.5">
+                {QUICK_PINS.map((city) => (
+                  <button
+                    key={city.pin}
+                    type="button"
+                    onClick={() => {
+                      setDeliveryPin(city.pin);
+                      setPinPopoverOpen(false);
+                    }}
+                    className={`px-2 py-1.5 rounded-md text-left text-[11px] border cursor-pointer transition-colors ${
+                      deliveryPin === city.pin
+                        ? 'bg-[#FFF3E6] border-[#EA580C] text-[#C2410C] font-semibold'
+                        : 'bg-white border-[#F1E2D0] text-[#0B1936]'
+                    }`}
+                  >
+                    {city.city} · <span className="font-mono">{city.pin}</span>
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </>
   );
 }

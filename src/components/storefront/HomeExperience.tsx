@@ -7,18 +7,14 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Crown,
   Flame,
   Gift,
-  Heart,
   LayoutGrid,
-  Sparkles,
-  Tag,
-  Zap,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import {
   calculateBundleSubtotal,
+  formatCountdownParts,
   formatINR,
   getProductDisplayPricing,
 } from '../../lib/pricing';
@@ -48,65 +44,55 @@ const QUICK_TABS: Array<{ id: QuickDiscoveryTab; label: string }> = [
 const KEEP_SHOPPING_TILES: Array<{
   id: string;
   label: string;
+  caption: string;
   tab: QuickDiscoveryTab;
-  gradient: string;
-  textColor: string;
-  icon: typeof Heart;
+  image: string;
+  tint: string;
 }> = [
   {
     id: 'for-you',
     label: 'FOR YOU',
+    caption: 'Trending Now',
     tab: 'trending',
-    gradient: 'from-[#7C3AED] via-[#9333EA] to-[#EC4899]',
-    textColor: 'text-white',
-    icon: Heart,
+    image: '/src/assets/images/hero_flagship_atelier_1796229090053.jpg',
+    tint: 'from-[#0B1936]/85 via-[#0B1936]/35 to-transparent',
   },
   {
     id: 'new-drops',
     label: 'NEW DROPS',
+    caption: 'Fresh Releases',
     tab: 'all',
-    gradient: 'from-[#FFE4E6] via-[#FECDD3] to-[#FDA4AF]',
-    textColor: 'text-[#881337]',
-    icon: Sparkles,
+    image: '/src/assets/images/product_poplin_shirt_1796748484487.jpg',
+    tint: 'from-[#9A3412]/85 via-[#EA580C]/35 to-transparent',
   },
   {
     id: 'price-crash',
-    label: 'PRICE CRASH',
+    label: 'UNDER ₹5,000',
+    caption: 'Smart Buys',
     tab: 'under5k',
-    gradient: 'from-[#FEF3C7] via-[#FDE68A] to-[#FDBA74]',
-    textColor: 'text-[#9A3412]',
-    icon: Zap,
+    image: '/src/assets/images/product_brass_rollerball_1796318044923.jpg',
+    tint: 'from-[#C2410C]/85 via-[#F97316]/30 to-transparent',
   },
   {
     id: 'min-off',
     label: 'MAX SAVINGS',
+    caption: 'Top Markdowns',
     tab: 'deals',
-    gradient: 'from-[#FFE4E1] via-[#FBCFE8] to-[#F9A8D4]',
-    textColor: 'text-[#9D174D]',
-    icon: Tag,
+    image: '/src/assets/images/product_monolith_audio_1796229089738.jpg',
+    tint: 'from-[#9F1239]/85 via-[#FB7185]/35 to-transparent',
   },
   {
     id: 'bestsellers',
     label: 'BESTSELLERS',
+    caption: 'Top Rated',
     tab: 'bestsellers',
-    gradient: 'from-[#FDE68A] via-[#FCD34D] to-[#F59E0B]',
-    textColor: 'text-[#78350F]',
-    icon: Crown,
+    image: '/src/assets/images/product_chronograph_watch_1796229092090.jpg',
+    tint: 'from-[#0B1936]/85 via-[#15284E]/35 to-transparent',
   },
 ];
 
-function formatCountdownBoxes(endsAtIso: string, nowMs: number | null) {
-  if (nowMs === null) return { h: '00', m: '12', s: '00' };
-  const diff = Math.max(0, Date.parse(endsAtIso) - nowMs);
-  if (diff <= 0) return { h: '00', m: '00', s: '00' };
-  const totalHours = Math.floor(diff / (1000 * 60 * 60));
-  const mins = Math.floor((diff / (1000 * 60)) % 60);
-  const secs = Math.floor((diff / 1000) % 60);
-  return {
-    h: String(totalHours).padStart(2, '0'),
-    m: String(mins).padStart(2, '0'),
-    s: String(secs).padStart(2, '0'),
-  };
+function pad2(n: number) {
+  return String(n).padStart(2, '0');
 }
 
 export function HomeExperience() {
@@ -135,9 +121,11 @@ export function HomeExperience() {
 
   const currentSlide = slides[slideIdx] ?? slides[0];
   const activeCampaign = store.campaigns.find((c) => c.published) ?? store.campaigns[0];
-  const timer = activeCampaign ? formatCountdownBoxes(activeCampaign.endsAt, nowMs) : { h: '04', m: '28', s: '15' };
+  const timer =
+    activeCampaign && nowMs !== null
+      ? formatCountdownParts(activeCampaign.endsAt, nowMs)
+      : { days: 4, hours: 12, minutes: 30, seconds: 0, expired: false };
 
-  // Build dynamic visual shortcut tiles filtered by Audience folder tab (Screenshot 7)
   const categoryTiles = useMemo(() => {
     const allDepts = store.departments;
     const filteredDepts =
@@ -200,7 +188,6 @@ export function HomeExperience() {
       .slice(0, 2);
   }, [activeCampaign, store.products]);
 
-  // 3x3 Showcase Offer Cards (Screenshot 6)
   const offerShowcaseCards = useMemo(() => {
     return [...store.products]
       .filter((p) => p.active)
@@ -266,10 +253,9 @@ export function HomeExperience() {
   };
 
   return (
-    <main className="bg-[#F5F6FA] pb-16 lg:pb-12">
-      {/* 1. Curved Audience Folder Tabs + 2-Row Shortcut Icon Shelf (Screenshot 7) */}
-      <section className="bg-sunrise-aura border-b border-[#FBCFE8]/50">
-        {/* Curved Folder Tabs Row */}
+    <main className="bg-[#FFFBF5] pb-16 lg:pb-12">
+      {/* 1. Curved Sunset Audience Folder Tabs + Category Strip */}
+      <section className="bg-sunset-aura border-b border-[#FDBA74]/40">
         <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 pt-2 flex items-end justify-between gap-2">
           <div className="flex items-end gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
             {AUDIENCE_TABS.map((tab) => {
@@ -281,15 +267,15 @@ export function HomeExperience() {
                   onClick={() => setAudienceTab(tab.id)}
                   className={`relative px-3.5 sm:px-5 h-8 sm:h-9 text-[11px] sm:text-xs font-extrabold tracking-wide whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     isActive
-                      ? 'text-[#0F172A]'
-                      : 'text-[#475569] hover:text-[#0F172A]'
+                      ? 'text-[#0B1936]'
+                      : 'text-[#4E5B73] hover:text-[#EA580C]'
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="audienceFolderTab"
                       transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                      className="absolute inset-0 bg-white rounded-t-2xl border-t border-x border-[#FF3F6C]/35 shadow-[0_-4px_12px_-4px_rgba(255,63,108,0.14)]"
+                      className="absolute inset-0 bg-white rounded-t-2xl border-t border-x border-[#F97316]/45 shadow-[0_-4px_12px_-4px_rgba(234,88,12,0.16)]"
                     />
                   )}
                   <span className="relative z-10">{tab.label}</span>
@@ -302,14 +288,14 @@ export function HomeExperience() {
             href="/categories"
             prefetch
             aria-label="Browse all categories"
-            className="mb-1.5 w-7 h-7 rounded-lg bg-white/85 border border-[#E2E8F0] hover:border-[#FF3F6C] flex items-center justify-center text-[#0F172A] shrink-0 transition-colors"
+            className="mb-1.5 w-7 h-7 rounded-xl bg-white/90 border border-[#F1E2D0] hover:border-[#EA580C] flex items-center justify-center text-[#0B1936] hover:text-[#EA580C] shrink-0 transition-colors"
           >
             <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
         </div>
 
-        {/* Crisp White Icon Tile Strip Seamlessly Connected to Active Folder Tab */}
-        <div className="bg-white border-t border-[#FF3F6C]/20">
+        {/* Category Photography Shelf */}
+        <div className="bg-white border-t border-[#FDBA74]/30">
           <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 py-2.5 sm:py-3">
             <div className="grid grid-flow-col auto-cols-[66px] sm:auto-cols-[80px] lg:grid-flow-row lg:grid-cols-10 gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
               {categoryTiles.slice(0, 10).map((tile) => (
@@ -323,7 +309,7 @@ export function HomeExperience() {
                     whileHover={{ y: -2, scale: 1.04 }}
                     whileTap={{ scale: 0.92 }}
                     transition={{ type: 'spring', stiffness: 440, damping: 26 }}
-                    className="relative specular-card w-13 h-13 sm:w-15 sm:h-15 rounded-2xl overflow-hidden bg-[#FFF1F5] border border-[#E2E8F0] group-hover:border-[#FF3F6C] shadow-2xs"
+                    className="relative specular-card w-13 h-13 sm:w-15 sm:h-15 rounded-2xl overflow-hidden bg-[#FFF8F0] border border-[#F1E2D0] group-hover:border-[#EA580C] shadow-2xs"
                   >
                     <img
                       src={tile.image}
@@ -332,12 +318,18 @@ export function HomeExperience() {
                       className="w-full h-full object-cover"
                     />
                     {tile.badge && (
-                      <span className="absolute bottom-0 inset-x-0 bg-[#FF3F6C]/92 text-white text-[8px] font-extrabold text-center py-0.5 tracking-wider">
+                      <span
+                        className={`absolute bottom-0 inset-x-0 text-[8px] font-extrabold text-center py-0.5 tracking-wider ${
+                          tile.badge === 'HOT'
+                            ? 'bg-gradient-to-r from-[#EA580C] to-[#FB7185] text-white'
+                            : 'bg-[#0B1936] text-[#FACC15]'
+                        }`}
+                      >
                         {tile.badge}
                       </span>
                     )}
                   </motion.div>
-                  <span className="text-[10.5px] sm:text-[11px] font-semibold text-[#0F172A] group-hover:text-[#FF3F6C] transition-colors text-center truncate w-full">
+                  <span className="text-[10.5px] sm:text-[11px] font-semibold text-[#0B1936] group-hover:text-[#EA580C] transition-colors text-center truncate w-full">
                     {tile.label}
                   </span>
                 </Link>
@@ -347,35 +339,34 @@ export function HomeExperience() {
         </div>
       </section>
 
-      {/* 2. Early Access / Spotlight Hero Stage + Crimson Runway Flash Drop */}
+      {/* 2. Early Access Hero Showcase + Sunset Runway Flash Drop */}
       <section className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 pt-3 sm:pt-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
           {currentSlide && (
             <div className="lg:col-span-8 flex flex-col">
-              {/* Spotlight Event Header Strip (Screenshot 7) */}
               <div className="flex items-center justify-between px-1 pb-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="px-2 py-0.5 rounded-md bg-gradient-to-r from-[#FF3F6C] to-[#EA580C] text-white text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+                  <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#FB7185] text-white text-[10px] font-extrabold uppercase tracking-wider shrink-0 shadow-xs">
                     Live Drop
                   </span>
-                  <p className="font-display text-sm sm:text-base font-extrabold tracking-tight text-[#0F172A] truncate">
+                  <p className="font-display text-sm sm:text-base font-extrabold tracking-tight text-[#0B1936] truncate">
                     EARLY ACCESS IS LIVE
                   </p>
                 </div>
                 <Link
                   href="/flash-sales"
                   prefetch
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#FF3F6C] hover:underline shrink-0"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#EA580C] hover:text-[#C2410C] shrink-0"
                 >
                   <span>Explore</span>
-                  <span className="w-5 h-5 rounded-full bg-[#FF3F6C] text-white flex items-center justify-center">
+                  <span className="w-5 h-5 rounded-full bg-[#EA580C] text-white flex items-center justify-center">
                     <ArrowRight className="w-3 h-3" aria-hidden="true" />
                   </span>
                 </Link>
               </div>
 
               <div
-                className="relative flex-1 rounded-2xl overflow-hidden border border-[#FBCFE8] bg-[#4C0519] min-h-[224px] sm:min-h-[300px] lg:min-h-[330px] shadow-md"
+                className="relative flex-1 rounded-2xl overflow-hidden border border-[#FDBA74]/60 bg-[#0B1936] min-h-[236px] sm:min-h-[308px] lg:min-h-[340px] shadow-[0_18px_40px_-18px_rgba(11,25,54,0.45)]"
                 onMouseEnter={() => setCarouselPaused(true)}
                 onMouseLeave={() => setCarouselPaused(false)}
               >
@@ -426,37 +417,31 @@ export function HomeExperience() {
 
                 <div className="relative z-10 h-full flex flex-col justify-end p-3 sm:p-4">
                   <div className="glass-dark rounded-2xl p-3 sm:p-4 shadow-xl">
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.div
-                        key={currentSlide.id}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-[#34D399]" aria-hidden="true" />
-                          <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FDE68A]">
-                            {currentSlide.eyebrow}
-                          </p>
-                        </div>
-                        <div className="flex items-end justify-between gap-3 mt-1">
-                          <h1 className="font-display text-[17px] sm:text-2xl lg:text-[30px] font-bold leading-[1.15] text-white max-w-xl text-balance line-clamp-2">
-                            {currentSlide.title}
-                          </h1>
+                    <motion.div
+                      key={currentSlide.id}
+                      initial={{ opacity: 0.65, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FACC15]">
+                        {currentSlide.eyebrow}
+                      </p>
+                      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-3 mt-1">
+                        <h1 className="font-display text-[17px] sm:text-2xl lg:text-[26px] font-bold leading-[1.2] text-white max-w-xl text-balance">
+                          {currentSlide.title}
+                        </h1>
                           <Link
                             href={currentSlide.ctaHref}
                             prefetch
-                            className="btn-sheen shrink-0 inline-flex items-center gap-1.5 h-9 sm:h-10 px-4 sm:px-5 rounded-full bg-white hover:bg-[#FFF1F2] active:scale-95 text-[#0F172A] text-xs font-extrabold transition-all shadow-sm"
+                            className="btn-sheen shrink-0 inline-flex items-center gap-1.5 h-9 sm:h-10 px-4 sm:px-5 rounded-full bg-gradient-to-r from-[#FACC15] to-[#F97316] hover:from-[#FEF08A] hover:to-[#EA580C] active:scale-95 text-[#0B1936] text-xs font-extrabold transition-all shadow-sm"
                           >
                             <span>Shop Now</span>
-                            <span className="w-4 h-4 rounded-full bg-[#0F172A] text-white flex items-center justify-center">
+                            <span className="w-4 h-4 rounded-full bg-[#0B1936] text-[#FACC15] flex items-center justify-center">
                               <ArrowRight className="w-2.5 h-2.5" aria-hidden="true" />
                             </span>
                           </Link>
-                        </div>
-                      </motion.div>
-                    </AnimatePresence>
+                      </div>
+                    </motion.div>
 
                     <div className="mt-2.5 flex items-center gap-1.5">
                       {slides.map((s, idx) => {
@@ -481,7 +466,7 @@ export function HomeExperience() {
                                   ease: 'linear',
                                 }}
                                 style={{ transformOrigin: 'left' }}
-                                className="block w-full h-full bg-[#FDE68A] rounded-full"
+                                className="block w-full h-full bg-[#FACC15] rounded-full"
                               />
                             )}
                           </button>
@@ -494,24 +479,38 @@ export function HomeExperience() {
             </div>
           )}
 
-          {/* Crimson Runway / Flash Drop Panel (Screenshot 2 & 6) */}
-          <div className="lg:col-span-4 bg-white border border-[#FECDD3] rounded-2xl flex flex-col justify-between overflow-hidden shadow-sm">
-            <div className="px-3.5 sm:px-4 py-3 bg-crimson-runway text-white flex items-center justify-between gap-2">
+          {/* Sunset Runway Flash Drop Panel */}
+          <div className="lg:col-span-4 bg-white border border-[#FDBA74]/60 rounded-2xl flex flex-col justify-between overflow-hidden shadow-sm">
+            <div className="px-3.5 sm:px-4 py-3 bg-sunset-runway text-white flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-display text-sm sm:text-base font-extrabold flex items-center gap-1.5">
-                  <Flame className="w-4 h-4 text-[#FDE68A]" aria-hidden="true" />
+                  <Flame className="w-4 h-4 text-[#FACC15]" aria-hidden="true" />
                   <span>RUNWAY FLASH DROP</span>
                 </p>
-                <p className="text-[11px] text-white/85 truncate mt-0.5">
-                  Code <span className="font-mono font-bold text-[#FDE68A]">EZEE15</span> · {deliveryEtaLabel} ({deliveryPin})
+                <p className="text-[11px] text-[#FFEDD5] truncate mt-0.5">
+                  Code <span className="font-mono font-bold text-[#FACC15]">EZEE15</span> · {deliveryEtaLabel} ({deliveryPin})
                 </p>
               </div>
-              <div className="flex items-center gap-1 font-mono text-[11px] font-bold tabular-nums shrink-0">
-                <span className="px-1.5 py-0.5 rounded bg-black/35 text-[#FDE68A]">{timer.h}h</span>
-                <span>:</span>
-                <span className="px-1.5 py-0.5 rounded bg-black/35 text-[#FDE68A]">{timer.m}m</span>
-                <span>:</span>
-                <span className="px-1.5 py-0.5 rounded bg-black/35 text-[#FDE68A]">{timer.s}s</span>
+              <div className="flex items-center gap-0.5 font-mono text-[10.5px] font-bold tabular-nums shrink-0">
+                {timer.days > 0 && (
+                  <>
+                    <span className="px-1.5 py-0.5 rounded bg-black/35 text-[#FACC15]">
+                      {timer.days}d
+                    </span>
+                    <span className="text-[#FACC15]">:</span>
+                  </>
+                )}
+                <span className="px-1.5 py-0.5 rounded bg-black/35 text-[#FACC15]">
+                  {pad2(timer.hours)}h
+                </span>
+                <span className="text-[#FACC15]">:</span>
+                <span className="px-1.5 py-0.5 rounded bg-black/35 text-[#FACC15]">
+                  {pad2(timer.minutes)}m
+                </span>
+                <span className="text-[#FACC15]">:</span>
+                <span className="px-1.5 py-0.5 rounded bg-black/35 text-[#FACC15]">
+                  {pad2(timer.seconds)}s
+                </span>
               </div>
             </div>
 
@@ -527,7 +526,7 @@ export function HomeExperience() {
                     <Link
                       href={`/product/${item.slug}`}
                       prefetch
-                      className="specular-card w-16 h-16 rounded-xl overflow-hidden bg-[#FFF1F5] border border-[#FECDD3]/60 shrink-0"
+                      className="specular-card w-16 h-16 rounded-xl overflow-hidden bg-[#FFF8F0] border border-[#F1E2D0] shrink-0"
                     >
                       <ProductVisual
                         product={item}
@@ -536,18 +535,18 @@ export function HomeExperience() {
                       />
                     </Link>
                     <div className="flex-1 min-w-0">
-                      <span className="text-[10px] font-extrabold uppercase text-[#FF3F6C]">
-                        MIN. {pricing.discountPercent}% OFF · Limited Drop
+                      <span className="text-[10px] font-extrabold uppercase text-[#EA580C]">
+                        MIN. {pricing.discountPercent}% OFF · Flash Price
                       </span>
                       <Link
                         href={`/product/${item.slug}`}
                         prefetch
-                        className="text-xs sm:text-[13px] font-bold text-[#0F172A] truncate block hover:text-[#FF3F6C]"
+                        className="text-xs sm:text-[13px] font-bold text-[#0B1936] truncate block hover:text-[#EA580C]"
                       >
                         {item.name}
                       </Link>
                       <div className="flex items-baseline gap-1.5 mt-0.5">
-                        <span className="font-mono text-sm font-bold text-[#0F172A] tabular-nums">
+                        <span className="font-mono text-sm font-bold text-[#0B1936] tabular-nums">
                           {formatINR(pricing.effectiveUnitPrice)}
                         </span>
                         {pricing.compareAtPrice && (
@@ -562,7 +561,7 @@ export function HomeExperience() {
                         whileTap={{ scale: 0.9 }}
                         type="button"
                         onClick={() => addToBag(item.id, firstVariant.id, 1, false)}
-                        className="h-8 px-3 rounded-xl bg-[#FF3F6C] hover:bg-[#E11D48] text-white text-xs font-bold uppercase shrink-0 transition-colors cursor-pointer shadow-xs"
+                        className="h-8 px-3.5 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:from-[#C2410C] hover:to-[#9A3412] text-white text-xs font-bold uppercase shrink-0 transition-all cursor-pointer shadow-xs"
                       >
                         Add
                       </motion.button>
@@ -572,23 +571,23 @@ export function HomeExperience() {
               })}
             </div>
 
-            <div className="px-4 py-2.5 bg-white border-t border-[#FECDD3]/60 flex items-center justify-between text-xs font-bold">
-              <Link href="/flash-sales" prefetch className="text-[#FF3F6C] hover:underline inline-flex items-center gap-1">
+            <div className="px-4 py-2.5 bg-white border-t border-[#F1E2D0] flex items-center justify-between text-xs font-bold">
+              <Link href="/flash-sales" prefetch className="text-[#EA580C] hover:text-[#C2410C] inline-flex items-center gap-1">
                 <span>View All Flash Deals</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
-              <Link href="/deals" prefetch className="text-[#475569] hover:text-[#0F172A]">
-                Promo Codes →
+              <Link href="/deals" prefetch className="text-[#0B1936] hover:text-[#EA580C]">
+                Coupons →
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Co-Powered Brands Strip + Instant UPI/Card Savings Banner (Screenshots 6 & 7) */}
+      {/* 3. Partner Houses Strip + Sunset Promo Banner */}
       <section className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 pt-3">
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 space-y-2.5">
-          <div className="grid grid-cols-3 divide-x divide-[#E2E8F0] text-center">
+        <div className="bg-white border border-[#F1E2D0] rounded-2xl p-3 space-y-2.5">
+          <div className="grid grid-cols-3 divide-x divide-[#F1E2D0] text-center">
             {activeBrands.slice(0, 3).map((b, i) => (
               <Link
                 key={b.id}
@@ -596,10 +595,10 @@ export function HomeExperience() {
                 prefetch
                 className="px-2 py-1 group"
               >
-                <p className="text-[9px] font-bold uppercase tracking-widest text-[#64748B]">
-                  {i === 1 ? 'POWERED BY' : 'CO-POWERED BY'}
+                <p className="text-[9px] font-bold uppercase tracking-widest text-[#4E5B73]">
+                  {i === 1 ? 'FEATURED HOUSE' : 'CO-CURATED BY'}
                 </p>
-                <p className="font-display text-xs sm:text-sm font-extrabold text-[#0F172A] group-hover:text-[#FF3F6C] truncate mt-0.5 transition-colors">
+                <p className="font-display text-xs sm:text-sm font-extrabold text-[#0B1936] group-hover:text-[#EA580C] truncate mt-0.5 transition-colors">
                   {b.name}
                 </p>
               </Link>
@@ -609,47 +608,62 @@ export function HomeExperience() {
           <Link
             href="/deals"
             prefetch
-            className="flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#312E81] text-white text-xs"
+            className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#0B1936] via-[#15284E] to-[#C2410C] text-white text-xs shadow-xs"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="px-2 py-0.5 rounded bg-[#FACC15] text-[#0F172A] font-mono text-[10px] font-extrabold shrink-0">
+              <span className="px-2 py-0.5 rounded-md bg-[#FACC15] text-[#0B1936] font-mono text-[10px] font-extrabold shrink-0">
                 15% OFF
               </span>
               <span className="font-semibold truncate">
-                Instant Savings with code <span className="font-mono text-[#FDE68A]">EZEE15</span> &amp; UPI AutoPay
+                Save 15% over ₹3,500 with code <span className="font-mono text-[#FACC15]">EZEE15</span> &amp; instant UPI AutoPay
               </span>
             </div>
-            <ArrowRight className="w-3.5 h-3.5 text-[#FDE68A] shrink-0" aria-hidden="true" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#FACC15] shrink-0" aria-hidden="true" />
           </Link>
         </div>
       </section>
 
-      {/* 4. KEEP SHOPPING — 5 Vibrant Gradient Quick-Action Tiles (Screenshot 3) */}
+      {/* 4. KEEP SHOPPING — 5 Real-Photography Visual Quick Tiles */}
       <section className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 pt-3 sm:pt-4">
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-5">
-          <p className="font-display text-center text-sm sm:text-base font-extrabold uppercase tracking-wider text-[#881337] mb-3">
-            Keep Shopping
-          </p>
-          <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
+        <div className="bg-white border border-[#F1E2D0] rounded-2xl p-3 sm:p-5">
+          <div className="flex items-center justify-between mb-3">
+            <p className="font-display text-sm sm:text-base font-extrabold uppercase tracking-wider text-[#0B1936]">
+              Keep Shopping
+            </p>
+            <Link href="/shop" className="text-xs font-bold text-[#EA580C] hover:underline">
+              Full Store →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
             {KEEP_SHOPPING_TILES.map((tile) => {
-              const Icon = tile.icon;
               const isSelected = activeTab === tile.tab;
               return (
                 <motion.button
                   key={tile.id}
                   type="button"
                   whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.93 }}
+                  whileTap={{ scale: 0.96 }}
                   onClick={() => handleTileSelect(tile.tab)}
-                  className={`relative rounded-xl sm:rounded-2xl p-2 sm:p-3.5 bg-gradient-to-br ${tile.gradient} ${tile.textColor} flex flex-col items-center justify-between gap-1.5 min-h-[76px] sm:min-h-[96px] cursor-pointer shadow-xs transition-all ${
-                    isSelected ? 'ring-2 ring-offset-2 ring-[#FF3F6C]' : ''
+                  className={`relative rounded-2xl overflow-hidden h-24 sm:h-28 text-left cursor-pointer group border transition-all ${
+                    isSelected
+                      ? 'ring-2 ring-[#EA580C] ring-offset-2 border-[#EA580C]'
+                      : 'border-[#F1E2D0] hover:border-[#F97316]'
                   }`}
                 >
-                  <span className="text-[9px] sm:text-[11px] font-extrabold uppercase tracking-tight text-center leading-tight">
-                    {tile.label}
-                  </span>
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/35 backdrop-blur-xs flex items-center justify-center shadow-inner">
-                    <Icon className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+                  <img
+                    src={tile.image}
+                    alt={tile.label}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className={`absolute inset-0 bg-gradient-to-t ${tile.tint}`} />
+                  <div className="absolute inset-x-2.5 bottom-2 text-white">
+                    <p className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide leading-tight">
+                      {tile.label}
+                    </p>
+                    <p className="text-[10px] text-[#FEF9C3] font-medium truncate">
+                      {tile.caption}
+                    </p>
                   </div>
                 </motion.button>
               );
@@ -658,22 +672,26 @@ export function HomeExperience() {
         </div>
       </section>
 
-      {/* 5. WELCOME / FLASH OFFERS — 3-Column Coral Stage Grid with Live Countdown (Screenshot 6) */}
+      {/* 5. WELCOME OFFERS — Coral & Sunset Showcase Grid */}
       <section className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 pt-3 sm:pt-4">
-        <div className="bg-coral-offers border border-[#FECDD3] rounded-2xl p-3 sm:p-5 space-y-3.5">
+        <div className="bg-coral-offers border border-[#FB7185]/35 rounded-2xl p-3 sm:p-5 space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start gap-2">
-              <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[#E11D48] to-[#EA580C] text-white font-display text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-sm">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+              <span className="px-3.5 py-1 rounded-full bg-gradient-to-r from-[#EA580C] to-[#E11D48] text-white font-display text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-sm">
                 Welcome Offers
               </span>
-              <span className="text-xs font-semibold text-[#881337]">
-                Deal Ends In <span className="font-mono font-bold tabular-nums">{timer.h}h : {timer.m}m : {timer.s}s</span>
+              <span className="text-xs font-semibold text-[#0B1936]">
+                Ends in{' '}
+                <span className="font-mono font-bold text-[#C2410C] tabular-nums">
+                  {timer.days > 0 ? `${timer.days}d : ` : ''}
+                  {pad2(timer.hours)}h : {pad2(timer.minutes)}m : {pad2(timer.seconds)}s
+                </span>
               </span>
             </div>
             <Link
               href="/deals"
               prefetch
-              className="text-xs font-bold text-[#BE123C] hover:underline"
+              className="text-xs font-bold text-[#C2410C] hover:text-[#9A3412] hover:underline"
             >
               Unlock All Coupons →
             </Link>
@@ -688,25 +706,25 @@ export function HomeExperience() {
                   key={prod.id}
                   href={`/product/${prod.slug}`}
                   prefetch
-                  className="group bg-white rounded-xl sm:rounded-2xl overflow-hidden deal-card-glow flex flex-col hover:-translate-y-0.5 transition-transform"
+                  className="group bg-white rounded-2xl overflow-hidden deal-card-glow flex flex-col hover:-translate-y-0.5 transition-transform"
                 >
-                  <div className="relative aspect-[4/4.4] w-full overflow-hidden bg-[#FFF1F5]">
+                  <div className="relative aspect-[4/4.4] w-full overflow-hidden bg-[#FFF8F0]">
                     <img
                       src={prod.imageUrl}
                       alt={prod.name}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-1.5 sm:p-2 text-center">
-                      <p className="text-[10px] sm:text-xs font-extrabold text-white tracking-tight">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1936]/90 via-[#0B1936]/40 to-transparent p-1.5 sm:p-2 text-center">
+                      <p className="text-[10px] sm:text-xs font-extrabold text-[#FACC15] tracking-tight">
                         {pricing.discountPercent > 0
                           ? `MIN. ${pricing.discountPercent}% OFF`
                           : `AT ${formatINR(pricing.effectiveUnitPrice)}`}
                       </p>
                     </div>
                   </div>
-                  <div className="px-1.5 py-1.5 sm:py-2 bg-white text-center">
-                    <p className="font-display text-[10.5px] sm:text-xs font-extrabold text-[#0F172A] truncate uppercase">
+                  <div className="px-1.5 py-2 bg-white text-center">
+                    <p className="font-display text-[10.5px] sm:text-xs font-extrabold text-[#0B1936] truncate uppercase">
                       {brandName}
                     </p>
                   </div>
@@ -717,19 +735,19 @@ export function HomeExperience() {
         </div>
       </section>
 
-      {/* 6. EXPLORE MORE DEALS — Radiant Lavender Dual-Spotlight Shelf (Screenshot 5) */}
+      {/* 6. EXPLORE MORE DEALS — Sunshine & Warm Cream Bundle Stage */}
       <section className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 pt-3 sm:pt-4">
-        <div className="bg-lavender-deals border border-[#E9D5FF] rounded-2xl p-3 sm:p-5 space-y-3">
+        <div className="bg-sunshine-deals border border-[#FACC15]/50 rounded-2xl p-3 sm:p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="font-display text-sm sm:text-lg font-extrabold uppercase tracking-wide text-[#581C87]">
-                Explore More Deals
+              <p className="font-display text-sm sm:text-lg font-extrabold uppercase tracking-wide text-[#0B1936]">
+                Curated Sets &amp; Bundles
               </p>
-              <p className="text-[11px] text-[#6B21A8]">
-                Curated Studio Combos &amp; Guild Exclusives
+              <p className="text-[11px] text-[#9A3412] font-medium">
+                Paired essentials with extra automatic savings
               </p>
             </div>
-            <Link href="/collections" prefetch className="text-xs font-bold text-[#7E22CE] hover:underline shrink-0">
+            <Link href="/collections" prefetch className="text-xs font-bold text-[#C2410C] hover:underline shrink-0">
               Lookbooks →
             </Link>
           </div>
@@ -741,9 +759,9 @@ export function HomeExperience() {
               return (
                 <div
                   key={bundle.id}
-                  className="bg-white rounded-2xl p-3.5 lavender-card-glow flex items-center gap-3 hover:-translate-y-0.5 transition-transform"
+                  className="bg-white rounded-2xl p-3.5 deal-card-glow flex items-center gap-3 hover:-translate-y-0.5 transition-transform"
                 >
-                  <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#FAF5FF] border border-[#E9D5FF] shrink-0">
+                  <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#FFF8F0] border border-[#F1E2D0] shrink-0">
                     {firstProd ? (
                       <img
                         src={firstProd.imageUrl}
@@ -752,19 +770,19 @@ export function HomeExperience() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <Gift className="w-8 h-8 m-6 text-[#9333EA]" aria-hidden="true" />
+                      <Gift className="w-8 h-8 m-6 text-[#EA580C]" aria-hidden="true" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#9333EA]">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#EA580C]">
                       SAVE {bundle.discountPercent}% · {bundle.items.length} ITEMS
                     </span>
-                    <h3 className="font-display text-sm sm:text-base font-bold text-[#0F172A] truncate mt-0.5">
+                    <h3 className="font-display text-sm sm:text-base font-bold text-[#0B1936] truncate mt-0.5">
                       {bundle.title}
                     </h3>
                     <div className="flex items-center justify-between gap-2 mt-2">
                       <div>
-                        <span className="font-mono text-sm font-bold text-[#0F172A] tabular-nums">
+                        <span className="font-mono text-sm font-bold text-[#0B1936] tabular-nums">
                           {formatINR(summary.bundleTotal)}
                         </span>
                         <span className="ml-1.5 font-mono text-[11px] text-[#94A3B8] line-through tabular-nums">
@@ -775,7 +793,7 @@ export function HomeExperience() {
                         whileTap={{ scale: 0.9 }}
                         type="button"
                         onClick={() => addBundleToBag(bundle)}
-                        className="h-8 px-3 rounded-full bg-[#7E22CE] hover:bg-[#6B21A8] text-white text-[11px] font-bold cursor-pointer shrink-0"
+                        className="h-8 px-3.5 rounded-full bg-[#0B1936] hover:bg-[#EA580C] text-white text-[11px] font-bold transition-colors cursor-pointer shrink-0"
                       >
                         Add Set
                       </motion.button>
@@ -788,18 +806,18 @@ export function HomeExperience() {
         </div>
       </section>
 
-      {/* 7. Live Shoppable Bazaar Grid with Gliding Filter Chips (Screenshots 3 & 4) */}
+      {/* 7. Live Shoppable Product Grid */}
       <section ref={gridRef} className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 pt-3 sm:pt-4">
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-5">
+        <div className="bg-white border border-[#F1E2D0] rounded-2xl p-3 sm:p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3.5 sm:mb-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg sm:text-2xl font-bold text-[#0F172A]">
+              <h2 className="font-display text-lg sm:text-2xl font-bold text-[#0B1936]">
                 {audienceTab === 'all' ? 'Trending & Curated Picks' : `${audienceTab.toUpperCase()} Edit`}
               </h2>
               <Link
                 href="/shop"
                 prefetch
-                className="sm:hidden text-xs font-bold text-[#FF3F6C]"
+                className="sm:hidden text-xs font-bold text-[#EA580C]"
               >
                 See all →
               </Link>
@@ -815,15 +833,15 @@ export function HomeExperience() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`relative px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
                       isActive
-                        ? 'text-white border-[#FF3F6C]'
-                        : 'text-[#475569] bg-white border-[#E2E8F0] hover:border-[#0F172A] hover:text-[#0F172A]'
+                        ? 'text-white border-[#EA580C]'
+                        : 'text-[#4E5B73] bg-white border-[#F1E2D0] hover:border-[#0B1936] hover:text-[#0B1936]'
                     }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="homeDiscoveryTab"
                         transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                        className="absolute inset-0 rounded-full bg-[#FF3F6C]"
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#EA580C] to-[#F97316]"
                       />
                     )}
                     <span className="relative z-10">{tab.label}</span>
@@ -852,7 +870,7 @@ export function HomeExperience() {
             <Link
               href="/shop"
               prefetch
-              className="btn-sheen inline-flex items-center gap-2 h-10 sm:h-11 px-6 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold transition-colors"
+              className="btn-sheen inline-flex items-center gap-2 h-10 sm:h-11 px-6 rounded-full bg-[#0B1936] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors"
             >
               <span>Browse All {store.products.length} Products</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

@@ -12,8 +12,7 @@ function SearchPageInner() {
     <CatalogView
       eyebrow="Search Results"
       title={q ? `Results for "${q}"` : 'Search the Catalogue'}
-      subtitle="Filter results by department, price in INR, brand studio, colour, size, or savings."
-      bannerBg="#FAF9F6"
+      subtitle="Filter results by department, price, color, size, or savings."
       initialCriteria={{ query: q }}
     />
   );
@@ -21,7 +20,7 @@ function SearchPageInner() {
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAF9F6]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FFFBF5]" />}>
       <SearchPageInner />
     </Suspense>
   );

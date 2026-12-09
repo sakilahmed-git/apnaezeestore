@@ -5,27 +5,28 @@
   --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #F5F6FA;
+  --color-canvas: #FFFBF5;
   --color-gallery: #FFFFFF;
-  --color-tint: #FFF1F5;
-  --color-obsidian: #0F172A;
-  --color-border-hairline: #E2E8F0;
-  --color-ink: #0F172A;
-  --color-muted: #475569;
-  --color-sapphire: #1D4ED8;
-  --color-rose-brand: #FF3F6C;
-  --color-saffron: #EA580C;
-  --color-amber: #F59E0B;
+  --color-tint: #FFF3E6;
+  --color-obsidian: #0B1936;
+  --color-border-hairline: #F1E2D0;
+  --color-ink: #0B1936;
+  --color-muted: #4E5B73;
+  --color-sapphire: #15284E;
+  --color-rose-brand: #FB7185;
+  --color-saffron: #F97316;
+  --color-burnt: #C2410C;
+  --color-amber: #FACC15;
   --color-express: #059669;
-  --color-crimson: #BE123C;
+  --color-crimson: #E11D48;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #F5F6FA;
-    color: #0F172A;
+    background-color: #FFFBF5;
+    color: #0B1936;
     color-scheme: light;
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
@@ -57,67 +58,88 @@
   }
 }
 
-/* Vibrant Indian Commerce Surfaces */
+/* Vibrant Sunset Orange Luxury-Light Surfaces */
 .bg-marketplace-stage {
-  background-color: #F5F6FA;
+  background-color: #FFFBF5;
 }
 
-.bg-sunrise-aura {
+.bg-sunrise-aura,
+.bg-sunset-aura {
   background: linear-gradient(
     180deg,
-    #FFE5EC 0%,
-    #FFF0F3 34%,
-    #FFF7ED 72%,
-    #FFFFFF 100%
+    #FFE5CC 0%,
+    #FFF2E6 38%,
+    #FFF9F2 74%,
+    #FFFBF5 100%
   );
 }
 
-.bg-sunrise-header {
+.bg-sunrise-header,
+.bg-sunset-header {
   background: linear-gradient(
     135deg,
-    #FFE3EC 0%,
-    #FFF0E6 52%,
-    #FEF7E7 100%
+    #FFF1E0 0%,
+    #FFE6EB 52%,
+    #FEF9C3 100%
   );
 }
 
 .bg-coral-offers {
   background: linear-gradient(
     180deg,
-    #FFE4DE 0%,
-    #FFF1EC 48%,
-    #FFFFFF 100%
+    #FFE4E6 0%,
+    #FFF1E6 52%,
+    #FFFBF5 100%
   );
 }
 
-.bg-lavender-deals {
+.bg-lavender-deals,
+.bg-sunshine-deals {
   background: linear-gradient(
     180deg,
-    #F3E8FF 0%,
-    #FAF5FF 48%,
-    #FFFFFF 100%
+    #FEF9C3 0%,
+    #FFF5E6 52%,
+    #FFFBF5 100%
   );
 }
 
-.bg-crimson-runway {
+.bg-crimson-runway,
+.bg-sunset-runway {
   background: linear-gradient(
     135deg,
-    #4C0519 0%,
-    #881337 52%,
-    #BE123C 100%
+    #0B1936 0%,
+    #15284E 52%,
+    #9A3412 100%
+  );
+}
+
+.bg-hero-ambient {
+  background: linear-gradient(
+    135deg,
+    #0B1936 0%,
+    #172B54 55%,
+    #C2410C 100%
   );
 }
 
 .bg-commerce-sapphire {
-  background-color: #1D4ED8;
+  background-color: #0B1936;
 }
 
 .bg-festive-velvet {
-  background-color: #0F172A;
+  background: linear-gradient(135deg, #0B1936 0%, #7C2D12 100%);
 }
 
 .bg-cobalt-studio {
-  background-color: #1E3A8A;
+  background: linear-gradient(135deg, #0B1936 0%, #15284E 100%);
+}
+
+.bg-emerald-atelier {
+  background: linear-gradient(135deg, #064E3B 0%, #0B1936 100%);
+}
+
+.bg-plum-occasion {
+  background: linear-gradient(135deg, #881337 0%, #C2410C 100%);
 }
 
 .bg-flash-drop {
@@ -129,34 +151,25 @@
 }
 
 .deal-card-glow {
-  border: 1px solid rgba(255, 63, 108, 0.24);
-  box-shadow: 0 10px 26px -14px rgba(190, 18, 60, 0.24);
+  border: 1px solid rgba(249, 115, 22, 0.28);
+  box-shadow: 0 12px 28px -14px rgba(194, 65, 12, 0.24);
 }
 
 .lavender-card-glow {
-  border: 1px solid rgba(147, 51, 234, 0.22);
-  box-shadow: 0 10px 26px -14px rgba(126, 34, 206, 0.2);
+  border: 1px solid rgba(251, 113, 133, 0.28);
+  box-shadow: 0 12px 28px -14px rgba(244, 63, 94, 0.2);
 }
 
 .media-scrim {
   background: linear-gradient(
     180deg,
-    rgba(15, 23, 42, 0.04) 0%,
-    rgba(15, 23, 42, 0.34) 52%,
-    rgba(15, 23, 42, 0.88) 100%
+    rgba(11, 25, 54, 0.04) 0%,
+    rgba(11, 25, 54, 0.36) 52%,
+    rgba(11, 25, 54, 0.9) 100%
   );
 }
 
-@keyframes light-shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-@keyframes rose-shimmer {
+@keyframes sunset-shimmer {
   0% {
     background-position: -200% 0;
   }
@@ -177,32 +190,32 @@
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    #F3ECEF 18%,
-    #FFF7F9 50%,
-    #F3ECEF 82%
+    #F7EAD9 18%,
+    #FFF9F2 50%,
+    #F7EAD9 82%
   );
   background-size: 200% 100%;
-  animation: rose-shimmer 1.05s infinite linear;
+  animation: sunset-shimmer 1.05s infinite linear;
 }
 
 .glass-surface {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 251, 245, 0.88);
   backdrop-filter: blur(18px) saturate(165%);
   -webkit-backdrop-filter: blur(18px) saturate(165%);
 }
 
 .glass-dark {
-  background: rgba(15, 23, 42, 0.66);
+  background: rgba(11, 25, 54, 0.72);
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 237, 213, 0.2);
 }
 
 .glass-pill {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(12px) saturate(150%);
   -webkit-backdrop-filter: blur(12px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(251, 146, 60, 0.35);
 }
 
 .specular-card {
@@ -218,7 +231,7 @@
   background: linear-gradient(
     115deg,
     transparent,
-    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.36),
     transparent
   );
   transform: translateX(-160%) skewX(-20deg);

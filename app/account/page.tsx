@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Award, Heart, LogOut, MapPin, Package, Undo2, User } from 'lucide-react';
 import { useStore } from '@/src/context/StoreContext';
 import { formatINR } from '@/src/lib/pricing';
+import { PWAInstallButton } from '@/src/components/pwa/PWAInstallButton';
 
 export default function AccountPage() {
   const {
@@ -37,7 +38,7 @@ export default function AccountPage() {
     lifetimeSpend >= 50000
       ? 'Atelier Patron'
       : lifetimeSpend >= 20000
-        ? 'Studio Collector'
+        ? 'Preferred Member'
         : 'Bazaar Member';
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
@@ -57,28 +58,28 @@ export default function AccountPage() {
   };
 
   return (
-    <main className="min-h-screen pb-16">
-      <section className="bg-[#EFF4FF] border-b border-[#E5E1D8]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <main className="min-h-screen bg-[#FFFBF5] pb-16">
+      <section className="bg-sunset-aura border-b border-[#F1E2D0]">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-9 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-[#1D4ED8]">
-              Customer Hub
+            <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#EA580C]">
+              Customer Account
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111113] mt-1">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1936] mt-1">
               {store.customerProfile.name}
             </h1>
-            <p className="text-sm text-[#52525B] mt-1">
+            <p className="text-sm text-[#4E5B73] mt-1">
               {store.customerProfile.email} · {loyaltyTier}
             </p>
           </div>
 
-          <div className="bg-white border border-[#DBEAFE] rounded-xl px-5 py-3 flex items-center gap-3">
-            <Award className="w-5 h-5 text-[#1D4ED8]" aria-hidden="true" />
+          <div className="bg-white border border-[#FDBA74]/60 rounded-2xl px-5 py-3 flex items-center gap-3 shadow-2xs">
+            <Award className="w-5 h-5 text-[#EA580C]" aria-hidden="true" />
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#52525B]">
-                Verified Lifetime Spend
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#4E5B73]">
+                Total Spend
               </p>
-              <p className="font-mono text-base font-semibold text-[#111113] tabular-nums">
+              <p className="font-mono text-base font-bold text-[#0B1936] tabular-nums">
                 {formatINR(lifetimeSpend)}
               </p>
             </div>
@@ -87,105 +88,105 @@ export default function AccountPage() {
       </section>
 
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left Navigation & Profile */}
         <div className="lg:col-span-7 space-y-6">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Link
               href="/orders"
-              className="p-4 rounded-xl bg-white border border-[#E5E1D8] hover:border-[#111113] space-y-1.5"
+              className="p-4 rounded-2xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] space-y-1.5 transition-colors"
             >
-              <Package className="w-5 h-5 text-[#1D4ED8]" aria-hidden="true" />
-              <p className="text-sm font-semibold text-[#111113]">Orders</p>
-              <p className="font-mono text-xs text-[#52525B]">{store.orders.length} total</p>
+              <Package className="w-5 h-5 text-[#EA580C]" aria-hidden="true" />
+              <p className="text-sm font-bold text-[#0B1936]">Orders</p>
+              <p className="font-mono text-xs text-[#4E5B73]">{store.orders.length} total</p>
             </Link>
             <Link
               href="/account/addresses"
-              className="p-4 rounded-xl bg-white border border-[#E5E1D8] hover:border-[#111113] space-y-1.5"
+              className="p-4 rounded-2xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] space-y-1.5 transition-colors"
             >
-              <MapPin className="w-5 h-5 text-[#C2410C]" aria-hidden="true" />
-              <p className="text-sm font-semibold text-[#111113]">Addresses</p>
-              <p className="font-mono text-xs text-[#52525B]">
+              <MapPin className="w-5 h-5 text-[#F97316]" aria-hidden="true" />
+              <p className="text-sm font-bold text-[#0B1936]">Addresses</p>
+              <p className="font-mono text-xs text-[#4E5B73]">
                 {store.customerProfile.addresses.length} saved
               </p>
             </Link>
             <Link
               href="/wishlist"
-              className="p-4 rounded-xl bg-white border border-[#E5E1D8] hover:border-[#111113] space-y-1.5"
+              className="p-4 rounded-2xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] space-y-1.5 transition-colors"
             >
-              <Heart className="w-5 h-5 text-[#BE123C]" aria-hidden="true" />
-              <p className="text-sm font-semibold text-[#111113]">Wishlist</p>
-              <p className="font-mono text-xs text-[#52525B]">
+              <Heart className="w-5 h-5 text-[#FB7185]" aria-hidden="true" />
+              <p className="text-sm font-bold text-[#0B1936]">Wishlist</p>
+              <p className="font-mono text-xs text-[#4E5B73]">
                 {store.customerProfile.wishlistProductIds.length} saved
               </p>
             </Link>
             <Link
               href="/returns"
-              className="p-4 rounded-xl bg-white border border-[#E5E1D8] hover:border-[#111113] space-y-1.5"
+              className="p-4 rounded-2xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] space-y-1.5 transition-colors"
             >
-              <Undo2 className="w-5 h-5 text-[#047857]" aria-hidden="true" />
-              <p className="text-sm font-semibold text-[#111113]">Returns</p>
-              <p className="font-mono text-xs text-[#52525B]">{store.returns.length} logged</p>
+              <Undo2 className="w-5 h-5 text-[#059669]" aria-hidden="true" />
+              <p className="text-sm font-bold text-[#0B1936]">Returns</p>
+              <p className="font-mono text-xs text-[#4E5B73]">{store.returns.length} logged</p>
             </Link>
           </div>
 
           <form
             onSubmit={handleProfileSave}
-            className="bg-white border border-[#E5E1D8] rounded-2xl p-6 space-y-4"
+            className="bg-white border border-[#F1E2D0] rounded-2xl p-6 space-y-4"
           >
-            <h2 className="font-display text-xl font-semibold text-[#111113]">
+            <h2 className="font-display text-xl font-bold text-[#0B1936]">
               Contact Preferences
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#52525B] mb-1">Full Name</label>
+                <label className="block text-xs font-bold text-[#4E5B73] mb-1">Full Name</label>
                 <input
                   type="text"
                   value={profileName}
                   onChange={(e) => setProfileName(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] text-sm"
+                  className="w-full h-10 px-3 rounded-xl bg-[#FFFBF5] border border-[#F1E2D0] text-sm text-[#0B1936]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#52525B] mb-1">Mobile Phone</label>
+                <label className="block text-xs font-bold text-[#4E5B73] mb-1">Mobile Phone</label>
                 <input
                   type="tel"
                   value={profilePhone}
                   onChange={(e) => setProfilePhone(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] font-mono text-sm"
+                  className="w-full h-10 px-3 rounded-xl bg-[#FFFBF5] border border-[#F1E2D0] font-mono text-sm text-[#0B1936]"
                 />
               </div>
             </div>
             <button
               type="submit"
-              className="h-10 px-5 rounded-full bg-[#111113] text-white text-xs font-semibold cursor-pointer"
+              className="h-10 px-5 rounded-full bg-[#0B1936] hover:bg-[#EA580C] text-white text-xs font-bold cursor-pointer transition-colors"
             >
-              Save Profile Changes
+              Save Changes
             </button>
           </form>
+
+          <PWAInstallButton variant="card" />
         </div>
 
-        {/* Right Customer Auth Card */}
-        <div className="lg:col-span-5 bg-white border border-[#E5E1D8] rounded-2xl p-6 space-y-4">
+        <div className="lg:col-span-5 bg-white border border-[#F1E2D0] rounded-2xl p-6 space-y-4">
           {customerSession ? (
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-[#EFF4FF] text-[#1D4ED8] flex items-center justify-center">
+                <div className="w-11 h-11 rounded-full bg-[#FFF3E6] text-[#EA580C] flex items-center justify-center">
                   <User className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#047857]">
-                    Active Signed Session
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#059669]">
+                    Signed In
                   </p>
-                  <p className="font-semibold text-base text-[#111113]">
+                  <p className="font-bold text-base text-[#0B1936]">
                     {customerSession.name}
                   </p>
-                  <p className="text-xs text-[#52525B]">{customerSession.email}</p>
+                  <p className="text-xs text-[#4E5B73]">{customerSession.email}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={logoutCustomer}
-                className="inline-flex items-center gap-2 h-10 px-5 rounded-full border border-[#E5E1D8] hover:border-[#111113] text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-full border border-[#F1E2D0] hover:border-[#EA580C] text-[#0B1936] text-xs font-bold cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Sign Out</span>
@@ -194,7 +195,7 @@ export default function AccountPage() {
           ) : (
             <form onSubmit={handleAuthSubmit} className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-xl font-semibold text-[#111113]">
+                <h2 className="font-display text-xl font-bold text-[#0B1936]">
                   {authMode === 'login' ? 'Sign In' : 'Create Account'}
                 </h2>
                 <button
@@ -203,45 +204,45 @@ export default function AccountPage() {
                     setAuthMode((m) => (m === 'login' ? 'register' : 'login'));
                     setAuthError(null);
                   }}
-                  className="text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
+                  className="text-xs font-bold text-[#EA580C] hover:underline cursor-pointer"
                 >
                   {authMode === 'login' ? 'New here? Register' : 'Already registered? Sign In'}
                 </button>
               </div>
 
               {authError && (
-                <p className="p-3 rounded-lg bg-[#FFF1F2] border border-[#FECDD3] text-xs text-[#BE123C]">
+                <p className="p-3 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-xs font-semibold text-[#E11D48]">
                   {authError}
                 </p>
               )}
 
               {authMode === 'register' && (
                 <div>
-                  <label className="block text-xs font-medium text-[#52525B] mb-1">Full Name</label>
+                  <label className="block text-xs font-bold text-[#4E5B73] mb-1">Full Name</label>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Aarav Mehta"
-                    className="w-full h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] text-sm"
+                    className="w-full h-10 px-3 rounded-xl bg-[#FFFBF5] border border-[#F1E2D0] text-sm text-[#0B1936]"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-medium text-[#52525B] mb-1">Email</label>
+                <label className="block text-xs font-bold text-[#4E5B73] mb-1">Email</label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] text-sm"
+                  className="w-full h-10 px-3 rounded-xl bg-[#FFFBF5] border border-[#F1E2D0] text-sm text-[#0B1936]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#52525B] mb-1">Password</label>
+                <label className="block text-xs font-bold text-[#4E5B73] mb-1">Password</label>
                 <input
                   type="password"
                   required
@@ -249,14 +250,14 @@ export default function AccountPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="w-full h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#E5E1D8] text-sm"
+                  className="w-full h-10 px-3 rounded-xl bg-[#FFFBF5] border border-[#F1E2D0] text-sm text-[#0B1936]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={customerAuthLoading}
-                className="btn-sheen w-full h-11 rounded-full bg-[#111113] text-white text-xs font-semibold cursor-pointer"
+                className="btn-sheen w-full h-11 rounded-full bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white text-xs font-bold cursor-pointer"
               >
                 {customerAuthLoading
                   ? 'Verifying...'

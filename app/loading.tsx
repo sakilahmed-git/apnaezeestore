@@ -1,7 +1,7 @@
 export default function StoreLoading() {
   return (
     <div
-      className="bg-[#F5F6FA] min-h-screen pb-16"
+      className="bg-[#FFFBF5] min-h-screen pb-16"
       aria-busy="true"
       aria-label="Loading storefront"
     >
@@ -47,7 +47,7 @@ export default function StoreLoading() {
 
       {/* Keep Shopping 5-Tile Shimmer Row */}
       <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 pt-3 sm:pt-4">
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-5 space-y-4">
+        <div className="bg-white border border-[#F3E2D0] rounded-2xl p-3 sm:p-5 space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div className="w-40 h-5 rounded-lg skeleton-shimmer" />
             <div className="w-56 h-7 rounded-xl skeleton-shimmer hidden sm:block" />
@@ -61,7 +61,7 @@ export default function StoreLoading() {
             {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl border border-[#E2E8F0] overflow-hidden bg-white"
+                className="rounded-2xl border border-[#F3E2D0] overflow-hidden bg-white"
               >
                 <div className="aspect-[4/4.3] sm:aspect-[4/3] w-full skeleton-shimmer" />
                 <div className="p-2.5 sm:p-3 space-y-2">
