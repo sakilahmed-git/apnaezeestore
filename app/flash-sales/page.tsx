@@ -25,21 +25,21 @@ export default function FlashSalesPage() {
 
   return (
     <main className="min-h-screen bg-[#FFFBF5] pb-16">
-      <section className="bg-sunset-runway text-white border-b border-[#FDBA74]/30">
+      <section className="bg-[#FFF8F0] text-[#0B1936] border-b border-[#F1E2D0]">
         <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex items-center justify-between gap-3">
           <div>
-            <h1 className="font-display text-xl sm:text-3xl font-bold flex items-center gap-2">
-              <Flame className="w-5 h-5 text-[#FACC15]" aria-hidden="true" />
+            <h1 className="font-display text-xl sm:text-3xl font-bold flex items-center gap-2 text-[#0B1936]">
+              <Flame className="w-5 h-5 text-[#EA580C]" aria-hidden="true" />
               <span>Flash Sales</span>
             </h1>
-            <p className="mt-0.5 text-xs text-[#FFEDD5] hidden sm:block">
+            <p className="mt-0.5 text-xs text-[#4E5B73] hidden sm:block">
               Limited deal stock locks in automatically while units remain.
             </p>
           </div>
           <Link
             href="/deals"
             prefetch
-            className="h-9 px-4 rounded-full bg-white text-[#0B1936] hover:bg-[#FACC15] text-xs font-extrabold inline-flex items-center shrink-0"
+            className="h-9 px-4 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-extrabold inline-flex items-center shrink-0 transition-colors"
           >
             All Coupons →
           </Link>
@@ -92,12 +92,12 @@ export default function FlashSalesPage() {
                   </div>
 
                   <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
-                    <div className="px-3 py-1.5 rounded-xl bg-[#0B1936] text-white shrink-0">
-                      <p className="text-[9.5px] font-bold uppercase tracking-wider text-[#FDBA74] flex items-center gap-1">
+                    <div className="px-3 py-1.5 rounded-xl bg-[#FFF8F0] border border-[#FED7AA] text-[#0B1936] shrink-0">
+                      <p className="text-[9.5px] font-bold uppercase tracking-wider text-[#C2410C] flex items-center gap-1">
                         <Clock className="w-3 h-3" aria-hidden="true" />
                         Ends In
                       </p>
-                      <p className="font-mono text-xs sm:text-sm font-bold text-[#FACC15] tabular-nums">
+                      <p className="font-mono text-xs sm:text-sm font-bold text-[#0B1936] tabular-nums">
                         {timer.expired
                           ? 'Ended'
                           : `${timer.days > 0 ? `${timer.days}d:` : ''}${pad2(timer.hours)}h:${pad2(timer.minutes)}m:${pad2(timer.seconds)}s`}

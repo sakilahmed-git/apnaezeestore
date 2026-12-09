@@ -1,0 +1,25 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "TEAMID.com.apnaezee.store",
+        "paths": [
+          "/",
+          "/shop",
+          "/deals",
+          "/flash-sales",
+          "/product/*",
+          "/category/*",
+          "/orders/*",
+          "/cart",
+          "/checkout",
+          "/get-app"
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": ["TEAMID.com.apnaezee.store"]
+  }
+}

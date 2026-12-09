@@ -252,7 +252,7 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0.88, opacity: 0 }}
                   transition={{ type: 'spring', stiffness: 460, damping: 28 }}
-                  className="inline-flex items-center h-8 rounded-xl bg-[#0B1936] text-white overflow-hidden shrink-0 shadow-sm"
+                  className="inline-flex items-center h-8 rounded-xl bg-[#FFF3E6] border border-[#FDBA74] text-[#0B1936] overflow-hidden shrink-0 shadow-2xs"
                   aria-label="Bag quantity stepper"
                 >
                   <motion.button
@@ -260,7 +260,7 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
                     type="button"
                     onClick={() => updateCartQty(product.id, selectedVariant.id, qtyInBag - 1)}
                     aria-label={`Decrease quantity of ${product.name}`}
-                    className="w-6 sm:w-7 h-8 flex items-center justify-center hover:bg-white/15 cursor-pointer"
+                    className="w-6 sm:w-7 h-8 flex items-center justify-center text-[#0B1936] hover:bg-[#EA580C] hover:text-white transition-colors cursor-pointer"
                   >
                     <Minus className="w-3 h-3" aria-hidden="true" />
                   </motion.button>
@@ -268,7 +268,7 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
                     key={qtyInBag}
                     initial={{ scale: 0.8, y: -3 }}
                     animate={{ scale: 1, y: 0 }}
-                    className="w-5 text-center font-mono text-[11px] font-bold tabular-nums text-[#FACC15]"
+                    className="w-5 text-center font-mono text-[11px] font-bold tabular-nums text-[#C2410C]"
                   >
                     {qtyInBag}
                   </motion.span>
@@ -278,7 +278,7 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
                     onClick={() => updateCartQty(product.id, selectedVariant.id, qtyInBag + 1)}
                     disabled={qtyInBag >= variantStock}
                     aria-label={`Increase quantity of ${product.name}`}
-                    className="w-6 sm:w-7 h-8 flex items-center justify-center hover:bg-white/15 disabled:opacity-40 cursor-pointer"
+                    className="w-6 sm:w-7 h-8 flex items-center justify-center text-[#0B1936] hover:bg-[#EA580C] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3 h-3" aria-hidden="true" />
                   </motion.button>

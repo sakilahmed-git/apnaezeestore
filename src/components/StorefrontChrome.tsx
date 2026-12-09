@@ -38,7 +38,7 @@ const PREFETCH_ROUTES = [
 export function StorefrontChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { store, toastMessage, dismissToast } = useStore();
+  const { store, toastMessage, dismissToast, isBagOpen } = useStore();
   const isStudio = pathname === '/studio' || pathname.startsWith('/studio/');
 
   const [hasNavigated, setHasNavigated] = useState(false);
@@ -126,7 +126,7 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
         <OfflineIndicator />
 
         <AnimatePresence>
-          {toastMessage && (
+          {toastMessage && !isBagOpen && (
             <motion.div
               key={toastMessage}
               initial={{ opacity: 0, y: 18, scale: 0.94 }}
@@ -135,15 +135,15 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
               transition={{ type: 'spring', stiffness: 480, damping: 28 }}
               role="status"
               aria-live="polite"
-              className="fixed bottom-18 lg:bottom-6 right-3 sm:right-6 z-50 max-w-sm glass-dark text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium"
+              className="fixed bottom-18 lg:bottom-6 right-3 sm:right-6 z-40 max-w-sm bg-white border border-[#FDBA74] text-[#0B1936] px-4 py-2.5 rounded-xl shadow-[0_14px_34px_-12px_rgba(11,25,54,0.18)] flex items-center gap-2.5 text-xs font-semibold"
             >
-              <CheckCircle2 className="w-4 h-4 text-[#FACC15] shrink-0" aria-hidden="true" />
+              <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" aria-hidden="true" />
               <span className="flex-1">{toastMessage}</span>
               <button
                 type="button"
                 onClick={dismissToast}
                 aria-label="Dismiss notification"
-                className="text-white/70 hover:text-white cursor-pointer"
+                className="text-[#4E5B73] hover:text-[#0B1936] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>

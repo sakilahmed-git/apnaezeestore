@@ -23,9 +23,14 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#EA580C',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#EA580C' },
+    { media: '(prefers-color-scheme: dark)', color: '#0B1936' },
+  ],
   width: 'device-width',
   initialScale: 1,
+  maximumScale: 5,
+  viewportFit: 'cover',
 };
 
 export const metadata: Metadata = {
@@ -37,6 +42,9 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: 'default',
     title: 'ApnaEzee',
+  },
+  formatDetection: {
+    telephone: false,
   },
   icons: {
     icon: [
@@ -68,6 +76,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${jakarta.variable} ${outfit.variable} ${jetbrains.variable}`}
     >
       <head>
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
         <link
           rel="manifest"
           href="/manifest.webmanifest"

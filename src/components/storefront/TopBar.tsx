@@ -63,11 +63,12 @@ export function TopBar() {
   const [scrolled, setScrolled] = useState(false);
   const [hintIdx, setHintIdx] = useState(0);
 
-  // Delivery PIN inline popover
+  // Delivery PIN inline popover (desktop + mobile containers)
   const [pinPopoverOpen, setPinPopoverOpen] = useState(false);
   const [pinInput, setPinInput] = useState(deliveryPin);
   const [pinError, setPinError] = useState<string | null>(null);
   const pinRef = useRef<HTMLDivElement>(null);
+  const mobilePinRef = useRef<HTMLDivElement>(null);
 
   // Inline live search dropdown (desktop)
   const [inlineQuery, setInlineQuery] = useState('');
@@ -108,10 +109,13 @@ export function TopBar() {
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
-      if (pinRef.current && !pinRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const insideDesktopPin = pinRef.current?.contains(target) ?? false;
+      const insideMobilePin = mobilePinRef.current?.contains(target) ?? false;
+      if (!insideDesktopPin && !insideMobilePin) {
         setPinPopoverOpen(false);
       }
-      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(target)) {
         setSearchFocused(false);
       }
     };
@@ -285,7 +289,11 @@ export function TopBar() {
             <div className="relative shrink-0" ref={pinRef}>
               <button
                 type="button"
-                onClick={() => setPinPopoverOpen((v) => !v)}
+                onClick={() => {
+                  setPinInput(deliveryPin);
+                  setPinError(null);
+                  setPinPopoverOpen((v) => !v);
+                }}
                 aria-label={`Change delivery PIN ${deliveryPin} (${deliveryEtaLabel})`}
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-[#F1E2D0] text-left transition-colors cursor-pointer shadow-2xs"
                 aria-expanded={pinPopoverOpen}
@@ -311,20 +319,36 @@ export function TopBar() {
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
                     className="absolute left-0 top-full mt-2 w-72 glass-surface border border-[#F1E2D0] rounded-2xl shadow-2xl p-4 z-50"
                   >
-                    <p className="text-xs font-bold text-[#0B1936]">
-                      Set Delivery Location (India)
-                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-[#0B1936]">
+                        Set Delivery Location (India)
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setPinPopoverOpen(false)}
+                        aria-label="Close delivery location"
+                        className="w-6 h-6 rounded-full flex items-center justify-center text-[#4E5B73] hover:bg-[#FFF3E6] cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
                     <p className="text-[11px] text-[#4E5B73] mt-0.5">
                       Dispatch speed updates live across cards.
                     </p>
                     <form onSubmit={handlePinSubmit} className="mt-3 flex gap-2">
                       <input
                         type="text"
+                        inputMode="numeric"
                         maxLength={6}
                         value={pinInput}
-                        onChange={(e) => setPinInput(e.target.value)}
+                        onChange={(e) => {
+                          setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6));
+                          if (pinError) setPinError(null);
+                        }}
                         placeholder="400050"
-                        className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#F1E2D0] font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+                        aria-label="Enter 6-digit delivery PIN"
+                        autoFocus
+                        className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#F1E2D0] font-mono text-xs text-[#0B1936] focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
                       />
                       <button
                         type="submit"
@@ -563,7 +587,7 @@ export function TopBar() {
               <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="font-mono tabular-nums">{cartCalculation.itemCount}</span>
               {cartCalculation.subtotal > 0 && (
-                <span className="hidden xl:inline font-mono tabular-nums text-[#FACC15]">
+                <span className="hidden xl:inline font-mono tabular-nums text-[#FED7AA]">
                   · {formatINR(cartCalculation.total)}
                 </span>
               )}
@@ -746,10 +770,18 @@ export function TopBar() {
     </header>
 
       {/* Mobile Non-Sticky Delivery & Promo Strip */}
-      <div className="md:hidden relative bg-sunset-header border-b border-[#FED7AA]/75 px-3 py-1 flex items-center justify-between gap-2 z-20">
+      <div
+        ref={mobilePinRef}
+        className="md:hidden relative bg-sunset-header border-b border-[#FED7AA]/75 px-3 py-1 flex items-center justify-between gap-2 z-30"
+      >
         <button
           type="button"
-          onClick={() => setPinPopoverOpen((v) => !v)}
+          onClick={() => {
+            setPinInput(deliveryPin);
+            setPinError(null);
+            setPinPopoverOpen((v) => !v);
+          }}
+          aria-expanded={pinPopoverOpen}
           aria-label={`Change delivery PIN ${deliveryPin}`}
           className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0B1936] cursor-pointer"
         >
@@ -765,9 +797,7 @@ export function TopBar() {
           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold shadow-2xs border transition-colors ${
             currentPromo?.tone === 'coral'
               ? 'bg-gradient-to-r from-[#EA580C] to-[#E11D48] text-white border-transparent'
-              : currentPromo?.tone === 'navy'
-                ? 'bg-[#0B1936] text-[#FACC15] border-[#0B1936]'
-                : 'bg-[#FEF9C3] text-[#7C2D12] border-[#FACC15]/80'
+              : 'bg-[#FFF3E6] text-[#C2410C] border-[#FDBA74]'
           }`}
         >
           {currentPromo?.tone === 'coral' ? (
@@ -787,20 +817,36 @@ export function TopBar() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 4, scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-              className="md:hidden absolute left-3 top-full mt-1 w-72 glass-surface border border-[#F1E2D0] rounded-2xl shadow-2xl p-4 z-50"
+              className="md:hidden absolute left-3 top-full mt-1.5 w-[min(92vw,19rem)] bg-[#FFFBF5] border border-[#F1E2D0] rounded-2xl shadow-2xl p-3.5 z-50"
             >
-              <p className="text-xs font-bold text-[#0B1936]">Set Delivery Location (India)</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[#0B1936]">Set Delivery Location (India)</p>
+                <button
+                  type="button"
+                  onClick={() => setPinPopoverOpen(false)}
+                  aria-label="Close delivery location"
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-[#4E5B73] hover:bg-[#FFF3E6] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
               <p className="text-[11px] text-[#4E5B73] mt-0.5">
                 Dispatch speed updates live across cards.
               </p>
-              <form onSubmit={handlePinSubmit} className="mt-3 flex gap-2">
+              <form onSubmit={handlePinSubmit} className="mt-2.5 flex gap-2">
                 <input
                   type="text"
+                  inputMode="numeric"
                   maxLength={6}
                   value={pinInput}
-                  onChange={(e) => setPinInput(e.target.value)}
+                  onChange={(e) => {
+                    setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6));
+                    if (pinError) setPinError(null);
+                  }}
                   placeholder="400050"
-                  className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#F1E2D0] font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+                  aria-label="Enter 6-digit delivery PIN"
+                  autoFocus
+                  className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#F1E2D0] font-mono text-xs text-[#0B1936] focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
                 />
                 <button
                   type="submit"
@@ -810,7 +856,7 @@ export function TopBar() {
                 </button>
               </form>
               {pinError && <p className="text-[11px] text-[#E11D48] mt-1.5">{pinError}</p>}
-              <div className="mt-3 pt-2.5 border-t border-[#F1E2D0] grid grid-cols-2 gap-1.5">
+              <div className="mt-2.5 pt-2.5 border-t border-[#F1E2D0] grid grid-cols-2 gap-1.5">
                 {QUICK_PINS.map((city) => (
                   <button
                     key={city.pin}

@@ -1,6 +1,6 @@
-const CACHE_VERSION = 'apnaezee-pwa-v4';
-const PAGE_CACHE = 'apnaezee-pages-v4';
-const RSC_CACHE = 'apnaezee-rsc-v4';
+const CACHE_VERSION = 'apnaezee-pwa-v5';
+const PAGE_CACHE = 'apnaezee-pages-v5';
+const RSC_CACHE = 'apnaezee-rsc-v5';
 
 const PRECACHE_ROUTES = [
   '/',
@@ -20,6 +20,7 @@ const PRECACHE_ROUTES = [
   '/orders',
   '/cart',
   '/checkout',
+  '/get-app',
 ];
 
 const PRECACHE_ASSETS = [
@@ -40,7 +41,7 @@ const OFFLINE_FALLBACK_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>ApnaEzeeStore — Offline</title>
   <style>
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #FFFBF5; color: #0B1936; display: grid; place-items: center; min-height: 100vh; padding: 24px; }
@@ -62,30 +63,32 @@ const OFFLINE_FALLBACK_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
+async function precacheAppShell() {
+  await Promise.all([
+    caches.open(CACHE_VERSION).then((cache) =>
+      Promise.allSettled(
+        PRECACHE_ASSETS.map((url) =>
+          cache
+            .add(new Request(url, { cache: 'reload', credentials: 'same-origin' }))
+            .catch(() => undefined)
+        )
+      )
+    ),
+    caches.open(PAGE_CACHE).then((cache) =>
+      Promise.allSettled(
+        PRECACHE_ROUTES.map((route) =>
+          cache
+            .add(new Request(route, { credentials: 'same-origin' }))
+            .catch(() => undefined)
+        )
+      )
+    ),
+  ]);
+}
+
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-  event.waitUntil(
-    Promise.all([
-      caches.open(CACHE_VERSION).then((cache) =>
-        Promise.allSettled(
-          PRECACHE_ASSETS.map((url) =>
-            cache
-              .add(new Request(url, { cache: 'reload', credentials: 'same-origin' }))
-              .catch(() => undefined)
-          )
-        )
-      ),
-      caches.open(PAGE_CACHE).then((cache) =>
-        Promise.allSettled(
-          PRECACHE_ROUTES.map((route) =>
-            cache
-              .add(new Request(route, { credentials: 'same-origin' }))
-              .catch(() => undefined)
-          )
-        )
-      ),
-    ])
-  );
+  event.waitUntil(precacheAppShell());
 });
 
 self.addEventListener('activate', (event) => {
@@ -101,6 +104,19 @@ self.addEventListener('activate', (event) => {
         )
       )
       .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.type !== 'SYNC_OFFLINE_CATALOG') return;
+  event.waitUntil(
+    precacheAppShell().then(async () => {
+      const pageCache = await caches.open(PAGE_CACHE);
+      const keys = await pageCache.keys();
+      if (event.ports && event.ports[0]) {
+        event.ports[0].postMessage({ ok: true, cachedRoutes: keys.length });
+      }
+    })
   );
 });
 
@@ -173,7 +189,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. HTML Page Navigations: Instant Stale-While-Revalidate (never wait on Wi-Fi!)
+  // 3. HTML Page Navigations: Instant Stale-While-Revalidate
   if (request.mode === 'navigate') {
     const pageCacheKey = new Request(url.origin + url.pathname);
     event.respondWith(
@@ -206,11 +222,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Static Next.js bundles, CSS, fonts, icons & product photos: Cache-first + silent refresh
+  // 4. Static Next.js bundles, CSS, fonts, icons, screenshots & product photos: Cache-first + silent refresh
   const isStaticAsset =
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/src/assets/') ||
+    url.pathname.startsWith('/screenshots/') ||
     /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js)$/i.test(url.pathname);
 
   if (isStaticAsset) {

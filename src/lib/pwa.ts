@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export type InstallPlatform = 'installed' | 'native-prompt' | 'ios-safari' | 'manual-guide';
 
+export type DeviceOS = 'ios' | 'android' | 'desktop';
+
 export type SwCacheStrategy =
   | 'manifest-network-first'
   | 'navigate-swr'
@@ -10,6 +12,7 @@ export type SwCacheStrategy =
   | 'skip';
 
 export const PWA_SHORT_NAME = 'ApnaEzee';
+export const NATIVE_APP_ID = 'com.apnaezee.store';
 
 export const PRECACHE_ROUTES: string[] = [
   '/',
@@ -29,6 +32,7 @@ export const PRECACHE_ROUTES: string[] = [
   '/orders',
   '/cart',
   '/checkout',
+  '/get-app',
 ];
 
 export const PRECACHE_ASSETS: string[] = [
@@ -45,16 +49,39 @@ export const PRECACHE_ASSETS: string[] = [
   '/src/assets/images/hero_workstation_craft_1796320650666.jpg',
 ];
 
-export const PWA_MANIFEST_CONFIG: MetadataRoute.Manifest = {
+export type ExtendedWebAppManifest = MetadataRoute.Manifest & {
+  launch_handler?: {
+    client_mode: 'auto' | 'focus-existing' | 'navigate-existing' | 'navigate-new';
+  };
+  screenshots?: Array<{
+    src: string;
+    sizes: string;
+    type: string;
+    form_factor?: 'narrow' | 'wide';
+    label?: string;
+  }>;
+  shortcuts?: Array<{
+    name: string;
+    short_name?: string;
+    description?: string;
+    url: string;
+    icons?: Array<{ src: string; sizes: string; type?: string }>;
+  }>;
+};
+
+export const PWA_MANIFEST_CONFIG: ExtendedWebAppManifest = {
   id: '/',
   name: 'ApnaEzeeStore',
   short_name: PWA_SHORT_NAME,
   description:
     'Express Indian bazaar and lifestyle store for verified electronics, fashion, footwear, homeware, and fragrances.',
-  start_url: '/',
+  start_url: '/?source=pwa',
   scope: '/',
   display: 'standalone',
-  display_override: ['standalone', 'minimal-ui'],
+  display_override: ['window-controls-overlay', 'standalone', 'minimal-ui'],
+  launch_handler: {
+    client_mode: 'focus-existing',
+  },
   prefer_related_applications: false,
   orientation: 'portrait-primary',
   background_color: '#FFFBF5',
@@ -80,6 +107,52 @@ export const PWA_MANIFEST_CONFIG: MetadataRoute.Manifest = {
       purpose: 'maskable',
     },
   ],
+  screenshots: [
+    {
+      src: '/screenshots/mobile-home.png',
+      sizes: '540x960',
+      type: 'image/png',
+      form_factor: 'narrow',
+      label: 'ApnaEzeeStore iOS & Android Shopping App',
+    },
+    {
+      src: '/screenshots/desktop-home.png',
+      sizes: '1280x720',
+      type: 'image/png',
+      form_factor: 'wide',
+      label: 'ApnaEzeeStore Desktop Web App',
+    },
+  ],
+  shortcuts: [
+    {
+      name: 'Shop All Products',
+      short_name: 'Shop',
+      description: 'Browse verified electronics, apparel, footwear & ceramics',
+      url: '/shop',
+      icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+    },
+    {
+      name: 'Live Flash Deals',
+      short_name: 'Flash',
+      description: 'View timed flash drops and curated bundles',
+      url: '/flash-sales',
+      icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+    },
+    {
+      name: 'My Bag & Checkout',
+      short_name: 'Bag',
+      description: 'Open shopping bag and instant INR checkout',
+      url: '/cart',
+      icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+    },
+    {
+      name: 'Track My Orders',
+      short_name: 'Orders',
+      description: 'Check live courier tracking and order updates',
+      url: '/orders',
+      icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+    },
+  ],
 };
 
 export function isIOSUserAgent(userAgent: string, maxTouchPoints = 0): boolean {
@@ -88,6 +161,12 @@ export function isIOSUserAgent(userAgent: string, maxTouchPoints = 0): boolean {
   // Modern iPadOS reports Macintosh in UA with multi-touch support
   if (ua.includes('macintosh') && maxTouchPoints > 1) return true;
   return false;
+}
+
+export function detectDeviceOS(userAgent: string, maxTouchPoints = 0): DeviceOS {
+  if (isIOSUserAgent(userAgent, maxTouchPoints)) return 'ios';
+  if (userAgent.toLowerCase().includes('android')) return 'android';
+  return 'desktop';
 }
 
 export function detectInstallPlatform(options: {
@@ -136,6 +215,7 @@ export function classifySwRequest(options: {
     options.pathname.startsWith('/_next/static/') ||
     options.pathname.startsWith('/assets/') ||
     options.pathname.startsWith('/src/assets/') ||
+    options.pathname.startsWith('/screenshots/') ||
     /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js)$/i.test(options.pathname);
 
   return isStaticAsset ? 'static-cache-first' : 'skip';

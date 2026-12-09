@@ -344,7 +344,7 @@ export function HomeExperience() {
                         className={`absolute bottom-0 inset-x-0 text-[8px] font-extrabold text-center py-0.5 tracking-wider ${
                           tile.badge === 'HOT'
                             ? 'bg-gradient-to-r from-[#EA580C] to-[#FB7185] text-white'
-                            : 'bg-[#0B1936] text-[#FACC15]'
+                            : 'bg-[#0B1936] text-[#FFFBF5]'
                         }`}
                       >
                         {tile.badge}
@@ -388,14 +388,14 @@ export function HomeExperience() {
               </div>
 
               <div
-                className="relative flex-1 rounded-2xl overflow-hidden border border-[#FDBA74]/60 bg-[#0B1936] min-h-[236px] sm:min-h-[308px] lg:min-h-[340px] shadow-[0_18px_40px_-18px_rgba(11,25,54,0.45)]"
+                className="relative flex-1 rounded-2xl overflow-hidden border border-[#F1E2D0] bg-[#0B1936] min-h-[218px] sm:min-h-[296px] lg:min-h-[336px] shadow-[0_14px_34px_-18px_rgba(11,25,54,0.28)]"
                 onMouseEnter={() => setCarouselPaused(true)}
                 onMouseLeave={() => setCarouselPaused(false)}
               >
                 <AnimatePresence initial={false}>
                   <motion.div
                     key={currentSlide.id}
-                    initial={{ opacity: 0, scale: 1.04 }}
+                    initial={{ opacity: 0, scale: 1.03 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
@@ -407,22 +407,28 @@ export function HomeExperience() {
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 media-scrim" />
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, rgba(11,25,54,0) 32%, rgba(11,25,54,0.48) 68%, rgba(11,25,54,0.86) 100%)',
+                      }}
+                    />
                   </motion.div>
                 </AnimatePresence>
 
                 {slides.length > 1 && (
-                  <div className="glass-dark absolute top-3 right-3 z-20 flex items-center gap-1 rounded-full p-1 shadow-lg">
+                  <div className="absolute top-3 right-3 z-20 flex items-center gap-1 rounded-full bg-black/35 backdrop-blur-md border border-white/20 p-0.5">
                     <motion.button
                       whileTap={{ scale: 0.85 }}
                       type="button"
                       onClick={() => setSlideIdx((prev) => (prev - 1 + slides.length) % slides.length)}
                       aria-label="Previous campaign slide"
-                      className="w-7 h-7 rounded-full hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-6 h-6 rounded-full hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
                     >
-                      <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                      <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                     </motion.button>
-                    <span className="font-mono text-[10.5px] font-semibold text-white/95 px-1 tabular-nums">
+                    <span className="font-mono text-[10px] font-semibold text-white/95 px-1 tabular-nums">
                       {slideIdx + 1}/{slides.length}
                     </span>
                     <motion.button
@@ -430,125 +436,139 @@ export function HomeExperience() {
                       type="button"
                       onClick={() => setSlideIdx((prev) => (prev + 1) % slides.length)}
                       aria-label="Next campaign slide"
-                      className="w-7 h-7 rounded-full hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-6 h-6 rounded-full hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
                     >
-                      <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                      <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </motion.button>
                   </div>
                 )}
 
-                <div className="relative z-10 h-full flex flex-col justify-end p-3 sm:p-4">
-                  <div className="glass-dark rounded-2xl p-3 sm:p-4 shadow-xl">
-                    <motion.div
-                      key={currentSlide.id}
-                      initial={{ opacity: 0.65, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                      <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FACC15]">
+                <div className="relative z-10 h-full flex flex-col justify-end p-3.5 sm:p-6">
+                  <motion.div
+                    key={currentSlide.id}
+                    initial={{ opacity: 0.65, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4"
+                  >
+                    <div className="max-w-md space-y-1">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#FED7AA]">
                         {currentSlide.eyebrow}
                       </p>
-                      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-3 mt-1">
-                        <h1 className="font-display text-[17px] sm:text-2xl lg:text-[26px] font-bold leading-[1.2] text-white max-w-xl text-balance">
-                          {currentSlide.title}
-                        </h1>
-                          <Link
-                            href={currentSlide.ctaHref}
-                            prefetch
-                            className="btn-sheen shrink-0 inline-flex items-center gap-1.5 h-9 sm:h-10 px-4 sm:px-5 rounded-full bg-gradient-to-r from-[#FACC15] to-[#F97316] hover:from-[#FEF08A] hover:to-[#EA580C] active:scale-95 text-[#0B1936] text-xs font-extrabold transition-all shadow-sm"
-                          >
-                            <span>Shop Now</span>
-                            <span className="w-4 h-4 rounded-full bg-[#0B1936] text-[#FACC15] flex items-center justify-center">
-                              <ArrowRight className="w-2.5 h-2.5" aria-hidden="true" />
-                            </span>
-                          </Link>
-                      </div>
-                    </motion.div>
+                      <h1 className="font-display text-base sm:text-2xl lg:text-[26px] font-bold leading-[1.18] text-white text-balance drop-shadow-xs">
+                        {currentSlide.title}
+                      </h1>
+                    </div>
 
-                    <div className="mt-2.5 flex items-center gap-1.5">
-                      {slides.map((s, idx) => {
-                        const isActive = idx === slideIdx;
-                        return (
+                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                      <Link
+                        href={currentSlide.ctaHref}
+                        prefetch
+                        className="shrink-0 inline-flex items-center gap-1.5 h-8 sm:h-9 px-4 rounded-full bg-white hover:bg-[#FFF3E6] active:scale-95 text-[#0B1936] text-xs font-bold transition-all shadow-sm"
+                      >
+                        <span>Shop Now</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
+                      </Link>
+
+                      <div className="flex items-center gap-1.5 sm:hidden">
+                        {slides.map((s, idx) => (
                           <button
                             key={s.id}
                             type="button"
                             onClick={() => setSlideIdx(idx)}
                             aria-label={`Go to slide ${idx + 1}`}
-                            className={`h-1.5 rounded-full overflow-hidden transition-all cursor-pointer ${
-                              isActive ? 'w-8 sm:w-10 bg-white/30' : 'w-2 bg-white/40 hover:bg-white/75'
+                            className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                              idx === slideIdx ? 'w-5 bg-white' : 'w-1.5 bg-white/45'
                             }`}
-                          >
-                            {isActive && (
-                              <motion.span
-                                key={`${currentSlide.id}-${carouselPaused ? 'paused' : 'play'}`}
-                                initial={{ scaleX: 0 }}
-                                animate={{ scaleX: carouselPaused ? 0.5 : 1 }}
-                                transition={{
-                                  duration: carouselPaused ? 0.2 : 5.5,
-                                  ease: 'linear',
-                                }}
-                                style={{ transformOrigin: 'left' }}
-                                className="block w-full h-full bg-[#FACC15] rounded-full"
-                              />
-                            )}
-                          </button>
-                        );
-                      })}
+                          />
+                        ))}
+                      </div>
                     </div>
+                  </motion.div>
+
+                  <div className="hidden sm:flex mt-3 items-center gap-1.5">
+                    {slides.map((s, idx) => {
+                      const isActive = idx === slideIdx;
+                      return (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => setSlideIdx(idx)}
+                          aria-label={`Go to slide ${idx + 1}`}
+                          className={`h-1 rounded-full overflow-hidden transition-all cursor-pointer ${
+                            isActive ? 'w-7 bg-white/30' : 'w-1.5 bg-white/45 hover:bg-white/75'
+                          }`}
+                        >
+                          {isActive && (
+                            <motion.span
+                              key={`${currentSlide.id}-${carouselPaused ? 'paused' : 'play'}`}
+                              initial={{ scaleX: 0 }}
+                              animate={{ scaleX: carouselPaused ? 0.5 : 1 }}
+                              transition={{
+                                duration: carouselPaused ? 0.2 : 5.5,
+                                ease: 'linear',
+                              }}
+                              style={{ transformOrigin: 'left' }}
+                              className="block w-full h-full bg-white rounded-full"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Sunset Runway Flash Drop Panel */}
-          <div className="lg:col-span-4 bg-white border border-[#FDBA74]/60 rounded-2xl flex flex-col justify-between overflow-hidden shadow-sm">
-            <div className="px-3.5 sm:px-4 py-3 bg-sunset-runway text-white flex items-center justify-between gap-2">
+          {/* Crisp Editorial Runway Flash Drop Panel */}
+          <div className="lg:col-span-4 bg-white border border-[#F1E2D0] rounded-2xl flex flex-col justify-between overflow-hidden shadow-2xs">
+            <div className="px-3.5 sm:px-4 py-2.5 bg-[#FFF8F0] border-b border-[#F1E2D0] flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-display text-sm sm:text-base font-extrabold flex items-center gap-1.5">
-                  <Flame className="w-4 h-4 text-[#FACC15]" aria-hidden="true" />
-                  <span>RUNWAY FLASH DROP</span>
+                <p className="font-display text-xs sm:text-sm font-extrabold tracking-tight text-[#0B1936] flex items-center gap-1.5">
+                  <Flame className="w-3.5 h-3.5 text-[#EA580C] shrink-0" aria-hidden="true" />
+                  <span>RUNWAY FLASH</span>
                 </p>
-                <p className="text-[11px] text-[#FFEDD5] truncate mt-0.5">
-                  Code <span className="font-mono font-bold text-[#FACC15]">EZEE15</span> · {deliveryEtaLabel} ({deliveryPin})
+                <p className="text-[11px] text-[#4E5B73] truncate mt-0.5">
+                  Code <span className="font-mono font-bold text-[#C2410C]">EZEE15</span> · {deliveryEtaLabel} ({deliveryPin})
                 </p>
               </div>
-              <div className="flex items-center gap-0.5 font-mono text-[10.5px] font-bold tabular-nums shrink-0">
+              <div className="flex items-center gap-0.5 font-mono text-[10px] font-bold tabular-nums shrink-0">
                 {timer.days > 0 && (
                   <>
-                    <span className="px-1.5 py-0.5 rounded bg-black/35 text-[#FACC15]">
+                    <span className="px-1.5 py-0.5 rounded-md bg-white border border-[#FED7AA] text-[#0B1936]">
                       {timer.days}d
                     </span>
-                    <span className="text-[#FACC15]">:</span>
+                    <span className="text-[#EA580C]">:</span>
                   </>
                 )}
-                <span className="px-1.5 py-0.5 rounded bg-black/35 text-[#FACC15]">
+                <span className="px-1.5 py-0.5 rounded-md bg-white border border-[#FED7AA] text-[#0B1936]">
                   {pad2(timer.hours)}h
                 </span>
-                <span className="text-[#FACC15]">:</span>
-                <span className="px-1.5 py-0.5 rounded bg-black/35 text-[#FACC15]">
+                <span className="text-[#EA580C]">:</span>
+                <span className="px-1.5 py-0.5 rounded-md bg-white border border-[#FED7AA] text-[#0B1936]">
                   {pad2(timer.minutes)}m
                 </span>
-                <span className="text-[#FACC15]">:</span>
-                <span className="px-1.5 py-0.5 rounded bg-black/35 text-[#FACC15]">
+                <span className="text-[#EA580C]">:</span>
+                <span className="px-1.5 py-0.5 rounded-md bg-white border border-[#FED7AA] text-[#0B1936]">
                   {pad2(timer.seconds)}s
                 </span>
               </div>
             </div>
 
-            <div className="p-3 sm:p-3.5 space-y-2.5 flex-1 flex flex-col justify-center bg-coral-offers">
+            <div className="p-2.5 sm:p-3 space-y-2 flex-1 flex flex-col justify-center bg-white">
               {flashDeals.map((item) => {
                 const pricing = getProductDisplayPricing(item, 0, store.campaigns);
                 const firstVariant = item.variants[0];
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center gap-3 p-2.5 rounded-xl bg-white deal-card-glow transition-all"
+                    className="flex items-center gap-3 p-2 rounded-xl bg-[#FFFBF5] border border-[#F1E2D0] hover:border-[#FDBA74] transition-colors"
                   >
                     <Link
                       href={`/product/${item.slug}`}
                       prefetch
-                      className="specular-card w-16 h-16 rounded-xl overflow-hidden bg-[#FFF8F0] border border-[#F1E2D0] shrink-0"
+                      className="specular-card w-15 h-15 rounded-xl overflow-hidden bg-white border border-[#F1E2D0] shrink-0"
                     >
                       <ProductVisual
                         product={item}
@@ -558,7 +578,7 @@ export function HomeExperience() {
                     </Link>
                     <div className="flex-1 min-w-0">
                       <span className="text-[10px] font-extrabold uppercase text-[#EA580C]">
-                        MIN. {pricing.discountPercent}% OFF · Flash Price
+                        MIN. {pricing.discountPercent}% OFF · Flash
                       </span>
                       <Link
                         href={`/product/${item.slug}`}
@@ -583,7 +603,7 @@ export function HomeExperience() {
                         whileTap={{ scale: 0.9 }}
                         type="button"
                         onClick={() => addToBag(item.id, firstVariant.id, 1, false)}
-                        className="h-8 px-3.5 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:from-[#C2410C] hover:to-[#9A3412] text-white text-xs font-bold uppercase shrink-0 transition-all cursor-pointer shadow-xs"
+                        className="h-8 px-3 rounded-lg bg-[#FFF3E6] hover:bg-[#EA580C] text-[#C2410C] hover:text-white border border-[#FDBA74] text-xs font-bold shrink-0 transition-colors cursor-pointer"
                       >
                         Add
                       </motion.button>
@@ -593,7 +613,7 @@ export function HomeExperience() {
               })}
             </div>
 
-            <div className="px-4 py-2.5 bg-white border-t border-[#F1E2D0] flex items-center justify-between text-xs font-bold">
+            <div className="px-3.5 py-2 bg-[#FFFBF5] border-t border-[#F1E2D0] flex items-center justify-between text-xs font-bold">
               <Link href="/flash-sales" prefetch className="text-[#EA580C] hover:text-[#C2410C] inline-flex items-center gap-1">
                 <span>View All Flash Deals</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -630,17 +650,17 @@ export function HomeExperience() {
           <Link
             href={activeBannerOffer?.href ?? '/deals'}
             prefetch
-            className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#0B1936] via-[#15284E] to-[#C2410C] text-white text-xs shadow-xs"
+            className="flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#FFF3E6] via-[#FFF8F0] to-[#FFE4E6]/60 border border-[#FDBA74]/80 text-[#0B1936] text-xs"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="px-2 py-0.5 rounded-md bg-[#FACC15] text-[#0B1936] font-mono text-[10px] font-extrabold shrink-0">
+              <span className="px-2 py-0.5 rounded-md bg-[#EA580C] text-white font-mono text-[10px] font-extrabold shrink-0">
                 {activeBannerOffer?.badge ?? '15% OFF'}
               </span>
               <span className="font-semibold truncate">
                 {activeBannerOffer?.bannerText ?? 'Limited festive privileges & express dispatch across India'}
               </span>
             </div>
-            <ArrowRight className="w-3.5 h-3.5 text-[#FACC15] shrink-0" aria-hidden="true" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#C2410C] shrink-0" aria-hidden="true" />
           </Link>
         </div>
       </section>
@@ -737,8 +757,8 @@ export function HomeExperience() {
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1936]/90 via-[#0B1936]/40 to-transparent p-1.5 sm:p-2 text-center">
-                      <p className="text-[10px] sm:text-xs font-extrabold text-[#FACC15] tracking-tight">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1936]/85 via-[#0B1936]/30 to-transparent p-1.5 sm:p-2 text-center">
+                      <p className="text-[10px] sm:text-xs font-extrabold text-[#FFFBF5] tracking-tight">
                         {pricing.discountPercent > 0
                           ? `MIN. ${pricing.discountPercent}% OFF`
                           : `AT ${formatINR(pricing.effectiveUnitPrice)}`}

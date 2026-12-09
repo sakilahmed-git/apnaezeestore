@@ -91,19 +91,19 @@ export function BagCheckoutDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 380, damping: 36 }}
-            className="w-full max-w-[440px] bg-[#FFFBF5] h-full flex flex-col border-l border-[#F1E2D0] shadow-[0_24px_64px_rgba(11,25,54,0.32)] text-[#0B1936]"
+            className="w-[88vw] sm:w-[400px] max-w-[420px] bg-[#FFFBF5] h-full flex flex-col rounded-l-2xl border-l border-[#F1E2D0] shadow-[0_24px_64px_rgba(11,25,54,0.32)] text-[#0B1936] overflow-hidden"
           >
             {/* Sticky Header */}
-            <div className="px-5 py-4 bg-white border-b border-[#F1E2D0] flex items-center justify-between">
+            <div className="px-4 py-3 bg-white border-b border-[#F1E2D0] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#FFF3E6] text-[#EA580C] flex items-center justify-center border border-[#FDBA74]">
-                  <ShoppingBag className="w-4.5 h-4.5" aria-hidden="true" />
+                <div className="w-8 h-8 rounded-xl bg-[#FFF3E6] text-[#EA580C] flex items-center justify-center border border-[#FDBA74]">
+                  <ShoppingBag className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="font-display text-lg font-bold text-[#0B1936]">
+                  <h2 className="font-display text-base sm:text-lg font-bold text-[#0B1936] leading-tight">
                     Your Bag
                   </h2>
-                  <p className="text-xs text-[#4E5B73] font-mono tabular-nums">
+                  <p className="text-[11px] text-[#4E5B73] font-mono tabular-nums">
                     {cartCalculation.itemCount} item{cartCalculation.itemCount === 1 ? '' : 's'}
                   </p>
                 </div>
@@ -113,17 +113,17 @@ export function BagCheckoutDrawer() {
                 type="button"
                 onClick={() => setIsBagOpen(false)}
                 aria-label="Close shopping bag"
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-[#4E5B73] hover:bg-[#FFF3E6] hover:text-[#0B1936] cursor-pointer transition-colors"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#4E5B73] hover:bg-[#FFF3E6] hover:text-[#0B1936] cursor-pointer transition-colors"
               >
-                <X className="w-5 h-5" aria-hidden="true" />
+                <X className="w-4.5 h-4.5" aria-hidden="true" />
               </motion.button>
             </div>
 
             {/* Spend & Save Progress Strip */}
-            <div className="px-5 py-3 bg-gradient-to-r from-[#FFF3E6] to-[#FEF9C3]/75 border-b border-[#FED7AA]">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#0B1936]">
+            <div className="px-4 py-2 bg-[#FFF8F0] border-b border-[#F1E2D0]">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[#0B1936]">
                 {cartCalculation.nextRewardTier ? (
-                  <span>
+                  <span className="truncate pr-2">
                     Add{' '}
                     <strong className="font-mono text-[#C2410C] tabular-nums">
                       {formatINR(
@@ -135,9 +135,9 @@ export function BagCheckoutDrawer() {
                 ) : (
                   <span className="text-[#059669]">All Spend &amp; Save rewards unlocked.</span>
                 )}
-                <span className="font-mono text-[11px] text-[#C2410C] tabular-nums">{progressPercent}%</span>
+                <span className="font-mono text-[10.5px] text-[#C2410C] tabular-nums shrink-0">{progressPercent}%</span>
               </div>
-              <div className="mt-2 h-2 rounded-full bg-white overflow-hidden border border-[#FED7AA]/70">
+              <div className="mt-1.5 h-1.5 rounded-full bg-white overflow-hidden border border-[#F1E2D0]">
                 <motion.div
                   initial={false}
                   animate={{ width: `${progressPercent}%` }}
@@ -148,7 +148,7 @@ export function BagCheckoutDrawer() {
             </div>
 
             {/* Line Items */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
+            <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-2.5">
               {cartCalculation.lineItems.length === 0 ? (
                 <div className="py-10 space-y-6">
                   <div className="text-center space-y-3">
@@ -254,8 +254,8 @@ export function BagCheckoutDrawer() {
                           </button>
                         </div>
                         <p className="text-xs text-[#4E5B73] mt-0.5">{li.variant.label}</p>
-                        <div className="mt-2.5 flex items-center justify-between">
-                          <div className="inline-flex items-center h-8 rounded-lg bg-[#0B1936] text-white overflow-hidden">
+                        <div className="mt-2 flex items-center justify-between">
+                          <div className="inline-flex items-center h-7 rounded-lg bg-[#FFF8F0] border border-[#F1E2D0] text-[#0B1936] overflow-hidden">
                             <motion.button
                               whileTap={{ scale: 0.85 }}
                               type="button"
@@ -263,11 +263,11 @@ export function BagCheckoutDrawer() {
                                 updateCartQty(li.product.id, li.variant.id, li.cartItem.quantity - 1)
                               }
                               aria-label="Decrease quantity"
-                              className="w-7 h-8 flex items-center justify-center hover:bg-white/15 cursor-pointer"
+                              className="w-7 h-7 flex items-center justify-center hover:bg-[#FFF3E6] hover:text-[#EA580C] cursor-pointer transition-colors"
                             >
                               <Minus className="w-3 h-3" aria-hidden="true" />
                             </motion.button>
-                            <span className="w-7 text-center font-mono text-xs font-bold text-[#FACC15] tabular-nums">
+                            <span className="w-6 text-center font-mono text-xs font-bold text-[#0B1936] tabular-nums">
                               {li.cartItem.quantity}
                             </span>
                             <motion.button
@@ -278,7 +278,7 @@ export function BagCheckoutDrawer() {
                               }
                               disabled={li.cartItem.quantity >= li.availableStock}
                               aria-label="Increase quantity"
-                              className="w-7 h-8 flex items-center justify-center hover:bg-white/15 disabled:opacity-40 cursor-pointer"
+                              className="w-7 h-7 flex items-center justify-center hover:bg-[#FFF3E6] hover:text-[#EA580C] disabled:opacity-40 cursor-pointer transition-colors"
                             >
                               <Plus className="w-3 h-3" aria-hidden="true" />
                             </motion.button>
@@ -296,63 +296,58 @@ export function BagCheckoutDrawer() {
 
             {/* Sticky Footer Totals & 1-Tap Coupons */}
             {cartCalculation.lineItems.length > 0 && (
-              <div className="bg-white border-t border-[#F1E2D0] shadow-[0_-8px_24px_rgba(11,25,54,0.06)] p-5 space-y-3.5">
+              <div className="bg-white border-t border-[#F1E2D0] shadow-[0_-8px_24px_rgba(11,25,54,0.06)] p-3.5 sm:p-4 space-y-2.5">
                 {/* 1-Tap Coupon Selector Chips */}
                 {activeOffers.length > 0 && (
-                  <div className="space-y-1.5">
-                    <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#4E5B73] flex items-center gap-1">
-                      <Tag className="w-3 h-3 text-[#EA580C]" aria-hidden="true" />
-                      <span>1-Tap Offers</span>
-                    </p>
-                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                      {activeOffers.map((offer) => {
-                        const applied = store.appliedPromoCode === offer.code;
-                        const unlocked = cartCalculation.subtotal >= offer.minSubtotal;
-                        return (
-                          <button
-                            key={offer.id}
-                            type="button"
-                            onClick={() => handleOneTapCoupon(offer.code)}
-                            className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full font-mono text-[10.5px] font-bold border shrink-0 transition-all cursor-pointer ${
-                              applied
-                                ? 'bg-[#0B1936] text-[#FACC15] border-[#0B1936]'
-                                : unlocked
-                                  ? 'bg-[#FFF3E6] text-[#C2410C] border-[#FDBA74] hover:border-[#EA580C]'
-                                  : 'bg-[#FFFBF5] text-[#4E5B73] border-[#F1E2D0]'
-                            }`}
-                          >
-                            {applied && <Check className="w-3 h-3" aria-hidden="true" />}
-                            <span>{offer.code}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <Tag className="w-3 h-3 text-[#EA580C] shrink-0" aria-hidden="true" />
+                    {activeOffers.map((offer) => {
+                      const applied = store.appliedPromoCode === offer.code;
+                      const unlocked = cartCalculation.subtotal >= offer.minSubtotal;
+                      return (
+                        <button
+                          key={offer.id}
+                          type="button"
+                          onClick={() => handleOneTapCoupon(offer.code)}
+                          className={`inline-flex items-center gap-1 h-6.5 px-2.5 rounded-full font-mono text-[10px] font-bold border shrink-0 transition-all cursor-pointer ${
+                            applied
+                              ? 'bg-[#EA580C] text-white border-[#EA580C]'
+                              : unlocked
+                                ? 'bg-[#FFF3E6] text-[#C2410C] border-[#FDBA74] hover:border-[#EA580C]'
+                                : 'bg-[#FFFBF5] text-[#4E5B73] border-[#F1E2D0]'
+                          }`}
+                        >
+                          {applied && <Check className="w-2.5 h-2.5" aria-hidden="true" />}
+                          <span>{offer.code}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
 
                 <form onSubmit={handlePromoSubmit} className="flex gap-2">
                   <div className="relative flex-1">
-                    <Tag className="w-3.5 h-3.5 text-[#4E5B73] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                    <Tag className="w-3.5 h-3.5 text-[#4E5B73] absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                     <input
                       type="text"
                       value={promoInput}
                       onChange={(e) => setPromoInput(e.target.value)}
-                      placeholder="Promo code (e.g. EZEE15)"
-                      className="w-full h-9 pl-8 pr-3 rounded-lg bg-[#FFFBF5] border border-[#F1E2D0] font-mono text-xs uppercase focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+                      placeholder="Promo code (EZEE15)"
+                      className="w-full h-8 pl-8 pr-2.5 rounded-lg bg-[#FFFBF5] border border-[#F1E2D0] font-mono text-xs uppercase focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="h-9 px-3.5 rounded-lg bg-[#FFF3E6] hover:bg-[#EA580C] text-[#C2410C] hover:text-white border border-[#FDBA74] text-xs font-bold transition-colors cursor-pointer"
+                    className="h-8 px-3 rounded-lg bg-[#FFF3E6] hover:bg-[#EA580C] text-[#C2410C] hover:text-white border border-[#FDBA74] text-xs font-bold transition-colors cursor-pointer"
                   >
                     Apply
                   </button>
                 </form>
                 {promoFeedback && (
-                  <p className="text-xs text-[#C2410C] font-medium">{promoFeedback}</p>
+                  <p className="text-[11px] text-[#C2410C] font-medium">{promoFeedback}</p>
                 )}
 
-                <div className="space-y-1.5 text-xs">
+                <div className="space-y-1 text-[11.5px]">
                   <div className="flex justify-between text-[#4E5B73]">
                     <span>Subtotal</span>
                     <span className="font-mono tabular-nums text-[#0B1936]">
@@ -391,7 +386,7 @@ export function BagCheckoutDrawer() {
                         : formatINR(cartCalculation.shippingCost)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-sm font-bold text-[#0B1936] pt-2 border-t border-[#F1E2D0]">
+                  <div className="flex justify-between text-sm font-bold text-[#0B1936] pt-1.5 border-t border-[#F1E2D0]">
                     <span>Estimated Total</span>
                     <span className="font-mono tabular-nums">
                       {formatINR(cartCalculation.total)}
@@ -399,18 +394,18 @@ export function BagCheckoutDrawer() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-2 gap-2">
                   <Link
                     href="/cart"
                     onClick={() => setIsBagOpen(false)}
-                    className="h-11 rounded-xl border border-[#F1E2D0] hover:border-[#0B1936] text-xs font-bold flex items-center justify-center text-[#0B1936] transition-colors"
+                    className="h-10 rounded-xl border border-[#F1E2D0] hover:border-[#0B1936] text-xs font-bold flex items-center justify-center text-[#0B1936] transition-colors"
                   >
                     Full Bag
                   </Link>
                   <Link
                     href="/checkout"
                     onClick={() => setIsBagOpen(false)}
-                    className="btn-sheen h-11 rounded-xl bg-gradient-to-r from-[#F97316] to-[#C2410C] hover:from-[#EA580C] hover:to-[#9A3412] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm"
+                    className="btn-sheen h-10 rounded-xl bg-gradient-to-r from-[#F97316] to-[#C2410C] hover:from-[#EA580C] hover:to-[#9A3412] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm"
                   >
                     <span>Checkout</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

@@ -124,6 +124,7 @@ export function Footer() {
             <li><Link href="/orders/track" className="hover:text-[#FACC15]">Track Shipment</Link></li>
             <li><Link href="/returns" className="hover:text-[#FACC15]">Returns &amp; Refunds</Link></li>
             <li><Link href="/account" className="hover:text-[#FACC15]">Account &amp; Addresses</Link></li>
+            <li><Link href="/get-app" className="hover:text-[#FACC15]">iOS, Android &amp; Web Apps</Link></li>
             <li><Link href="/support" className="hover:text-[#FACC15]">Help &amp; Concierge</Link></li>
             <li><Link href="/studio" className="text-[#FB923C] hover:underline">Store Studio Ops</Link></li>
           </ul>

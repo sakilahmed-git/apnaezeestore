@@ -1,23 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  NATIVE_APP_ID,
   PRECACHE_ROUTES,
   PWA_MANIFEST_CONFIG,
   PWA_SHORT_NAME,
   classifySwRequest,
+  detectDeviceOS,
   detectInstallPlatform,
   isIOSUserAgent,
   shouldCacheSwRequest,
 } from './pwa';
 
-test('manifest config satisfies core PWA installability constraints', () => {
+test('manifest config satisfies core PWA installability, shortcuts, and Richer Install UI constraints', () => {
   assert.equal(PWA_MANIFEST_CONFIG.id, '/');
-  assert.equal(PWA_MANIFEST_CONFIG.start_url, '/');
+  assert.equal(PWA_MANIFEST_CONFIG.start_url, '/?source=pwa');
   assert.equal(PWA_MANIFEST_CONFIG.scope, '/');
   assert.equal(PWA_MANIFEST_CONFIG.display, 'standalone');
   assert.equal(PWA_MANIFEST_CONFIG.prefer_related_applications, false);
+  assert.equal(PWA_MANIFEST_CONFIG.launch_handler?.client_mode, 'focus-existing');
   assert.ok(PWA_MANIFEST_CONFIG.display_override?.includes('standalone'));
   assert.ok(PWA_SHORT_NAME.length <= 12, 'short_name must stay <= 12 characters');
+  assert.equal(NATIVE_APP_ID, 'com.apnaezee.store');
 
   const icons = PWA_MANIFEST_CONFIG.icons ?? [];
   const any192 = icons.find((i) => i.sizes === '192x192' && i.purpose === 'any');
@@ -31,9 +35,22 @@ test('manifest config satisfies core PWA installability constraints', () => {
     icons.every((i) => i.purpose !== ('any maskable' as unknown)),
     'any and maskable purposes must stay separated'
   );
+
+  const shortcuts = PWA_MANIFEST_CONFIG.shortcuts ?? [];
+  assert.ok(shortcuts.length >= 3, 'at least 3 app shortcuts expected');
+  assert.ok(shortcuts.some((s) => s.url === '/shop'));
+  assert.ok(shortcuts.some((s) => s.url === '/cart'));
+
+  const screenshots = PWA_MANIFEST_CONFIG.screenshots ?? [];
+  assert.ok(screenshots.some((s) => s.form_factor === 'narrow'));
+  assert.ok(screenshots.some((s) => s.form_factor === 'wide'));
 });
 
-test('detectInstallPlatform identifies standalone, native prompt, iOS, and manual guide states', () => {
+test('detectDeviceOS and detectInstallPlatform identify iPhone/iPad, Android, Desktop & standalone modes', () => {
+  assert.equal(detectDeviceOS('Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X)'), 'ios');
+  assert.equal(detectDeviceOS('Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/120.0'), 'android');
+  assert.equal(detectDeviceOS('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0'), 'desktop');
+
   assert.equal(
     detectInstallPlatform({
       isStandalone: true,
@@ -86,6 +103,7 @@ test('classifySwRequest enforces instant offline-first SWR navigation & RSC sepa
   assert.ok(PRECACHE_ROUTES.includes('/cart'));
   assert.ok(PRECACHE_ROUTES.includes('/notifications'));
   assert.ok(PRECACHE_ROUTES.includes('/deals'));
+  assert.ok(PRECACHE_ROUTES.includes('/get-app'));
 
   assert.equal(
     classifySwRequest({ pathname: '/manifest.webmanifest' }),
@@ -98,6 +116,10 @@ test('classifySwRequest enforces instant offline-first SWR navigation & RSC sepa
   assert.equal(
     classifySwRequest({ pathname: '/shop', search: '?_rsc=abc', hasRscHeader: true }),
     'rsc-swr'
+  );
+  assert.equal(
+    classifySwRequest({ pathname: '/screenshots/mobile-home.png' }),
+    'static-cache-first'
   );
   assert.equal(
     classifySwRequest({ pathname: '/src/assets/images/footwear_leather_sneaker_1796320649849.jpg' }),
