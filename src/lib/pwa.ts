@@ -85,7 +85,7 @@ export const PWA_MANIFEST_CONFIG: ExtendedWebAppManifest = {
   },
   prefer_related_applications: false,
   orientation: 'portrait-primary',
-  background_color: '#FFFBF5',
+  background_color: '#FFFFFF',
   theme_color: '#EA580C',
   categories: ['shopping', 'lifestyle'],
   icons: [

@@ -87,8 +87,8 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#FFFBF5] text-[#0B1936] overflow-x-clip">
-        {/* Top Sunset Orange Instant Route Progress Bar */}
+      <div className="min-h-screen flex flex-col bg-white text-[#282C3F] overflow-x-clip">
+        {/* Crisp Minimal Route Progress Bar */}
         <AnimatePresence>
           {navProgressVisible && (
             <motion.div
@@ -98,7 +98,7 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
               style={{ transformOrigin: 'left center' }}
-              className="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-gradient-to-r from-[#F97316] via-[#FB7185] to-[#FACC15] shadow-[0_0_12px_rgba(249,115,22,0.6)] pointer-events-none"
+              className="fixed top-0 left-0 right-0 h-[2.5px] z-[60] bg-[#EA580C] pointer-events-none"
             />
           )}
         </AnimatePresence>
@@ -110,7 +110,7 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
           initial={hasNavigated ? { opacity: 0.96 } : false}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.08 }}
-          className="flex-1"
+          className="flex-1 bg-white"
         >
           {children}
         </motion.div>
@@ -135,15 +135,15 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
               transition={{ type: 'spring', stiffness: 480, damping: 28 }}
               role="status"
               aria-live="polite"
-              className="fixed bottom-18 lg:bottom-6 right-3 sm:right-6 z-40 max-w-sm bg-white border border-[#FDBA74] text-[#0B1936] px-4 py-2.5 rounded-xl shadow-[0_14px_34px_-12px_rgba(11,25,54,0.18)] flex items-center gap-2.5 text-xs font-semibold"
+              className="fixed bottom-18 lg:bottom-6 right-3 sm:right-6 z-40 max-w-sm bg-white border border-[#EDEBED] text-[#282C3F] px-4 py-2.5 rounded-xl shadow-[0_14px_34px_-12px_rgba(15,23,42,0.16)] flex items-center gap-2.5 text-xs font-semibold"
             >
-              <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" aria-hidden="true" />
+              <CheckCircle2 className="w-4 h-4 text-[#03A685] shrink-0" aria-hidden="true" />
               <span className="flex-1">{toastMessage}</span>
               <button
                 type="button"
                 onClick={dismissToast}
                 aria-label="Dismiss notification"
-                className="text-[#4E5B73] hover:text-[#0B1936] cursor-pointer"
+                className="text-[#535766] hover:text-[#282C3F] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>

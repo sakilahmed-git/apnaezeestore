@@ -89,13 +89,13 @@ export function PWAInstallButton({
     if (variant === 'smart-banner') {
       if (bannerDismissed) return null;
       return (
-        <div className="md:hidden bg-[#FFF3E6] text-[#0B1936] px-3 h-8 flex items-center justify-between gap-2 border-b border-[#FED7AA]">
+        <div className="md:hidden bg-[#F8FAFC] text-[#0F172A] px-3 h-8 flex items-center justify-between gap-2 border-b border-[#E5E7EB]">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={dismissBanner}
               aria-label="Dismiss app install banner"
-              className="w-6 h-6 rounded-full flex items-center justify-center text-[#4E5B73] hover:text-[#0B1936] cursor-pointer shrink-0"
+              className="w-6 h-6 rounded-full flex items-center justify-center text-[#64748B] hover:text-[#0F172A] cursor-pointer shrink-0"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -106,7 +106,7 @@ export function PWAInstallButton({
                 className="w-full h-full object-contain"
               />
             </span>
-            <p className="text-[11px] font-semibold truncate text-[#0B1936]">
+            <p className="text-[11px] font-semibold truncate text-[#0F172A]">
               ApnaEzee App ·{' '}
               <span className="text-[#C2410C]">
                 {isIOS ? 'iPhone Fullscreen' : 'Fast Mobile Shopping'}
@@ -129,10 +129,10 @@ export function PWAInstallButton({
         <button
           type="button"
           onClick={handleClick}
-          className="w-full flex items-center justify-between p-3 rounded-xl bg-[#FFF3E6] border border-[#FDBA74] text-xs font-bold text-[#0B1936] cursor-pointer"
+          className="w-full flex items-center justify-between p-3 rounded-xl bg-[#F8FAFC] border border-[#FDBA74] text-xs font-bold text-[#0F172A] cursor-pointer"
         >
           <span className="flex items-center gap-2.5">
-            <span className="w-7 h-7 rounded-lg bg-white border border-[#F1E2D0] p-1 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 rounded-lg bg-white border border-[#E5E7EB] p-1 flex items-center justify-center shrink-0">
               <img
                 src="/assets/aistudio/logo1_bdbcf33d.png"
                 alt="ApnaEzeeStore"
@@ -167,9 +167,9 @@ export function PWAInstallButton({
 
     if (variant === 'card') {
       return (
-        <div className="bg-gradient-to-br from-[#FFF8F0] via-[#FFFBF5] to-white border border-[#F1E2D0] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-white border border-[#FED7AA] p-1.5 flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-11 h-11 rounded-xl bg-white border border-[#E5E7EB] p-1.5 flex items-center justify-center shrink-0 shadow-xs">
               <img
                 src="/assets/aistudio/logo1_bdbcf33d.png"
                 alt="ApnaEzeeStore"
@@ -177,10 +177,10 @@ export function PWAInstallButton({
               />
             </div>
             <div>
-              <p className="text-sm font-bold text-[#0B1936]">
+              <p className="text-sm font-bold text-[#0F172A]">
                 ApnaEzeeStore Mobile App
               </p>
-              <p className="text-xs text-[#4E5B73] mt-0.5 leading-relaxed">
+              <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
                 Add ApnaEzeeStore to your phone or computer for full-screen browsing and faster checkout.
               </p>
             </div>
@@ -196,7 +196,7 @@ export function PWAInstallButton({
             </button>
             <Link
               href="/get-app"
-              className="inline-flex items-center justify-center h-10 px-4 rounded-full border border-[#F1E2D0] bg-white hover:border-[#EA580C] text-xs font-bold text-[#0B1936]"
+              className="inline-flex items-center justify-center h-10 px-4 rounded-full border border-[#E5E7EB] bg-white hover:border-[#EA580C] text-xs font-bold text-[#0F172A]"
             >
               How It Works
             </Link>
@@ -210,7 +210,7 @@ export function PWAInstallButton({
         type="button"
         onClick={handleClick}
         aria-label="Get ApnaEzeeStore app"
-        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white hover:bg-[#FFF8F0] border border-[#FDBA74] text-[#0B1936] hover:text-[#C2410C] text-xs font-bold shadow-2xs transition-colors cursor-pointer shrink-0"
+        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white hover:bg-[#F8FAFC] border border-[#FDBA74] text-[#0F172A] hover:text-[#C2410C] text-xs font-bold shadow-2xs transition-colors cursor-pointer shrink-0"
       >
         <Download className="w-3.5 h-3.5 text-[#EA580C] shrink-0" aria-hidden="true" />
         <span className="hidden xl:inline">{isInstallable ? 'Install App' : 'Get App'}</span>
@@ -225,16 +225,16 @@ export function PWAInstallButton({
             role="dialog"
             aria-modal="true"
             aria-labelledby="app-install-title"
-            className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0B1936]/55 backdrop-blur-xs p-4"
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0F172A]/55 backdrop-blur-xs p-4"
             onClick={() => setShowGuide(false)}
           >
             <div
-              className="w-full max-w-md rounded-2xl bg-[#FFFBF5] border border-[#F1E2D0] p-5 sm:p-6 shadow-2xl space-y-4 text-left"
+              className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] p-5 sm:p-6 shadow-2xl space-y-4 text-left"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="w-11 h-11 rounded-xl bg-white border border-[#FED7AA] p-1.5 flex items-center justify-center shrink-0 shadow-xs">
+                  <span className="w-11 h-11 rounded-xl bg-white border border-[#E5E7EB] p-1.5 flex items-center justify-center shrink-0 shadow-xs">
                     <img
                       src="/assets/aistudio/logo1_bdbcf33d.png"
                       alt="ApnaEzeeStore"
@@ -242,10 +242,10 @@ export function PWAInstallButton({
                     />
                   </span>
                   <div>
-                    <h3 id="app-install-title" className="font-display text-lg font-bold text-[#0B1936]">
+                    <h3 id="app-install-title" className="font-display text-lg font-bold text-[#0F172A]">
                       Get the ApnaEzeeStore App
                     </h3>
-                    <p className="text-xs text-[#4E5B73]">
+                    <p className="text-xs text-[#64748B]">
                       Shop full-screen on iPhone, Android, or computer.
                     </p>
                   </div>
@@ -254,7 +254,7 @@ export function PWAInstallButton({
                   type="button"
                   onClick={() => setShowGuide(false)}
                   aria-label="Close app instructions"
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-[#4E5B73] hover:bg-[#FFF3E6] cursor-pointer"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-[#64748B] hover:bg-[#F8FAFC] cursor-pointer"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -264,7 +264,7 @@ export function PWAInstallButton({
               <div
                 role="tablist"
                 aria-label="Select your device"
-                className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#FFF3E6] border border-[#F1E2D0]"
+                className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB]"
               >
                 {(
                   [
@@ -285,7 +285,7 @@ export function PWAInstallButton({
                       className={`h-8 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                         active
                           ? 'bg-[#EA580C] text-white shadow-xs'
-                          : 'text-[#4E5B73] hover:text-[#0B1936]'
+                          : 'text-[#64748B] hover:text-[#0F172A]'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -296,7 +296,7 @@ export function PWAInstallButton({
               </div>
 
               {isEmbedded && standaloneUrl && (
-                <div className="p-3 rounded-xl bg-[#FFF8F0] border border-[#FDBA74] text-xs text-[#0B1936] space-y-2">
+                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#FDBA74] text-xs text-[#0F172A] space-y-2">
                   <p className="font-semibold">
                     Open the full store in a new tab to add ApnaEzeeStore directly to your device.
                   </p>
@@ -313,14 +313,14 @@ export function PWAInstallButton({
               )}
 
               {selectedTab === 'ios' && (
-                <ol className="space-y-2.5 text-xs text-[#0B1936]">
-                  <li className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#F1E2D0]">
+                <ol className="space-y-2.5 text-xs text-[#0F172A]">
+                  <li className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#E5E7EB]">
                     <Share className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
                       1. Open in <strong>Safari</strong> and tap the <strong>Share</strong> icon at the bottom.
                     </span>
                   </li>
-                  <li className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#F1E2D0]">
+                  <li className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#E5E7EB]">
                     <PlusSquare className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
                       2. Tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.
@@ -330,14 +330,14 @@ export function PWAInstallButton({
               )}
 
               {selectedTab === 'android' && (
-                <ol className="space-y-2.5 text-xs text-[#0B1936]">
-                  <li className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#F1E2D0]">
+                <ol className="space-y-2.5 text-xs text-[#0F172A]">
+                  <li className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#E5E7EB]">
                     <Download className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
                       1. Open the store in Chrome and tap <strong>Install app</strong> (or open the <strong>⋮</strong> menu).
                     </span>
                   </li>
-                  <li className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#F1E2D0]">
+                  <li className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#E5E7EB]">
                     <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
                       2. Long-press the home icon anytime to jump straight to <strong>Shop</strong>, <strong>Deals</strong>, or your <strong>Bag</strong>.
@@ -347,14 +347,14 @@ export function PWAInstallButton({
               )}
 
               {selectedTab === 'desktop' && (
-                <ol className="space-y-2.5 text-xs text-[#0B1936]">
-                  <li className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#F1E2D0]">
+                <ol className="space-y-2.5 text-xs text-[#0F172A]">
+                  <li className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#E5E7EB]">
                     <Download className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
                       1. Click the small install icon on the right side of your address bar.
                     </span>
                   </li>
-                  <li className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#F1E2D0]">
+                  <li className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#E5E7EB]">
                     <Globe className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
                       2. Shop inside a clean app window launched right from your Dock or Start Menu.
@@ -370,7 +370,7 @@ export function PWAInstallButton({
                     setShowGuide(false);
                     onActionComplete?.();
                   }}
-                  className="flex-1 h-10 rounded-full border border-[#F1E2D0] hover:border-[#EA580C] bg-white text-xs font-bold text-[#0B1936] flex items-center justify-center"
+                  className="flex-1 h-10 rounded-full border border-[#E5E7EB] hover:border-[#EA580C] bg-white text-xs font-bold text-[#0F172A] flex items-center justify-center"
                 >
                   App Guide
                 </Link>

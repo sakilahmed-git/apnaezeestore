@@ -3,7 +3,7 @@ import { INITIAL_STORE_STATE } from '../../data/seed';
 import type { StorePersistedState } from '../../types/store';
 import { hashSecret, timingSafeCompareString, verifySecret } from './crypto';
 
-const SERVER_STATE_PATH = '/tmp/apnaezeestore-server-state.json';
+const SERVER_STATE_PATH = '/tmp/apnaezeestore-server-state-v4.json';
 
 interface ServerCustomerCredential {
   id: string;

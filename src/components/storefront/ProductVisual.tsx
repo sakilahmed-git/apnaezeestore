@@ -19,7 +19,7 @@ function LightStudioSvgFallback({
   if (visualKey === 'scale') {
     return (
       <div
-        className="w-full h-full bg-[#FFF7ED] flex items-center justify-center p-8"
+        className="w-full h-full bg-[#F5F5F6] flex items-center justify-center p-8"
         aria-label={name}
       >
         <svg viewBox="0 0 320 240" className="w-full h-full max-w-[240px]" role="img" aria-label={name}>
@@ -43,7 +43,7 @@ function LightStudioSvgFallback({
 
   return (
     <div
-      className="w-full h-full bg-[#FFF7ED] flex items-center justify-center p-8"
+      className="w-full h-full bg-[#F5F5F6] flex items-center justify-center p-8"
       aria-label={name}
     >
       <svg viewBox="0 0 320 240" className="w-full h-full max-w-[240px]" role="img" aria-label={name}>
@@ -83,7 +83,7 @@ export function ProductVisual({
 
   if (product.imageUrl && !failed) {
     return (
-      <div className={`relative overflow-hidden bg-[#FFF7ED] ${className}`}>
+      <div className={`relative overflow-hidden bg-[#F5F5F6] ${className}`}>
         {!loaded && <div className="absolute inset-0 skeleton-shimmer pointer-events-none" aria-hidden="true" />}
         <img
           ref={imgRef}
@@ -101,7 +101,7 @@ export function ProductVisual({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#FFF7ED] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#F5F5F6] ${className}`}>
       <LightStudioSvgFallback visualKey={product.svgVisualKey} name={product.name} />
     </div>
   );

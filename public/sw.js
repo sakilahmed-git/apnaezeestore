@@ -1,6 +1,6 @@
-const CACHE_VERSION = 'apnaezee-pwa-v6';
-const PAGE_CACHE = 'apnaezee-pages-v6';
-const RSC_CACHE = 'apnaezee-rsc-v6';
+const CACHE_VERSION = 'apnaezee-pwa-v7';
+const PAGE_CACHE = 'apnaezee-pages-v7';
+const RSC_CACHE = 'apnaezee-rsc-v7';
 
 const PRECACHE_ROUTES = [
   '/',
@@ -44,13 +44,13 @@ const OFFLINE_FALLBACK_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>ApnaEzeeStore — Offline</title>
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #FFFBF5; color: #0B1936; display: grid; place-items: center; min-height: 100vh; padding: 24px; }
-    .card { max-width: 380px; background: #fff; border: 1px solid #F1E2D0; border-radius: 22px; padding: 28px; text-align: center; box-shadow: 0 24px 48px -24px rgba(194,65,12,.25); }
-    .badge { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 16px; background: #FFF8F0; border: 1px solid #FED7AA; margin-bottom: 14px; overflow: hidden; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #FFFFFF; color: #0F172A; display: grid; place-items: center; min-height: 100vh; padding: 24px; }
+    .card { max-width: 380px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 20px; padding: 28px; text-align: center; box-shadow: 0 20px 40px -24px rgba(15,23,42,.18); }
+    .badge { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 16px; background: #F8FAFC; border: 1px solid #E5E7EB; margin-bottom: 14px; overflow: hidden; }
     .badge img { width: 38px; height: 38px; object-fit: contain; }
     h1 { margin: 0 0 8px; font-size: 20px; }
-    p { margin: 0 0 20px; font-size: 14px; color: #4E5B73; line-height: 1.5; }
-    button { border: 0; border-radius: 999px; background: linear-gradient(135deg,#F97316,#C2410C); color: #fff; font-weight: 600; font-size: 13px; padding: 11px 22px; cursor: pointer; }
+    p { margin: 0 0 20px; font-size: 14px; color: #64748B; line-height: 1.5; }
+    button { border: 0; border-radius: 999px; background: #EA580C; color: #fff; font-weight: 600; font-size: 13px; padding: 11px 22px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -63,32 +63,30 @@ const OFFLINE_FALLBACK_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
-async function precacheAppShell() {
-  await Promise.all([
-    caches.open(CACHE_VERSION).then((cache) =>
-      Promise.allSettled(
-        PRECACHE_ASSETS.map((url) =>
-          cache
-            .add(new Request(url, { cache: 'reload', credentials: 'same-origin' }))
-            .catch(() => undefined)
-        )
-      )
-    ),
-    caches.open(PAGE_CACHE).then((cache) =>
-      Promise.allSettled(
-        PRECACHE_ROUTES.map((route) =>
-          cache
-            .add(new Request(route, { credentials: 'same-origin' }))
-            .catch(() => undefined)
-        )
-      )
-    ),
-  ]);
+async function precacheAppShell(includeAllRoutes = false) {
+  const assetCache = await caches.open(CACHE_VERSION);
+  await Promise.allSettled(
+    PRECACHE_ASSETS.map((url) =>
+      assetCache
+        .add(new Request(url, { cache: 'reload', credentials: 'same-origin' }))
+        .catch(() => undefined)
+    )
+  );
+
+  const pageCache = await caches.open(PAGE_CACHE);
+  const routesToWarm = includeAllRoutes ? PRECACHE_ROUTES : ['/'];
+  await Promise.allSettled(
+    routesToWarm.map((route) =>
+      pageCache
+        .add(new Request(route, { credentials: 'same-origin' }))
+        .catch(() => undefined)
+    )
+  );
 }
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-  event.waitUntil(precacheAppShell());
+  event.waitUntil(precacheAppShell(false));
 });
 
 self.addEventListener('activate', (event) => {
@@ -110,7 +108,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('message', (event) => {
   if (!event.data || event.data.type !== 'SYNC_OFFLINE_CATALOG') return;
   event.waitUntil(
-    precacheAppShell().then(async () => {
+    precacheAppShell(true).then(async () => {
       const pageCache = await caches.open(PAGE_CACHE);
       const keys = await pageCache.keys();
       if (event.ports && event.ports[0]) {

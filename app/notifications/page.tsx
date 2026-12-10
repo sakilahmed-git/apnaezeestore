@@ -19,12 +19,12 @@ export default function NotificationsPage() {
   }, [filter, store.notifications]);
 
   return (
-    <main className="min-h-screen bg-[#FFFBF5] pb-16">
-      <section className="bg-sunset-aura border-b border-[#F1E2D0]">
+    <main className="min-h-screen bg-white pb-16">
+      <section className="bg-white border-b border-[#E5E7EB]">
         <div className="max-w-[960px] mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-baseline gap-2 min-w-0">
-              <h1 className="font-display text-lg sm:text-2xl font-bold text-[#0B1936] truncate">
+              <h1 className="font-display text-lg sm:text-2xl font-bold text-[#0F172A] truncate">
                 Notifications
               </h1>
               {unreadNotificationCount > 0 && (
@@ -38,7 +38,7 @@ export default function NotificationsPage() {
               <button
                 type="button"
                 onClick={() => markNotificationRead(undefined, true)}
-                className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-white border border-[#F1E2D0] hover:border-[#EA580C] text-[#0B1936] text-[11px] font-bold cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#0F172A] text-[#0F172A] text-[11px] font-bold cursor-pointer shrink-0 transition-colors"
               >
                 <CheckCheck className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
                 <span>Mark Read</span>
@@ -61,8 +61,8 @@ export default function NotificationsPage() {
                 onClick={() => setFilter(tab.id)}
                 className={`h-7 px-3 rounded-full text-[11px] font-bold border shrink-0 transition-colors cursor-pointer ${
                   filter === tab.id
-                    ? 'bg-[#0B1936] text-white border-[#0B1936]'
-                    : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
+                    ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                    : 'bg-white text-[#0F172A] border-[#E5E7EB] hover:border-[#0F172A]'
                 }`}
               >
                 {tab.label}
@@ -74,12 +74,12 @@ export default function NotificationsPage() {
 
       <div className="max-w-[960px] mx-auto px-3 sm:px-6 pt-3.5 sm:pt-6 space-y-2.5">
         {items.length === 0 ? (
-          <div className="bg-white border border-[#F1E2D0] rounded-2xl p-8 text-center space-y-3">
+          <div className="bg-white border border-[#E5E7EB] rounded-2xl p-8 text-center space-y-3">
             <Bell className="w-8 h-8 text-[#EA580C] mx-auto" aria-hidden="true" />
-            <p className="font-display text-lg font-bold text-[#0B1936]">All caught up</p>
+            <p className="font-display text-lg font-bold text-[#0F172A]">All caught up</p>
             <Link
               href="/deals"
-              className="inline-flex items-center h-9 px-5 rounded-full bg-[#EA580C] text-white text-xs font-bold"
+              className="inline-flex items-center h-9 px-5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold transition-colors"
             >
               Browse Active Deals
             </Link>
@@ -93,15 +93,15 @@ export default function NotificationsPage() {
                 key={notif.id}
                 className={`rounded-2xl border p-3.5 sm:p-4 flex items-start sm:items-center justify-between gap-3 ${
                   notif.read
-                    ? 'bg-white border-[#F1E2D0]'
-                    : 'bg-[#FFF3E6] border-[#FDBA74]'
+                    ? 'bg-white border-[#E5E7EB]'
+                    : 'bg-[#FFF7ED] border-[#FED7AA]'
                 }`}
               >
                 <div className="flex items-start gap-3 min-w-0 flex-1">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                       notif.read
-                        ? 'bg-[#FFFBF5] text-[#4E5B73] border border-[#F1E2D0]'
+                        ? 'bg-[#F8FAFC] text-[#64748B] border border-[#E5E7EB]'
                         : 'bg-[#EA580C] text-white'
                     }`}
                   >
@@ -112,7 +112,7 @@ export default function NotificationsPage() {
                       <span className="font-mono text-[9.5px] font-extrabold uppercase tracking-wider text-[#C2410C]">
                         {notif.type.replace('_', ' ')}
                       </span>
-                      <span className="font-mono text-[9.5px] text-[#4E5B73] truncate">
+                      <span className="font-mono text-[9.5px] text-[#64748B] truncate">
                         {new Date(notif.createdAt).toLocaleDateString('en-IN', {
                           timeZone: 'Asia/Kolkata',
                           day: 'numeric',
@@ -120,10 +120,10 @@ export default function NotificationsPage() {
                         })}
                       </span>
                     </div>
-                    <p className="font-bold text-xs sm:text-sm text-[#0B1936] mt-0.5 line-clamp-1">
+                    <p className="font-bold text-xs sm:text-sm text-[#0F172A] mt-0.5 line-clamp-1">
                       {notif.title}
                     </p>
-                    <p className="text-[11px] sm:text-xs text-[#4E5B73] mt-0.5 line-clamp-2">
+                    <p className="text-[11px] sm:text-xs text-[#64748B] mt-0.5 line-clamp-2">
                       {notif.message}
                     </p>
                   </div>
@@ -133,7 +133,7 @@ export default function NotificationsPage() {
                   <Link
                     href={notif.href}
                     onClick={() => markNotificationRead(notif.id)}
-                    className="h-8 px-3.5 rounded-full bg-[#0B1936] hover:bg-[#EA580C] text-white text-[11px] font-bold inline-flex items-center transition-colors"
+                    className="h-8 px-3.5 rounded-xl bg-[#0F172A] hover:bg-[#EA580C] text-white text-[11px] font-bold inline-flex items-center transition-colors"
                   >
                     Open
                   </Link>

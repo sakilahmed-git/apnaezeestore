@@ -29,16 +29,16 @@ export default function GiftsPage() {
   }, [budget, recipient, store.campaigns, store.products]);
 
   return (
-    <main className="min-h-screen bg-[#FFFBF5] pb-16">
-      <section className="bg-sunshine-deals border-b border-[#F1E2D0]">
+    <main className="min-h-screen bg-white pb-16">
+      <section className="bg-white border-b border-[#EDEBED]">
         <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
           <div className="lg:col-span-7 space-y-2.5 sm:space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#0B1936] flex items-center gap-2">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#282C3F] flex items-center gap-2">
                 <Gift className="w-5 h-5 text-[#EA580C] shrink-0" aria-hidden="true" />
-                <span>Curated Gifts</span>
+                <span>Gifts</span>
               </h1>
-              <span className="font-mono text-[11px] font-bold text-[#C2410C] bg-white/90 border border-[#FDBA74] px-2.5 py-0.5 rounded-full shrink-0">
+              <span className="font-mono text-[11px] font-bold text-[#282C3F] bg-[#F5F5F6] border border-[#EDEBED] px-2.5 py-0.5 rounded-md shrink-0">
                 {giftProducts.length} picks
               </span>
             </div>
@@ -51,10 +51,10 @@ export default function GiftsPage() {
                     key={r}
                     type="button"
                     onClick={() => setRecipient(r)}
-                    className={`h-8 px-3.5 rounded-full text-xs font-bold border cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                    className={`h-8 px-3.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                       recipient === r
-                        ? 'bg-[#0B1936] text-white border-[#0B1936]'
-                        : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
+                        ? 'bg-[#282C3F] text-white border-[#282C3F]'
+                        : 'bg-white text-[#282C3F] border-[#EDEBED] hover:border-[#EA580C]'
                     }`}
                   >
                     {r === 'all' ? 'All Recipients' : r}
@@ -74,10 +74,10 @@ export default function GiftsPage() {
                     key={b.id}
                     type="button"
                     onClick={() => setBudget(b.id)}
-                    className={`h-7 px-3 rounded-full font-mono text-[11px] border cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                    className={`h-7 px-3 rounded-lg font-mono text-[11px] border cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                       budget === b.id
                         ? 'bg-[#EA580C] text-white border-[#EA580C] font-bold'
-                        : 'bg-white text-[#4E5B73] border-[#F1E2D0] hover:border-[#EA580C]'
+                        : 'bg-white text-[#535766] border-[#EDEBED] hover:border-[#EA580C]'
                     }`}
                   >
                     {b.label}
@@ -88,10 +88,10 @@ export default function GiftsPage() {
           </div>
 
           <div className="hidden lg:block lg:col-span-5">
-            <div className="aspect-[16/9] rounded-2xl overflow-hidden border border-[#F1E2D0]">
+            <div className="aspect-[16/9] rounded-xl overflow-hidden border border-[#EDEBED]">
               <img
                 src="/src/assets/images/collection_gift_atelier_1796320652089.jpg"
-                alt="Curated Gifting Atelier"
+                alt="Curated Gifting"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />

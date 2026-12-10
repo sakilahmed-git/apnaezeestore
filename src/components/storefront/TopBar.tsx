@@ -8,22 +8,262 @@ import {
   ArrowRight,
   Bell,
   ChevronDown,
-  Flame,
   Heart,
   MapPin,
   Menu,
   Search,
   ShoppingBag,
-  SlidersHorizontal,
-  Tag,
   User,
   X,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatINR, getProductDisplayPricing } from '../../lib/pricing';
-import { buildRotatingPromos } from '../../lib/offers';
 import { ProductVisual } from './ProductVisual';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
+
+interface MegaColumnGroup {
+  heading: string;
+  links: Array<{ label: string; href: string }>;
+}
+
+interface TopCategoryMenu {
+  key: 'men' | 'women' | 'footwear' | 'tech' | 'living' | 'deals';
+  label: string;
+  href: string;
+  columns: MegaColumnGroup[][];
+}
+
+const TOP_CATEGORY_MENUS: TopCategoryMenu[] = [
+  {
+    key: 'men',
+    label: 'Men',
+    href: '/category/mens-fashion',
+    columns: [
+      [
+        {
+          heading: 'Topwear',
+          links: [
+            { label: 'Overshirts & Jackets', href: '/category/mens-fashion/overshirts-jackets' },
+            { label: 'Tees & Knitwear', href: '/category/mens-fashion/tees-knitwear' },
+            { label: 'Merino Crewnecks', href: '/category/mens-fashion' },
+            { label: 'All Men’s Apparel', href: '/category/mens-fashion' },
+          ],
+        },
+        {
+          heading: 'New & Trending',
+          links: [
+            { label: 'New Arrivals', href: '/new-arrivals' },
+            { label: 'Bestsellers', href: '/bestsellers' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Footwear & Bags',
+          links: [
+            { label: 'Calfskin Sneakers', href: '/category/footwear-carry/sneakers' },
+            { label: 'Weekenders & Packs', href: '/category/footwear-carry/backpacks-duffels' },
+            { label: 'All Footwear & Carry', href: '/category/footwear-carry' },
+          ],
+        },
+        {
+          heading: 'Personal Grooming',
+          links: [
+            { label: 'Fine Fragrance', href: '/category/grooming-fragrance/fine-fragrance' },
+            { label: 'Botanical Skincare', href: '/category/grooming-fragrance/botanical-skincare' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Watches & Desk',
+          links: [
+            { label: 'Field Chronographs', href: '/category/audio-tech/horology' },
+            { label: 'Desk Organizers', href: '/category/workspace-stationery/desk-organizers-writing' },
+            { label: 'Gift Finder', href: '/gifts' },
+          ],
+        },
+      ],
+    ],
+  },
+  {
+    key: 'women',
+    label: 'Women',
+    href: '/category/womens-fashion',
+    columns: [
+      [
+        {
+          heading: 'Indian & Fusion Wear',
+          links: [
+            { label: 'Kurta Co-ord Sets', href: '/category/womens-fashion/indian-fusion-wear' },
+            { label: 'Shirts & Co-ords', href: '/category/womens-fashion/shirts-co-ords' },
+            { label: 'Festive Hosting Edit', href: '/collections/festive-hosting-edit' },
+            { label: 'All Women’s Wear', href: '/category/womens-fashion' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Footwear & Carry',
+          links: [
+            { label: 'Leather Court Sneakers', href: '/category/footwear-carry/sneakers' },
+            { label: 'Travel Duffels', href: '/category/footwear-carry/backpacks-duffels' },
+          ],
+        },
+        {
+          heading: 'Fragrance & Skin',
+          links: [
+            { label: 'Eau de Parfum', href: '/category/grooming-fragrance/fine-fragrance' },
+            { label: 'Cedarwood Elixirs', href: '/category/grooming-fragrance/botanical-skincare' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Curated Edits',
+          links: [
+            { label: 'New Arrivals', href: '/new-arrivals' },
+            { label: 'Signature Gifting', href: '/collections/signature-gifting-atelier' },
+            { label: 'Trending Now', href: '/trending' },
+          ],
+        },
+      ],
+    ],
+  },
+  {
+    key: 'footwear',
+    label: 'Footwear',
+    href: '/category/footwear-carry',
+    columns: [
+      [
+        {
+          heading: 'Footwear',
+          links: [
+            { label: 'Court Sneakers', href: '/category/footwear-carry/sneakers' },
+            { label: 'Solvik Footwear Guild', href: '/brands/solvik-footwear-guild' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Travel & Carry',
+          links: [
+            { label: 'Backpacks & Duffels', href: '/category/footwear-carry/backpacks-duffels' },
+            { label: 'Off-Duty Weekend Edit', href: '/collections/off-duty-weekend' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Featured',
+          links: [
+            { label: 'New Releases', href: '/new-arrivals' },
+            { label: 'Flash Drops', href: '/flash-sales' },
+          ],
+        },
+      ],
+    ],
+  },
+  {
+    key: 'tech',
+    label: 'Tech',
+    href: '/category/audio-tech',
+    columns: [
+      [
+        {
+          heading: 'Audio & Keyboards',
+          links: [
+            { label: 'Headphones', href: '/category/audio-tech/headphones' },
+            { label: 'Keyboards & Power', href: '/category/audio-tech/keyboards-power' },
+            { label: 'Horology', href: '/category/audio-tech/horology' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Workspace',
+          links: [
+            { label: 'Task Lighting', href: '/category/workspace-stationery/lighting' },
+            { label: 'Desk Organizers & Pens', href: '/category/workspace-stationery/desk-organizers-writing' },
+            { label: 'Back to Studio Edit', href: '/collections/back-to-studio' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Makers',
+          links: [
+            { label: 'Auralis Acoustics', href: '/brands/auralis-acoustics' },
+            { label: 'Kanso Tactile Studio', href: '/brands/kanso-tactile-studio' },
+            { label: 'Aether Horology', href: '/brands/aether-horology' },
+          ],
+        },
+      ],
+    ],
+  },
+  {
+    key: 'living',
+    label: 'Living',
+    href: '/category/home-living',
+    columns: [
+      [
+        {
+          heading: 'Home & Brewing',
+          links: [
+            { label: 'Ceramics & Brewing', href: '/category/home-living/ceramics-brewing' },
+            { label: 'Gift Sets', href: '/category/home-living/gift-sets' },
+            { label: 'All Home & Living', href: '/category/home-living' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Workspace & Scent',
+          links: [
+            { label: 'Lighting & Desk', href: '/category/workspace-stationery' },
+            { label: 'Fine Fragrance', href: '/category/grooming-fragrance' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Bundles & Gifts',
+          links: [
+            { label: 'Gift Finder', href: '/gifts' },
+            { label: 'Deals & Bundles', href: '/deals' },
+          ],
+        },
+      ],
+    ],
+  },
+  {
+    key: 'deals',
+    label: 'Deals',
+    href: '/deals',
+    columns: [
+      [
+        {
+          heading: 'Offers & Drops',
+          links: [
+            { label: 'Flash Drops', href: '/flash-sales' },
+            { label: 'All Deals & Coupons', href: '/deals' },
+            { label: 'Value Sets', href: '/deals' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Popular Collections',
+          links: [
+            { label: 'New Arrivals', href: '/new-arrivals' },
+            { label: 'Trending Now', href: '/trending' },
+            { label: 'Bestsellers', href: '/bestsellers' },
+          ],
+        },
+      ],
+    ],
+  },
+];
 
 const QUICK_PINS = [
   { pin: '400050', city: 'Mumbai' },
@@ -33,11 +273,11 @@ const QUICK_PINS = [
 ];
 
 const SEARCH_HINTS = [
-  '"Overshirts"',
-  '"Chanderi Kurtas"',
-  '"Leather Sneakers"',
-  '"Wireless Audio"',
-  '"Brass Desk Pen"',
+  'Overshirts, Kurtas, Sneakers and more',
+  'Search for Chanderi Kurtas & Linen',
+  'Search for Calfskin Court Sneakers',
+  'Search for Studio Headphones & Lighting',
+  'Search for Brass Desk Accessories',
 ];
 
 export function TopBar() {
@@ -50,51 +290,33 @@ export function TopBar() {
     wishlistCount,
     bagPulseKey,
     deliveryPin,
-    deliveryEtaLabel,
     setDeliveryPin,
     setIsBagOpen,
     setIsSearchOpen,
     customerSession,
   } = useStore();
 
-  const [announcementDismissed, setAnnouncementDismissed] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
+  const [activeMenuKey, setActiveMenuKey] = useState<TopCategoryMenu['key'] | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hintIdx, setHintIdx] = useState(0);
 
-  // Delivery PIN inline popover (desktop + mobile containers)
   const [pinPopoverOpen, setPinPopoverOpen] = useState(false);
   const [pinInput, setPinInput] = useState(deliveryPin);
   const [pinError, setPinError] = useState<string | null>(null);
-  const pinRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const mobilePinRef = useRef<HTMLDivElement>(null);
 
-  // Inline live search dropdown (desktop)
   const [inlineQuery, setInlineQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const searchBoxRef = useRef<HTMLDivElement>(null);
-
-  const [promoIdx, setPromoIdx] = useState(0);
-
-  const rotatingPromos = useMemo(
-    () =>
-      buildRotatingPromos(
-        store.offers,
-        store.campaigns,
-        store.shippingConfig.freeShippingThresholdInr
-      ),
-    [store.campaigns, store.offers, store.shippingConfig.freeShippingThresholdInr]
-  );
-
-  const currentPromo = rotatingPromos[promoIdx % Math.max(1, rotatingPromos.length)];
 
   useEffect(() => {
     setPinInput(deliveryPin);
   }, [deliveryPin]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -102,25 +324,36 @@ export function TopBar() {
   useEffect(() => {
     const id = setInterval(() => {
       setHintIdx((prev) => (prev + 1) % SEARCH_HINTS.length);
-      setPromoIdx((prev) => prev + 1);
-    }, 3400);
+    }, 4200);
     return () => clearInterval(id);
   }, []);
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
       const target = e.target as Node;
-      const insideDesktopPin = pinRef.current?.contains(target) ?? false;
-      const insideMobilePin = mobilePinRef.current?.contains(target) ?? false;
-      if (!insideDesktopPin && !insideMobilePin) {
+      if (headerRef.current && !headerRef.current.contains(target)) {
+        setActiveMenuKey(null);
+      }
+      if (mobilePinRef.current && !mobilePinRef.current.contains(target)) {
         setPinPopoverOpen(false);
       }
       if (searchBoxRef.current && !searchBoxRef.current.contains(target)) {
         setSearchFocused(false);
       }
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveMenuKey(null);
+        setSearchFocused(false);
+        setPinPopoverOpen(false);
+      }
+    };
     document.addEventListener('mousedown', onClickOutside);
-    return () => document.removeEventListener('mousedown', onClickOutside);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onClickOutside);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
 
   const inlineResults = useMemo(() => {
@@ -155,624 +388,474 @@ export function TopBar() {
     setPinPopoverOpen(false);
   };
 
-  const navLinks = [
-    { label: 'Shop', href: '/shop' },
-    { label: 'Deals', href: '/deals' },
-    { label: 'Flash', href: '/flash-sales' },
-    { label: 'Studio', href: '/studio' },
-  ];
+  const activeMenu = TOP_CATEGORY_MENUS.find((m) => m.key === activeMenuKey) ?? null;
 
   return (
     <>
-      <header className="sticky top-0 z-40">
-        {/* Mobile Smart App Banner (dismissible) */}
-        <PWAInstallButton variant="smart-banner" />
+      <PWAInstallButton variant="smart-banner" />
 
-        {/* Slim Deep Navy Rotating Offer Strip with Sunshine Yellow & Coral accents */}
-        {store.homepage.announcementActive && !announcementDismissed && pathname !== '/studio' && currentPromo && (
-          <div className="hidden sm:flex bg-[#0B1936] text-[#FFFBF5] text-xs h-7 px-4 items-center justify-between border-b border-white/10">
-            <div className="w-6" />
-            <Link
-              href={currentPromo.href}
-              prefetch
-              className="flex items-center gap-2 truncate hover:text-[#FACC15] transition-colors font-medium"
-            >
-              <Flame className="w-3.5 h-3.5 text-[#FACC15] shrink-0" aria-hidden="true" />
-              <span className="truncate">{currentPromo.bannerText}</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#FACC15] shrink-0" aria-hidden="true" />
-            </Link>
-          <button
-            type="button"
-            onClick={() => setAnnouncementDismissed(true)}
-            aria-label="Dismiss announcement"
-            className="w-6 h-6 flex items-center justify-center text-white/70 hover:text-white cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </div>
-      )}
-
-      {/* Main Sticky Commerce Bar with Sunset Header Gradient */}
-      <div
-        className={`relative border-b transition-all duration-200 ${
-          scrolled
-            ? 'glass-surface border-[#F1E2D0] shadow-[0_10px_28px_-12px_rgba(11,25,54,0.14)]'
-            : 'bg-sunset-header border-[#FED7AA]/75'
-        }`}
-        onMouseLeave={() => setMegaOpen(false)}
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-40 bg-white"
+        onMouseLeave={() => setActiveMenuKey(null)}
       >
-        {/* Main Row */}
         <div
-          className={`max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-4 transition-[height] duration-200 ${
-            scrolled ? 'h-11 sm:h-14' : 'h-11 sm:h-15'
+          className={`relative bg-white border-b border-[#EDEBED] transition-shadow duration-200 ${
+            scrolled ? 'shadow-[0_4px_12px_rgba(40,44,63,0.06)]' : 'shadow-[0_2px_8px_rgba(40,44,63,0.02)]'
           }`}
         >
-          {/* Mobile Compact Pill Search + Menu + Right Icons */}
-          <div className="flex md:hidden items-center gap-1.5 flex-1 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label="Toggle navigation menu"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#0B1936] hover:bg-white/60 cursor-pointer shrink-0"
-            >
-              {mobileMenuOpen ? <X className="w-[18px] h-[18px]" /> : <Menu className="w-[18px] h-[18px]" />}
-            </button>
+          <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-8 h-[52px] md:h-[74px] flex items-center justify-between gap-2 md:gap-6">
+            {/* Mobile Compact Header Row */}
+            <div className="flex md:hidden items-center gap-1.5 flex-1 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                aria-label="Toggle navigation menu"
+                className="w-8 h-8 rounded-md flex items-center justify-center text-[#282C3F] hover:bg-[#F5F5F6] cursor-pointer shrink-0"
+              >
+                {mobileMenuOpen ? <X className="w-[18px] h-[18px]" /> : <Menu className="w-[18px] h-[18px]" />}
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setIsSearchOpen(true)}
-              aria-label="Search store catalog"
-              className="flex-1 min-w-0 h-9 pl-1.5 pr-2.5 rounded-full bg-white border border-[#FED7AA] shadow-2xs flex items-center gap-2 text-left cursor-pointer active:scale-[0.99] transition-transform"
-            >
-              <span className="w-6 h-6 rounded-full bg-[#FFF8F0] border border-[#FED7AA] p-0.5 flex items-center justify-center shrink-0">
+              <Link href="/" prefetch className="flex items-center gap-1 shrink-0 mr-0.5">
                 <img
                   src="/assets/aistudio/logo1_bdbcf33d.png"
                   alt="ApnaEzeeStore"
-                  className="w-full h-full object-contain"
+                  className="w-5.5 h-5.5 object-contain"
                 />
-              </span>
-              <span className="flex-1 min-w-0 text-xs text-[#4E5B73] truncate">
-                {SEARCH_HINTS[hintIdx]}
-              </span>
-              <Search className="w-3.5 h-3.5 text-[#EA580C] shrink-0" aria-hidden="true" />
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#0B1936] shrink-0" aria-hidden="true" />
-            </button>
-
-            <Link
-              href="/notifications"
-              prefetch
-              aria-label={`Notifications (${unreadNotificationCount} unread)`}
-              className="relative w-8 h-8 rounded-full flex items-center justify-center text-[#0B1936] hover:bg-white/60 shrink-0"
-            >
-              <Bell className="w-[18px] h-[18px]" aria-hidden="true" />
-              {unreadNotificationCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 min-w-[14px] h-3.5 px-1 rounded-full bg-[#EA580C] text-white font-mono text-[8.5px] font-bold flex items-center justify-center">
-                  {unreadNotificationCount}
+                <span className="font-display text-[14px] font-bold tracking-tight text-[#282C3F]">
+                  Apna<span className="text-[#EA580C]">Ezee</span>
                 </span>
-              )}
-            </Link>
+              </Link>
 
-            <Link
-              href="/wishlist"
-              prefetch
-              aria-label={`Wishlist (${wishlistCount} saved)`}
-              className="relative w-8 h-8 rounded-full flex items-center justify-center text-[#0B1936] hover:bg-white/60 shrink-0"
-            >
-              <Heart className="w-[18px] h-[18px]" aria-hidden="true" />
-              {wishlistCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 min-w-[14px] h-3.5 px-1 rounded-full bg-[#0B1936] text-white font-mono text-[8.5px] font-bold flex items-center justify-center">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
-          </div>
-
-          {/* Desktop Zone 1: Brand Wordmark + Logo + PIN Trigger */}
-          <div className="hidden md:flex items-center gap-3.5 shrink-0 min-w-0">
-            <Link
-              href="/"
-              prefetch
-              className="flex items-center gap-2 focus:outline-none whitespace-nowrap shrink-0 group"
-            >
-              <span className="w-9 h-9 rounded-xl bg-white border border-[#FDBA74] p-1 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
-                <img
-                  src="/assets/aistudio/logo1_bdbcf33d.png"
-                  alt="ApnaEzeeStore Logo"
-                  className="w-full h-full object-contain"
-                />
-              </span>
-              <span className="font-display text-[21px] font-bold tracking-tight text-[#0B1936]">
-                ApnaEzee<span className="text-[#EA580C]">Store</span>
-              </span>
-            </Link>
-
-            <div className="relative shrink-0" ref={pinRef}>
               <button
                 type="button"
-                onClick={() => {
-                  setPinInput(deliveryPin);
-                  setPinError(null);
-                  setPinPopoverOpen((v) => !v);
-                }}
-                aria-label={`Change delivery PIN ${deliveryPin} (${deliveryEtaLabel})`}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-[#F1E2D0] text-left transition-colors cursor-pointer shadow-2xs"
-                aria-expanded={pinPopoverOpen}
+                onClick={() => setIsSearchOpen(true)}
+                aria-label="Search store catalog"
+                className="flex-1 min-w-0 h-8 px-2.5 rounded-full bg-[#F5F5F6] flex items-center gap-1.5 text-left cursor-pointer"
               >
-                <MapPin className="w-3.5 h-3.5 text-[#EA580C] shrink-0" aria-hidden="true" />
-                <div className="leading-tight">
-                  <p className="text-[10px] font-bold text-[#059669] uppercase tracking-wide whitespace-nowrap">
-                    {deliveryEtaLabel}
-                  </p>
-                  <p className="font-mono text-[11px] font-semibold text-[#0B1936] flex items-center gap-0.5 whitespace-nowrap">
-                    <span>PIN {deliveryPin}</span>
-                    <ChevronDown className="w-3 h-3 text-[#4E5B73]" aria-hidden="true" />
-                  </p>
-                </div>
+                <Search className="w-3.5 h-3.5 text-[#535766] shrink-0" aria-hidden="true" />
+                <span className="flex-1 min-w-0 text-[12px] text-[#696E79] truncate">
+                  Search
+                </span>
               </button>
 
-              <AnimatePresence>
-                {pinPopoverOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                    transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute left-0 top-full mt-2 w-72 glass-surface border border-[#F1E2D0] rounded-2xl shadow-2xl p-4 z-50"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-bold text-[#0B1936]">
-                        Set Delivery Location (India)
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setPinPopoverOpen(false)}
-                        aria-label="Close delivery location"
-                        className="w-6 h-6 rounded-full flex items-center justify-center text-[#4E5B73] hover:bg-[#FFF3E6] cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                    <p className="text-[11px] text-[#4E5B73] mt-0.5">
-                      Dispatch speed updates live across cards.
-                    </p>
-                    <form onSubmit={handlePinSubmit} className="mt-3 flex gap-2">
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={6}
-                        value={pinInput}
-                        onChange={(e) => {
-                          setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6));
-                          if (pinError) setPinError(null);
-                        }}
-                        placeholder="400050"
-                        aria-label="Enter 6-digit delivery PIN"
-                        autoFocus
-                        className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#F1E2D0] font-mono text-xs text-[#0B1936] focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
-                      />
-                      <button
-                        type="submit"
-                        className="h-9 px-3.5 rounded-lg bg-[#EA580C] text-white text-xs font-bold hover:bg-[#C2410C] cursor-pointer"
-                      >
-                        Apply
-                      </button>
-                    </form>
-                    {pinError && <p className="text-[11px] text-[#E11D48] mt-1.5">{pinError}</p>}
-                    <div className="mt-3 pt-2.5 border-t border-[#F1E2D0] grid grid-cols-2 gap-1.5">
-                      {QUICK_PINS.map((city) => (
-                        <button
-                          key={city.pin}
-                          type="button"
-                          onClick={() => {
-                            setDeliveryPin(city.pin);
-                            setPinPopoverOpen(false);
-                          }}
-                          className={`px-2 py-1.5 rounded-md text-left text-[11px] border cursor-pointer transition-colors ${
-                            deliveryPin === city.pin
-                              ? 'bg-[#FFF3E6] border-[#EA580C] text-[#C2410C] font-semibold'
-                              : 'bg-white border-[#F1E2D0] text-[#0B1936] hover:border-[#FDBA74]'
-                          }`}
-                        >
-                          {city.city} · <span className="font-mono">{city.pin}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </motion.div>
+              <Link
+                href="/notifications"
+                prefetch
+                aria-label={`Notifications (${unreadNotificationCount} unread)`}
+                className="relative w-8 h-8 rounded-md flex items-center justify-center text-[#282C3F] shrink-0"
+              >
+                <Bell className="w-[17px] h-[17px]" aria-hidden="true" />
+                {unreadNotificationCount > 0 && (
+                  <span className="absolute top-1 right-1 min-w-[14px] h-3.5 px-1 rounded-full bg-[#EA580C] text-white font-mono text-[8.5px] font-bold flex items-center justify-center">
+                    {unreadNotificationCount}
+                  </span>
                 )}
-              </AnimatePresence>
+              </Link>
+
+              <Link
+                href="/wishlist"
+                prefetch
+                aria-label={`Wishlist (${wishlistCount} saved)`}
+                className="relative w-8 h-8 rounded-md flex items-center justify-center text-[#282C3F] shrink-0"
+              >
+                <Heart className="w-[17px] h-[17px]" aria-hidden="true" />
+                {wishlistCount > 0 && (
+                  <span className="absolute top-1 right-1 min-w-[14px] h-3.5 px-1 rounded-full bg-[#282C3F] text-white font-mono text-[8.5px] font-bold flex items-center justify-center">
+                    {wishlistCount}
+                  </span>
+                )}
+              </Link>
             </div>
-          </div>
 
-          {/* Desktop Zone 2: Pill Search Bar */}
-          <div className="hidden md:flex flex-1 max-w-lg items-center gap-4">
-            <div ref={searchBoxRef} className="relative flex-1">
-              <form onSubmit={handleInlineSearchSubmit} className="relative flex items-center">
-                <Search
-                  className="w-4 h-4 text-[#EA580C] absolute left-3.5 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <input
-                  type="text"
-                  inputMode="search"
-                  suppressHydrationWarning
-                  value={inlineQuery}
-                  onFocus={() => setSearchFocused(true)}
-                  onChange={(e) => {
-                    setInlineQuery(e.target.value);
-                    setSearchFocused(true);
-                  }}
-                  placeholder={`Search ${SEARCH_HINTS[hintIdx].replace(/"/g, '')}, gifts...`}
-                  aria-label="Search ApnaEzeeStore products"
-                  className="w-full h-10 pl-10 pr-12 rounded-full bg-white border border-[#FED7AA] focus:border-[#EA580C] focus:outline-none text-xs sm:text-sm text-[#0B1936] placeholder-[#4E5B73]/75 shadow-2xs transition-colors"
-                />
-                <button
-                  type="button"
-                  onClick={() => setIsSearchOpen(true)}
-                  title="Open full search"
-                  className="absolute right-2.5 px-1.5 py-0.5 rounded-md bg-[#FFF8F0] border border-[#F1E2D0] font-mono text-[10px] text-[#4E5B73] hover:text-[#0B1936] cursor-pointer"
-                >
-                  ⌘K
-                </button>
-              </form>
+            {/* Desktop Left: Clean Wordmark + Myntra-Style Uppercase Navigation */}
+            <div className="hidden md:flex items-center gap-6 lg:gap-8 shrink-0 h-full">
+              <Link
+                href="/"
+                prefetch
+                className="flex items-center gap-2 focus:outline-none whitespace-nowrap shrink-0 group"
+              >
+                <span className="w-8 h-8 rounded-md bg-white border border-[#EDEBED] p-1 flex items-center justify-center">
+                  <img
+                    src="/assets/aistudio/logo1_bdbcf33d.png"
+                    alt="ApnaEzeeStore Logo"
+                    className="w-full h-full object-contain"
+                  />
+                </span>
+                <span className="font-display text-[19px] font-bold tracking-tight text-[#282C3F]">
+                  ApnaEzee<span className="text-[#EA580C]">Store</span>
+                </span>
+              </Link>
 
-              <AnimatePresence>
-                {searchFocused && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 4 }}
-                    transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute left-0 right-0 top-full mt-2 glass-surface border border-[#F1E2D0] rounded-2xl shadow-2xl overflow-hidden z-50"
-                  >
-                    <div className="px-3.5 py-2 bg-[#FFF3E6] border-b border-[#FED7AA]/70 flex items-center justify-between text-[11px] font-semibold text-[#4E5B73]">
-                      <span>{inlineQuery.trim() ? 'Instant Matches' : 'Popular Right Now'}</span>
+              <nav
+                className="hidden lg:flex items-center h-full gap-1"
+                aria-label="Primary categories"
+              >
+                {TOP_CATEGORY_MENUS.map((menu) => {
+                  const isOpen = activeMenuKey === menu.key;
+                  const isCurrent =
+                    pathname === menu.href ||
+                    (menu.href !== '/deals' && pathname.startsWith(menu.href));
+                  return (
+                    <div
+                      key={menu.key}
+                      className="relative h-full flex items-center"
+                      onMouseEnter={() => setActiveMenuKey(menu.key)}
+                    >
                       <Link
-                        href={
-                          inlineQuery.trim()
-                            ? `/search?q=${encodeURIComponent(inlineQuery.trim())}`
-                            : '/shop'
-                        }
-                        onClick={() => setSearchFocused(false)}
-                        className="text-[#C2410C] hover:underline font-bold"
+                        href={menu.href}
+                        prefetch
+                        onFocus={() => setActiveMenuKey(menu.key)}
+                        onClick={() => setActiveMenuKey(null)}
+                        className={`relative h-full px-3 flex items-center text-[13px] font-bold uppercase tracking-[0.04em] whitespace-nowrap transition-colors ${
+                          isOpen || isCurrent
+                            ? 'text-[#EA580C]'
+                            : 'text-[#282C3F] hover:text-[#EA580C]'
+                        }`}
                       >
-                        See all →
+                        <span>{menu.label}</span>
+                        {(isOpen || isCurrent) && (
+                          <span className="absolute left-2 right-2 bottom-0 h-[3px] bg-[#EA580C]" />
+                        )}
                       </Link>
                     </div>
-                    <div className="divide-y divide-[#F7EAD9] max-h-80 overflow-y-auto">
-                      {inlineResults.length === 0 ? (
-                        <p className="p-4 text-xs text-[#4E5B73] text-center">
-                          No matches for &ldquo;{inlineQuery}&rdquo;. Try Kurtas, Audio, or Sneakers.
-                        </p>
-                      ) : (
-                        inlineResults.map((item) => {
-                          const pricing = getProductDisplayPricing(item, 0, store.campaigns);
-                          return (
-                            <Link
-                              key={item.id}
-                              href={`/product/${item.slug}`}
-                              onClick={() => setSearchFocused(false)}
-                              className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[#FFF3E6]/65 transition-colors"
-                            >
-                              <div className="w-11 h-9 rounded-lg overflow-hidden bg-[#FFF8F0] shrink-0">
-                                <ProductVisual
-                                  product={item}
-                                  zoomOnHover={false}
-                                  className="w-full h-full"
-                                />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <p className="text-xs font-semibold text-[#0B1936] truncate">
-                                  {item.name}
-                                </p>
-                                <p className="text-[11px] text-[#4E5B73] truncate">
-                                  {item.category} · {item.subcategory}
-                                </p>
-                              </div>
-                              <span className="font-mono text-xs font-bold text-[#0B1936] tabular-nums shrink-0">
-                                {formatINR(pricing.effectiveUnitPrice)}
-                              </span>
-                            </Link>
-                          );
-                        })
-                      )}
-                    </div>
-                  </motion.div>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* Desktop Center: Myntra-Style Crisp Grey #F5F5F6 Search Input */}
+            <div className="hidden md:flex flex-1 max-w-[460px] items-center">
+              <div ref={searchBoxRef} className="relative flex-1">
+                <form
+                  onSubmit={handleInlineSearchSubmit}
+                  className="flex items-center h-10 rounded-[4px] bg-[#F5F5F6] border border-transparent focus-within:bg-white focus-within:border-[#D4D5D9] transition-colors"
+                >
+                  <button
+                    type="submit"
+                    aria-label="Submit search"
+                    className="w-10 h-10 flex items-center justify-center text-[#696E79] hover:text-[#282C3F] shrink-0 cursor-pointer"
+                  >
+                    <Search className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <input
+                    type="text"
+                    inputMode="search"
+                    suppressHydrationWarning
+                    value={inlineQuery}
+                    onFocus={() => {
+                      setSearchFocused(true);
+                      setActiveMenuKey(null);
+                    }}
+                    onChange={(e) => {
+                      setInlineQuery(e.target.value);
+                      setSearchFocused(true);
+                    }}
+                    placeholder={SEARCH_HINTS[hintIdx]}
+                    aria-label="Search for products, brands and more"
+                    className="flex-1 h-full pr-3 bg-transparent focus:outline-none text-[13px] text-[#282C3F] placeholder-[#696E79]"
+                  />
+                </form>
+
+                <AnimatePresence>
+                  {searchFocused && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 4 }}
+                      transition={{ duration: 0.14 }}
+                      className="absolute left-0 right-0 top-full mt-1 bg-white border border-[#EDEBED] shadow-[0_16px_40px_rgba(40,44,63,0.14)] overflow-hidden z-50"
+                    >
+                      <div className="px-4 py-2 bg-[#F5F5F6] border-b border-[#EDEBED] flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#535766]">
+                        <span>{inlineQuery.trim() ? 'Matching Items' : 'Trending Searches'}</span>
+                        <Link
+                          href={
+                            inlineQuery.trim()
+                              ? `/search?q=${encodeURIComponent(inlineQuery.trim())}`
+                              : '/shop'
+                          }
+                          onClick={() => setSearchFocused(false)}
+                          className="text-[#EA580C] hover:underline"
+                        >
+                          See All →
+                        </Link>
+                      </div>
+                      <div className="divide-y divide-[#F5F5F6] max-h-80 overflow-y-auto">
+                        {inlineResults.length === 0 ? (
+                          <p className="p-4 text-xs text-[#535766] text-center">
+                            No matches for &ldquo;{inlineQuery}&rdquo;. Try Kurtas, Audio, or Sneakers.
+                          </p>
+                        ) : (
+                          inlineResults.map((item) => {
+                            const pricing = getProductDisplayPricing(item, 0, store.campaigns);
+                            return (
+                              <Link
+                                key={item.id}
+                                href={`/product/${item.slug}`}
+                                onClick={() => setSearchFocused(false)}
+                                className="flex items-center gap-3 px-4 py-2.5 hover:bg-[#F5F5F6] transition-colors"
+                              >
+                                <div className="w-10 h-11 rounded overflow-hidden bg-[#F5F5F6] shrink-0">
+                                  <ProductVisual
+                                    product={item}
+                                    zoomOnHover={false}
+                                    className="w-full h-full"
+                                  />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-[13px] font-bold text-[#282C3F] truncate">
+                                    {item.name}
+                                  </p>
+                                  <p className="text-[11px] text-[#535766] truncate">
+                                    {item.category} · {item.subcategory}
+                                  </p>
+                                </div>
+                                <span className="text-[13px] font-bold text-[#282C3F] tabular-nums shrink-0">
+                                  {formatINR(pricing.effectiveUnitPrice)}
+                                </span>
+                              </Link>
+                            );
+                          })
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+
+            {/* Desktop Right: Myntra-Style Vertical Icon + Label Actions */}
+            <div className="hidden md:flex items-center gap-5 shrink-0">
+              <Link
+                href="/notifications"
+                prefetch
+                aria-label={`Notifications (${unreadNotificationCount} unread)`}
+                className="relative flex flex-col items-center justify-center gap-0.5 text-[#282C3F] hover:text-[#EA580C] transition-colors"
+              >
+                <Bell className="w-[18px] h-[18px]" aria-hidden="true" />
+                <span className="text-[11px] font-bold leading-none">Alerts</span>
+                {unreadNotificationCount > 0 && (
+                  <span className="absolute -top-1 right-0 min-w-[15px] h-3.5 px-1 rounded-full bg-[#EA580C] text-white text-[9px] font-bold flex items-center justify-center">
+                    {unreadNotificationCount}
+                  </span>
                 )}
-              </AnimatePresence>
+              </Link>
+
+              <Link
+                href="/account"
+                prefetch
+                aria-label="Profile"
+                title={customerSession ? customerSession.name : 'Profile'}
+                className="flex flex-col items-center justify-center gap-0.5 text-[#282C3F] hover:text-[#EA580C] transition-colors"
+              >
+                <User className="w-[18px] h-[18px]" aria-hidden="true" />
+                <span className="text-[11px] font-bold leading-none">Profile</span>
+              </Link>
+
+              <Link
+                href="/wishlist"
+                prefetch
+                aria-label={`Wishlist (${wishlistCount} saved)`}
+                className="relative flex flex-col items-center justify-center gap-0.5 text-[#282C3F] hover:text-[#EA580C] transition-colors"
+              >
+                <Heart className="w-[18px] h-[18px]" aria-hidden="true" />
+                <span className="text-[11px] font-bold leading-none">Wishlist</span>
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-1 right-0.5 min-w-[15px] h-3.5 px-1 rounded-full bg-[#282C3F] text-white text-[9px] font-bold flex items-center justify-center">
+                    {wishlistCount}
+                  </span>
+                )}
+              </Link>
+
+              <motion.button
+                key={bagPulseKey}
+                initial={bagPulseKey > 0 ? { scale: 0.92 } : false}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 520, damping: 22 }}
+                whileTap={{ scale: 0.95 }}
+                type="button"
+                onClick={() => setIsBagOpen(true)}
+                aria-label={`Open shopping bag (${cartCalculation.itemCount} items)`}
+                className="relative flex flex-col items-center justify-center gap-0.5 text-[#282C3F] hover:text-[#EA580C] transition-colors cursor-pointer"
+              >
+                <ShoppingBag className="w-[18px] h-[18px]" aria-hidden="true" />
+                <span className="text-[11px] font-bold leading-none">Bag</span>
+                {cartCalculation.itemCount > 0 && (
+                  <span className="absolute -top-1 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EA580C] text-white text-[9.5px] font-bold flex items-center justify-center">
+                    {cartCalculation.itemCount}
+                  </span>
+                )}
+              </motion.button>
             </div>
           </div>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-5 shrink-0" aria-label="Primary navigation">
-            <button
-              type="button"
-              onMouseEnter={() => setMegaOpen(true)}
-              onClick={() => setMegaOpen((v) => !v)}
-              aria-expanded={megaOpen}
-              className={`inline-flex items-center gap-1 text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
-                pathname.startsWith('/category') || megaOpen
-                  ? 'text-[#EA580C]'
-                  : 'text-[#0B1936] hover:text-[#EA580C]'
-              }`}
-            >
-              <span>Departments</span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                  megaOpen ? 'rotate-180' : ''
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-            {navLinks.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch
-                  className={`relative py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
-                    active ? 'text-[#EA580C]' : 'text-[#0B1936] hover:text-[#EA580C]'
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {active && (
-                    <motion.span
-                      layoutId="topNavActiveLine"
-                      transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                      className="absolute left-0 right-0 bottom-0 h-0.5 rounded-full bg-gradient-to-r from-[#F97316] to-[#FB7185]"
-                    />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Desktop Zone 3: Quick Actions & Sunset Bag Pill */}
-          <div className="hidden md:flex items-center gap-1.5 shrink-0">
-            <PWAInstallButton variant="topbar" />
-
-            <Link
-              href="/notifications"
-              prefetch
-              aria-label={`Notifications (${unreadNotificationCount} unread)`}
-              className="relative w-9 h-9 rounded-full flex items-center justify-center text-[#0B1936] hover:bg-white/80 transition-colors"
-            >
-              <Bell className="w-[18px] h-[18px]" aria-hidden="true" />
-              {unreadNotificationCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[15px] h-3.5 px-1 rounded-full bg-[#EA580C] text-white font-mono text-[9px] font-bold flex items-center justify-center">
-                  {unreadNotificationCount}
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href="/wishlist"
-              prefetch
-              aria-label={`Wishlist (${wishlistCount} saved)`}
-              className="relative w-9 h-9 rounded-full flex items-center justify-center text-[#0B1936] hover:bg-white/80 transition-colors"
-            >
-              <Heart className="w-[18px] h-[18px]" aria-hidden="true" />
-              {wishlistCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[14px] h-3.5 px-1 rounded-full bg-[#0B1936] text-white font-mono text-[9px] font-bold flex items-center justify-center">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href="/account"
-              prefetch
-              aria-label="Customer Account"
-              className="w-9 h-9 rounded-full flex items-center justify-center text-[#0B1936] hover:bg-white/80 transition-colors"
-              title={customerSession ? customerSession.name : 'Customer Account'}
-            >
-              <User className="w-[18px] h-[18px]" aria-hidden="true" />
-            </Link>
-
-            <motion.button
-              key={bagPulseKey}
-              initial={bagPulseKey > 0 ? { scale: 0.92 } : false}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 520, damping: 22 }}
-              whileTap={{ scale: 0.95 }}
-              type="button"
-              onClick={() => setIsBagOpen(true)}
-              aria-label={`Open shopping bag (${cartCalculation.itemCount} items)`}
-              className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full text-white transition-all text-xs font-bold cursor-pointer shadow-sm ${
-                cartCalculation.itemCount > 0
-                  ? 'bg-[#0B1936] hover:bg-[#15284E]'
-                  : 'bg-gradient-to-r from-[#F97316] to-[#C2410C] hover:from-[#EA580C] hover:to-[#9A3412]'
-              }`}
-            >
-              <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="font-mono tabular-nums">{cartCalculation.itemCount}</span>
-              {cartCalculation.subtotal > 0 && (
-                <span className="hidden xl:inline font-mono tabular-nums text-[#FED7AA]">
-                  · {formatINR(cartCalculation.total)}
-                </span>
-              )}
-            </motion.button>
-          </div>
-        </div>
-
-        {/* Animated Mega Menu Panel */}
-        <AnimatePresence>
-          {megaOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="hidden lg:block absolute left-0 right-0 top-full glass-surface border-b border-[#F1E2D0] shadow-[0_24px_48px_-16px_rgba(11,25,54,0.2)] z-50"
-            >
-              <div className="max-w-[1440px] mx-auto px-6 py-6 grid grid-cols-12 gap-6">
-                <div className="col-span-8">
-                  <div className="flex items-center justify-between mb-3.5">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E5B73]">
-                      7 Shop Departments
-                    </p>
-                    <Link
-                      href="/categories"
-                      onClick={() => setMegaOpen(false)}
-                      className="text-xs font-bold text-[#C2410C] hover:underline"
+          {/* Myntra-Style Multi-Column Zebra Mega-Dropdown */}
+          <AnimatePresence>
+            {activeMenu && (
+              <motion.div
+                key={activeMenu.key}
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                role="region"
+                aria-label={`${activeMenu.label} menu`}
+                className="hidden lg:block absolute left-0 right-0 top-full z-50 pointer-events-none"
+              >
+                <div className="max-w-[1140px] mx-auto px-6 pointer-events-auto">
+                  <div className="bg-white border border-t-0 border-[#EDEBED] shadow-[0_24px_48px_-12px_rgba(40,44,63,0.18)] grid grid-cols-12">
+                    <div
+                      className={`col-span-9 grid ${
+                        activeMenu.columns.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+                      }`}
                     >
-                      All Categories →
+                      {activeMenu.columns.map((column, colIdx) => (
+                        <div
+                          key={colIdx}
+                          className={`p-5 space-y-4 ${
+                            colIdx % 2 === 1 ? 'bg-[#FBFBFB]' : 'bg-white'
+                          } border-r border-[#F5F5F6]`}
+                        >
+                          {column.map((group) => (
+                            <div key={group.heading}>
+                              <p className="text-[13px] font-bold text-[#EA580C] mb-1.5">
+                                {group.heading}
+                              </p>
+                              <ul className="space-y-1">
+                                {group.links.map((link) => (
+                                  <li key={`${group.heading}-${link.label}`}>
+                                    <Link
+                                      href={link.href}
+                                      onClick={() => setActiveMenuKey(null)}
+                                      className="block py-0.5 text-[13px] text-[#282C3F] hover:font-bold hover:text-[#282C3F] transition-colors"
+                                    >
+                                      {link.label}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="col-span-3 p-5 bg-[#F5F5F6]/70 flex flex-col justify-between gap-4">
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#535766] mb-2">
+                          Quick Links
+                        </p>
+                        <ul className="space-y-1.5 text-[13px] font-semibold text-[#282C3F]">
+                          <li>
+                            <Link href="/new-arrivals" onClick={() => setActiveMenuKey(null)} className="hover:text-[#EA580C]">
+                              New Arrivals
+                            </Link>
+                          </li>
+                          <li>
+                            <Link href="/flash-sales" onClick={() => setActiveMenuKey(null)} className="text-[#EA580C] hover:underline">
+                              Flash Drops
+                            </Link>
+                          </li>
+                          <li>
+                            <Link href="/brands" onClick={() => setActiveMenuKey(null)} className="hover:text-[#EA580C]">
+                              Verified Brands
+                            </Link>
+                          </li>
+                          <li>
+                            <Link href="/categories" onClick={() => setActiveMenuKey(null)} className="hover:text-[#EA580C]">
+                              All Categories
+                            </Link>
+                          </li>
+                        </ul>
+                      </div>
+
+                      <Link
+                        href={activeMenu.href}
+                        onClick={() => setActiveMenuKey(null)}
+                        className="inline-flex items-center justify-between px-3.5 py-2.5 bg-white border border-[#EDEBED] hover:border-[#EA580C] text-[12px] font-bold text-[#282C3F] transition-colors"
+                      >
+                        <span>Shop All {activeMenu.label}</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Clean Mobile Navigation Drawer */}
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                className="lg:hidden bg-white border-t border-[#EDEBED] overflow-hidden shadow-xl"
+              >
+                <div className="px-4 py-4 space-y-4 max-h-[75vh] overflow-y-auto">
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link href="/shop" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-lg bg-[#F5F5F6] text-xs font-bold text-[#282C3F]">
+                      All Products
+                    </Link>
+                    <Link href="/flash-sales" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-lg bg-[#FFF7ED] text-xs font-bold text-[#EA580C]">
+                      Flash Drops
+                    </Link>
+                    <Link href="/deals" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-lg bg-[#F5F5F6] text-xs font-bold text-[#282C3F]">
+                      Deals &amp; Coupons
+                    </Link>
+                    <Link href="/studio" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-lg bg-[#282C3F] text-white text-xs font-bold">
+                      Seller Studio
                     </Link>
                   </div>
-                  <div className="grid grid-cols-3 gap-3">
-                    {store.departments.map((dept) => (
-                      <div
-                        key={dept.slug}
-                        className="p-3 rounded-xl bg-white border border-[#F1E2D0] hover:border-[#EA580C] transition-colors"
-                      >
+
+                  <PWAInstallButton
+                    variant="mobile-menu"
+                    onActionComplete={() => setMobileMenuOpen(false)}
+                  />
+
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#535766] mb-2">
+                      Departments
+                    </p>
+                    <div className="grid grid-cols-1 divide-y divide-[#F5F5F6]">
+                      {store.departments.map((dept) => (
                         <Link
+                          key={dept.slug}
                           href={`/category/${dept.slug}`}
-                          onClick={() => setMegaOpen(false)}
-                          className="font-bold text-xs text-[#0B1936] hover:text-[#C2410C] flex items-center justify-between"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center justify-between py-2.5 px-1 text-[13px] font-semibold text-[#282C3F]"
                         >
                           <span>{dept.name}</span>
                           <ArrowRight className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
                         </Link>
-                        <div className="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-1">
-                          {dept.subcategories.slice(0, 3).map((sub) => (
-                            <Link
-                              key={sub}
-                              href={`/category/${dept.slug}/${sub
-                                .toLowerCase()
-                                .replace(/[^a-z0-9]+/g, '-')
-                                .replace(/^-|-$/g, '')}`}
-                              onClick={() => setMegaOpen(false)}
-                              className="text-[11px] text-[#4E5B73] hover:text-[#0B1936]"
-                            >
-                              {sub}
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="col-span-4 border-l border-[#F1E2D0] pl-6 flex flex-col justify-between gap-4">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E5B73] mb-2.5">
-                      Quick Destinations
-                    </p>
-                    <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
-                      <Link href="/new-arrivals" onClick={() => setMegaOpen(false)} className="text-[#0B1936] hover:text-[#EA580C]">
-                        New Arrivals
-                      </Link>
-                      <Link href="/trending" onClick={() => setMegaOpen(false)} className="text-[#0B1936] hover:text-[#EA580C]">
-                        Trending Now
-                      </Link>
-                      <Link href="/bestsellers" onClick={() => setMegaOpen(false)} className="text-[#0B1936] hover:text-[#EA580C]">
-                        Bestsellers
-                      </Link>
-                      <Link href="/flash-sales" onClick={() => setMegaOpen(false)} className="text-[#C2410C] hover:underline">
-                        Flash Drops
-                      </Link>
-                      <Link href="/gifts" onClick={() => setMegaOpen(false)} className="text-[#0B1936] hover:text-[#EA580C]">
-                        Gift Finder
-                      </Link>
-                      <Link href="/brands" onClick={() => setMegaOpen(false)} className="text-[#0B1936] hover:text-[#EA580C]">
-                        Verified Brands
-                      </Link>
+                      ))}
                     </div>
                   </div>
 
-                  <Link
-                    href={currentPromo?.href ?? '/deals'}
-                    onClick={() => setMegaOpen(false)}
-                    className="block rounded-xl p-4 bg-sunset-runway text-white hover:opacity-95 transition-opacity"
-                  >
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#FACC15]">
-                      {currentPromo?.badge ?? 'LIVE DEALS'}
-                    </p>
-                    <p className="mt-1 font-display text-base font-bold">
-                      Festive Drops &amp; Flash Savings
-                    </p>
-                    <p className="mt-0.5 text-xs text-white/85">
-                      Bundle privileges + Express delivery over ₹{store.shippingConfig.freeShippingThresholdInr.toLocaleString('en-IN')}
-                    </p>
-                  </Link>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Animated Mobile Navigation Drawer */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:hidden glass-surface border-t border-[#F1E2D0] overflow-hidden shadow-xl"
-            >
-              <div className="px-4 py-4 space-y-4 max-h-[75vh] overflow-y-auto">
-                <div className="grid grid-cols-2 gap-2">
-                  <Link href="/shop" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-xl bg-white border border-[#F1E2D0] text-xs font-bold text-[#0B1936]">
-                    Shop All Products
-                  </Link>
-                  <Link href="/flash-sales" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-xl bg-[#FFF3E6] border border-[#FDBA74] text-xs font-bold text-[#C2410C]">
-                    Live Flash Drops
-                  </Link>
-                  <Link href="/deals" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-xl bg-[#FEF9C3]/75 border border-[#FACC15]/70 text-xs font-bold text-[#7C2D12]">
-                    Offers &amp; Bundles
-                  </Link>
-                  <Link href="/studio" onClick={() => setMobileMenuOpen(false)} className="p-3 rounded-xl bg-[#0B1936] text-white text-xs font-bold">
-                    Seller Studio
-                  </Link>
-                </div>
-
-                <PWAInstallButton
-                  variant="mobile-menu"
-                  onActionComplete={() => setMobileMenuOpen(false)}
-                />
-
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E5B73] mb-2">
-                    Departments
-                  </p>
-                  <div className="grid grid-cols-1 gap-1">
-                    {store.departments.map((dept) => (
-                      <Link
-                        key={dept.slug}
-                        href={`/category/${dept.slug}`}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-[#FFF3E6] text-xs font-semibold text-[#0B1936]"
-                      >
-                        <span>{dept.name}</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
-                      </Link>
-                    ))}
+                  <div className="pt-2 border-t border-[#EDEBED] grid grid-cols-3 gap-2 text-xs font-semibold text-[#282C3F]">
+                    <Link href="/orders" onClick={() => setMobileMenuOpen(false)} className="py-2 text-center rounded-md border border-[#EDEBED]">
+                      Orders
+                    </Link>
+                    <Link href="/wishlist" onClick={() => setMobileMenuOpen(false)} className="py-2 text-center rounded-md border border-[#EDEBED]">
+                      Wishlist
+                    </Link>
+                    <Link href="/support" onClick={() => setMobileMenuOpen(false)} className="py-2 text-center rounded-md border border-[#EDEBED]">
+                      Help
+                    </Link>
                   </div>
                 </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </header>
 
-                <div className="pt-2 border-t border-[#F1E2D0] grid grid-cols-3 gap-2 text-xs font-semibold">
-                  <Link href="/orders" onClick={() => setMobileMenuOpen(false)} className="py-2 text-center rounded-lg bg-white border border-[#F1E2D0]">
-                    Orders
-                  </Link>
-                  <Link href="/wishlist" onClick={() => setMobileMenuOpen(false)} className="py-2 text-center rounded-lg bg-white border border-[#F1E2D0]">
-                    Wishlist
-                  </Link>
-                  <Link href="/support" onClick={() => setMobileMenuOpen(false)} className="py-2 text-center rounded-lg bg-white border border-[#F1E2D0]">
-                    Help
-                  </Link>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </header>
-
-      {/* Mobile Non-Sticky Delivery & Promo Strip */}
+      {/* Mobile Compact Delivery + Quick Category Strip */}
       <div
         ref={mobilePinRef}
-        className="md:hidden relative bg-sunset-header border-b border-[#FED7AA]/75 px-3 py-1 flex items-center justify-between gap-2 z-30"
+        className="md:hidden relative bg-white border-b border-[#EDEBED] px-3 py-1.5 flex items-center justify-between gap-2 z-30"
       >
         <button
           type="button"
@@ -783,32 +866,20 @@ export function TopBar() {
           }}
           aria-expanded={pinPopoverOpen}
           aria-label={`Change delivery PIN ${deliveryPin}`}
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0B1936] cursor-pointer"
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#282C3F] cursor-pointer shrink-0"
         >
           <MapPin className="w-3.5 h-3.5 text-[#EA580C] shrink-0" aria-hidden="true" />
-          <span className="text-[#4E5B73] font-medium">Deliver to</span>
-          <span className="font-mono font-bold text-[#0B1936]">{deliveryPin}</span>
-          <ChevronDown className="w-3 h-3 text-[#4E5B73]" aria-hidden="true" />
+          <span className="text-[#535766]">Deliver to</span>
+          <span className="font-mono font-bold text-[#282C3F]">{deliveryPin}</span>
+          <ChevronDown className="w-3 h-3 text-[#535766]" aria-hidden="true" />
         </button>
 
-        <Link
-          href={currentPromo?.href ?? '/deals'}
-          prefetch
-          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold shadow-2xs border transition-colors ${
-            currentPromo?.tone === 'coral'
-              ? 'bg-gradient-to-r from-[#EA580C] to-[#E11D48] text-white border-transparent'
-              : 'bg-[#FFF3E6] text-[#C2410C] border-[#FDBA74]'
-          }`}
-        >
-          {currentPromo?.tone === 'coral' ? (
-            <Flame className="w-3 h-3 shrink-0" aria-hidden="true" />
-          ) : (
-            <Tag className="w-3 h-3 shrink-0" aria-hidden="true" />
-          )}
-          <span className="truncate max-w-[155px]">
-            {currentPromo?.shortLabel ?? 'Flash Deals'}
-          </span>
-        </Link>
+        <div className="flex items-center gap-3 overflow-x-auto no-scrollbar text-[11px] font-bold uppercase tracking-wide text-[#282C3F]">
+          <Link href="/category/mens-fashion" className="shrink-0 hover:text-[#EA580C]">Men</Link>
+          <Link href="/category/womens-fashion" className="shrink-0 hover:text-[#EA580C]">Women</Link>
+          <Link href="/category/footwear-carry" className="shrink-0 hover:text-[#EA580C]">Footwear</Link>
+          <Link href="/deals" className="shrink-0 text-[#EA580C]">Deals</Link>
+        </div>
 
         <AnimatePresence>
           {pinPopoverOpen && (
@@ -816,23 +887,20 @@ export function TopBar() {
               initial={{ opacity: 0, y: 6, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 4, scale: 0.98 }}
-              transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-              className="md:hidden absolute left-3 top-full mt-1.5 w-[min(92vw,19rem)] bg-[#FFFBF5] border border-[#F1E2D0] rounded-2xl shadow-2xl p-3.5 z-50"
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="md:hidden absolute left-3 top-full mt-1.5 w-[min(92vw,19rem)] bg-white border border-[#EDEBED] rounded-xl shadow-2xl p-3.5 z-50"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold text-[#0B1936]">Set Delivery Location (India)</p>
+                <p className="text-xs font-bold text-[#282C3F]">Set Delivery PIN</p>
                 <button
                   type="button"
                   onClick={() => setPinPopoverOpen(false)}
                   aria-label="Close delivery location"
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-[#4E5B73] hover:bg-[#FFF3E6] cursor-pointer"
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-[#535766] hover:bg-[#F5F5F6] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
-              <p className="text-[11px] text-[#4E5B73] mt-0.5">
-                Dispatch speed updates live across cards.
-              </p>
               <form onSubmit={handlePinSubmit} className="mt-2.5 flex gap-2">
                 <input
                   type="text"
@@ -846,17 +914,17 @@ export function TopBar() {
                   placeholder="400050"
                   aria-label="Enter 6-digit delivery PIN"
                   autoFocus
-                  className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#F1E2D0] font-mono text-xs text-[#0B1936] focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+                  className="flex-1 h-9 px-3 rounded-md bg-white border border-[#D4D5D9] font-mono text-xs text-[#282C3F] focus:outline-none focus:border-[#EA580C]"
                 />
                 <button
                   type="submit"
-                  className="h-9 px-3.5 rounded-lg bg-[#EA580C] text-white text-xs font-bold hover:bg-[#C2410C] cursor-pointer"
+                  className="h-9 px-3.5 rounded-md bg-[#EA580C] text-white text-xs font-bold hover:bg-[#C2410C] cursor-pointer"
                 >
                   Apply
                 </button>
               </form>
               {pinError && <p className="text-[11px] text-[#E11D48] mt-1.5">{pinError}</p>}
-              <div className="mt-2.5 pt-2.5 border-t border-[#F1E2D0] grid grid-cols-2 gap-1.5">
+              <div className="mt-2.5 pt-2.5 border-t border-[#EDEBED] grid grid-cols-2 gap-1.5">
                 {QUICK_PINS.map((city) => (
                   <button
                     key={city.pin}
@@ -867,8 +935,8 @@ export function TopBar() {
                     }}
                     className={`px-2 py-1.5 rounded-md text-left text-[11px] border cursor-pointer transition-colors ${
                       deliveryPin === city.pin
-                        ? 'bg-[#FFF3E6] border-[#EA580C] text-[#C2410C] font-semibold'
-                        : 'bg-white border-[#F1E2D0] text-[#0B1936]'
+                        ? 'bg-[#FFF7ED] border-[#EA580C] text-[#EA580C] font-bold'
+                        : 'bg-white border-[#EDEBED] text-[#282C3F]'
                     }`}
                   >
                     {city.city} · <span className="font-mono">{city.pin}</span>

@@ -1046,10 +1046,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const deliveryPin = store.customerProfile.defaultAddress.postalCode || '400050';
   const deliveryEtaLabel = useMemo(() => {
-    const cleaned = deliveryPin.replace(/\D/g, '');
-    const metro = /^[145]/.test(cleaned);
-    return metro ? 'Express 24–48h' : 'Insured 3–5d';
-  }, [deliveryPin]);
+    return 'Delivery in 3–5 days';
+  }, []);
 
   const setDeliveryPin = useCallback(
     (pin: string) => {
@@ -1061,8 +1059,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           error: 'Enter a valid 6-digit Indian PIN code.',
         };
       }
-      const metro = /^[145]/.test(cleaned);
-      const nextEta = metro ? 'Express 24–48h' : 'Insured 3–5d';
+      const nextEta = 'Delivery in 3–5 days';
       setStore((prev) => {
         const updatedDefault = {
           ...prev.customerProfile.defaultAddress,

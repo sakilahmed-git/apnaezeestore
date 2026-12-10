@@ -15,13 +15,13 @@ export default function DepartmentDetailPage() {
   if (!dept) {
     return (
       <main className="max-w-[1360px] mx-auto px-4 py-20 text-center space-y-4">
-        <h1 className="font-display text-3xl font-bold text-[#0B1936]">Department not found</h1>
-        <p className="text-sm text-[#4E5B73]">
+        <h1 className="font-display text-3xl font-bold text-[#0F172A]">Department not found</h1>
+        <p className="text-sm text-[#64748B]">
           Browse all seven curated departments in our directory.
         </p>
         <Link
           href="/categories"
-          className="inline-flex items-center h-10 px-6 rounded-full bg-[#EA580C] text-white text-xs font-bold"
+          className="inline-flex items-center h-10 px-6 rounded-xl bg-[#EA580C] text-white text-xs font-bold"
         >
           Back to Categories
         </Link>
@@ -31,10 +31,7 @@ export default function DepartmentDetailPage() {
 
   return (
     <CatalogView
-      eyebrow={`Department · ${dept.category}`}
       title={dept.name}
-      subtitle={dept.description}
-      bannerBg={dept.paletteBg}
       lockDepartment={dept.slug as DepartmentSlug}
       showQuickDeptTabs={false}
     />

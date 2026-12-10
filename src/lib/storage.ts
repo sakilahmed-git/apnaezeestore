@@ -1,6 +1,6 @@
 import type { StorePersistedState } from '../types/store';
 
-const STORAGE_KEY = 'apnaezeestore_state_v3';
+const STORAGE_KEY = 'apnaezeestore_state_v4';
 
 export function loadPersistedState(fallback: StorePersistedState): StorePersistedState {
   if (typeof window === 'undefined') {

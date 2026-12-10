@@ -359,12 +359,12 @@ export const SEED_HOMEPAGE: HomepageConfig = {
   heroSlides: [
     {
       id: 'slide-festive-bazaar',
-      eyebrow: 'Festive & Winter Bazaar · Live Drop',
-      title: 'Objects of rare craft, tailored for modern Indian living.',
+      eyebrow: 'Festive & Winter',
+      title: 'Handloom Silk, Leather & Stoneware',
       subtitle:
-        'Discover handloom tailoring, calfskin court sneakers, beryllium audio, and Kannauj perfumery across 8 vetted ateliers.',
+        'Kurta co-ords, calfskin sneakers, beryllium audio, and Kannauj fragrances.',
       imageUrl: '/src/assets/images/hero_festive_bazaar_1796320651128.jpg',
-      ctaLabel: 'Explore Festive Edit',
+      ctaLabel: 'Shop Festive Edit',
       ctaHref: '/collections/festive-hosting-edit',
       badgeTone: 'saffron',
       hotspots: [
@@ -393,12 +393,12 @@ export const SEED_HOMEPAGE: HomepageConfig = {
     },
     {
       id: 'slide-flagship-atelier',
-      eyebrow: 'ApnaEzee Atelier · Studio & Desk',
-      title: 'Architectural instruments built for calm daily focus.',
+      eyebrow: 'Studio & Desk',
+      title: 'Desk Lighting, Charging & Ceramics',
       subtitle:
-        'CRI 97 cantilever lighting, solid brass charging anchors, and Japanese volcanic stoneware ready for 48-hour dispatch.',
+        'CRI 97 cantilever lamps, solid brass docks, and volcanic stoneware.',
       imageUrl: '/src/assets/images/hero_flagship_atelier_1796229090053.jpg',
-      ctaLabel: 'Shop All Objects',
+      ctaLabel: 'Shop All',
       ctaHref: '/shop',
       badgeTone: 'cobalt',
       hotspots: [
@@ -420,12 +420,12 @@ export const SEED_HOMEPAGE: HomepageConfig = {
     },
     {
       id: 'slide-acoustics',
-      eyebrow: 'Auralis & Kanso · Flash Allocation',
-      title: 'Reference clarity forged in anodized aluminum.',
+      eyebrow: 'Flash Sale',
+      title: 'Audio, Keyboards & Field Watches',
       subtitle:
-        'Limited-unit flash pricing on M1 Reference Headphones, tactile mechanical keyboards, and field chronographs.',
+        'Flat ₹2,500 off headphones, mechanical keyboards, and sneakers.',
       imageUrl: '/src/assets/images/hero_acoustic_campaign_1796318043627.jpg',
-      ctaLabel: 'View Flash Drops',
+      ctaLabel: 'View Flash Deals',
       ctaHref: '/flash-sales',
       badgeTone: 'plum',
       hotspots: [
@@ -576,6 +576,10 @@ export const SEED_PRODUCTS: Product[] = [
     subcategory: 'Tees & Knitwear',
     price: 2490,
     imageUrl: '/src/assets/images/product_merino_knit_crew_1796748484236.jpg',
+    galleryImages: [
+      '/src/assets/images/product_merino_knit_crew_1796748484236.jpg',
+      '/src/assets/images/fashion_mens_overshirt_1796320650026.jpg',
+    ],
     editorialNote:
       'Knit in Tiruppur from extra-long-staple organic cotton with high-recovery collar ribbing that holds shape wash after wash.',
     materials: ['100% GOTS Organic Cotton', 'Pre-Shrunk Enzyme Wash'],
@@ -705,6 +709,10 @@ export const SEED_PRODUCTS: Product[] = [
     subcategory: 'Shirts & Co-ords',
     price: 4290,
     imageUrl: '/src/assets/images/product_poplin_shirt_1796748484487.jpg',
+    galleryImages: [
+      '/src/assets/images/product_poplin_shirt_1796748484487.jpg',
+      '/src/assets/images/fashion_womens_kurta_1796320648737.jpg',
+    ],
     editorialNote:
       'Designed with dropped shoulders, deep French cuffs, and a sculpted curved hem suited for high-rise tailoring or weekend denim.',
     materials: ['100% Long-Staple Poplin', 'Mother-of-Pearl Buttons'],
@@ -760,6 +768,7 @@ export const SEED_PRODUCTS: Product[] = [
     imageUrl: '/src/assets/images/footwear_leather_sneaker_1796320649849.jpg',
     galleryImages: [
       '/src/assets/images/footwear_leather_sneaker_1796320649849.jpg',
+      '/src/assets/images/product_weekender_duffel_1796318043924.jpg',
     ],
     editorialNote:
       'Sidewall-stitched Margom-profile natural rubber outsole paired with breathable calfskin lining and dual-density cork footbed.',
@@ -824,6 +833,10 @@ export const SEED_PRODUCTS: Product[] = [
     price: 13900,
     compareAtPrice: 15500,
     imageUrl: '/src/assets/images/product_weekender_duffel_1796318043924.jpg',
+    galleryImages: [
+      '/src/assets/images/product_weekender_duffel_1796318043924.jpg',
+      '/src/assets/images/product_weekender_pack_1796229090905.jpg',
+    ],
     editorialNote:
       'Cabin-compliant 42-liter silhouette featuring a ventilated shoe compartment, solid brass YKK zippers, and detachable shoulder sling.',
     materials: ['18oz Dry-Waxed Canvas', 'Vegetable-Tanned Bridle Leather', 'Solid Brass'],
@@ -877,6 +890,10 @@ export const SEED_PRODUCTS: Product[] = [
     price: 11490,
     compareAtPrice: 12990,
     imageUrl: '/src/assets/images/product_weekender_pack_1796229090905.jpg',
+    galleryImages: [
+      '/src/assets/images/product_weekender_pack_1796229090905.jpg',
+      '/src/assets/images/product_weekender_duffel_1796318043924.jpg',
+    ],
     editorialNote:
       'Weather-sealed YKK AquaGuard compartments engineered for a 16-inch workstation, studio optics, and 3-day carry.',
     materials: ['1680D Ballistic Nylon', 'Vegetable-Tanned Bridle Base', 'YKK AquaGuard'],
@@ -987,6 +1004,10 @@ export const SEED_PRODUCTS: Product[] = [
     price: 15900,
     compareAtPrice: 17900,
     imageUrl: '/src/assets/images/product_mechanical_keyboard_1796318043614.jpg',
+    galleryImages: [
+      '/src/assets/images/product_mechanical_keyboard_1796318043614.jpg',
+      '/src/assets/images/product_merino_desk_mat_1796318043951.jpg',
+    ],
     editorialNote:
       'Poron-damped leaf-spring gasket mount with dye-sub PBT keycaps and tri-mode Bluetooth / 2.4GHz / USB-C connectivity.',
     materials: ['Bead-Blasted 6063 Aluminum', 'PBT Keycaps', 'Solid Brass Weight'],
@@ -1039,6 +1060,10 @@ export const SEED_PRODUCTS: Product[] = [
     subcategory: 'Keyboards & Power',
     price: 7490,
     imageUrl: '/src/assets/images/product_desk_dock_1796317153085.jpg',
+    galleryImages: [
+      '/src/assets/images/product_desk_dock_1796317153085.jpg',
+      '/src/assets/images/hero_flagship_atelier_1796229090053.jpg',
+    ],
     svgVisualKey: 'dock',
     editorialNote:
       'GaN III power architecture milled into a single 920g desk anchor so cables stay grounded cleanly on your desk.',
@@ -1083,6 +1108,10 @@ export const SEED_PRODUCTS: Product[] = [
     price: 34900,
     compareAtPrice: 38900,
     imageUrl: '/src/assets/images/product_chronograph_watch_1796229092090.jpg',
+    galleryImages: [
+      '/src/assets/images/product_chronograph_watch_1796229092090.jpg',
+      '/src/assets/images/product_valet_tray_1796317153851.jpg',
+    ],
     editorialNote:
       'Assembled with a regulated meca-quartz column-wheel movement, Swiss Super-LumiNova indices, and woven Cordura strap.',
     materials: ['316L Surgical Steel', 'Anti-Reflective Sapphire', 'High-Tensile Cordura'],
@@ -1136,6 +1165,10 @@ export const SEED_PRODUCTS: Product[] = [
     price: 14900,
     compareAtPrice: 16900,
     imageUrl: '/src/assets/images/product_desk_lamp_1796229091231.jpg',
+    galleryImages: [
+      '/src/assets/images/product_desk_lamp_1796229091231.jpg',
+      '/src/assets/images/hero_flagship_atelier_1796229090053.jpg',
+    ],
     editorialNote:
       'Balanced dual-parallelogram linkage holds position without springs; stepless rotary dimmer shifts 2700K to 4500K.',
     materials: ['Bead-Blasted 6063 Aluminum', 'Stainless Tension Pins', 'Optical Diffuser'],
@@ -1188,6 +1221,10 @@ export const SEED_PRODUCTS: Product[] = [
     subcategory: 'Desk Organizers & Writing',
     price: 3890,
     imageUrl: '/src/assets/images/product_valet_tray_1796317153851.jpg',
+    galleryImages: [
+      '/src/assets/images/product_valet_tray_1796317153851.jpg',
+      '/src/assets/images/product_brass_rollerball_1796318044923.jpg',
+    ],
     svgVisualKey: 'tray',
     editorialNote:
       'Designed to organize everyday instruments, fountain pens, and watches with zero surface clatter.',
@@ -1241,6 +1278,10 @@ export const SEED_PRODUCTS: Product[] = [
     subcategory: 'Desk Organizers & Writing',
     price: 3490,
     imageUrl: '/src/assets/images/product_merino_desk_mat_1796318043951.jpg',
+    galleryImages: [
+      '/src/assets/images/product_merino_desk_mat_1796318043951.jpg',
+      '/src/assets/images/product_mechanical_keyboard_1796318043614.jpg',
+    ],
     editorialNote:
       'Acoustically dampens mechanical keyboards and naturally regulates palm warmth across 900mm wide workspaces.',
     materials: ['100% Merino Wool Felt', 'Vegetable-Tanned Leather Edge'],
@@ -1293,6 +1334,10 @@ export const SEED_PRODUCTS: Product[] = [
     subcategory: 'Desk Organizers & Writing',
     price: 2290,
     imageUrl: '/src/assets/images/product_brass_rollerball_1796318044923.jpg',
+    galleryImages: [
+      '/src/assets/images/product_brass_rollerball_1796318044923.jpg',
+      '/src/assets/images/product_valet_tray_1796317153851.jpg',
+    ],
     editorialNote:
       'Develops a rich personal patina with every signature. Weighted to 44g for effortless zero-pressure ink flow.',
     materials: ['Solid C36000 Free-Machining Brass', 'German Ceramic Rollerball Refill'],
@@ -1392,6 +1437,10 @@ export const SEED_PRODUCTS: Product[] = [
     subcategory: 'Ceramics & Brewing',
     price: 6490,
     imageUrl: '/src/assets/images/product_precision_scale_1796317152870.jpg',
+    galleryImages: [
+      '/src/assets/images/product_precision_scale_1796317152870.jpg',
+      '/src/assets/images/product_ceramic_carafe_1796229090352.jpg',
+    ],
     svgVisualKey: 'scale',
     editorialNote:
       'Instant 20ms load-cell stabilization with dual-timer mode for pour-over coffee, matcha, and specialty kitchen prep.',
@@ -1446,6 +1495,10 @@ export const SEED_PRODUCTS: Product[] = [
     price: 4890,
     compareAtPrice: 5600,
     imageUrl: '/src/assets/images/grooming_amber_parfum_1796320650166.jpg',
+    galleryImages: [
+      '/src/assets/images/grooming_amber_parfum_1796320650166.jpg',
+      '/src/assets/images/product_botanical_elixir_1796748482951.jpg',
+    ],
     editorialNote:
       '22% parfum concentration distilled in Kannauj with a heavy brushed-brass magnetic cap. Warm spiced cedar opens into resinous amber.',
     materials: ['22% Extrait Oil Concentration', 'Smoked UV Amber Glass', 'Brushed Brass Cap'],
@@ -1498,6 +1551,10 @@ export const SEED_PRODUCTS: Product[] = [
     subcategory: 'Botanical Skincare',
     price: 1890,
     imageUrl: '/src/assets/images/product_botanical_elixir_1796748482951.jpg',
+    galleryImages: [
+      '/src/assets/images/product_botanical_elixir_1796748482951.jpg',
+      '/src/assets/images/grooming_amber_parfum_1796320650166.jpg',
+    ],
     editorialNote:
       'Fast-absorbing botanical face and beard serum engineered for dry air-conditioned workspaces and post-flight skin recovery.',
     materials: ['Cold-Pressed Moringa Seed', 'Himalayan Cedarwood', 'Vitamin E Tocopherol'],
@@ -1541,6 +1598,10 @@ export const SEED_PRODUCTS: Product[] = [
     price: 5990,
     compareAtPrice: 7100,
     imageUrl: '/src/assets/images/collection_gift_atelier_1796320652089.jpg',
+    galleryImages: [
+      '/src/assets/images/collection_gift_atelier_1796320652089.jpg',
+      '/src/assets/images/product_brass_rollerball_1796318044923.jpg',
+    ],
     editorialNote:
       'Curated ready-to-present keepsake box combining three signature studio objects wrapped in charcoal bookcloth.',
     materials: ['Charcoal Bookcloth Box', 'Solid Brass Pen', 'Matte Stoneware Cup', 'Saddle Leather'],

@@ -15,10 +15,10 @@ export default function CollectionDetailPage() {
   if (!collection) {
     return (
       <main className="max-w-[1360px] mx-auto px-4 py-20 text-center space-y-4">
-        <h1 className="font-display text-3xl font-bold text-[#0B1936]">Collection not found</h1>
+        <h1 className="font-display text-3xl font-bold text-[#282C3F]">Collection not found</h1>
         <Link
           href="/collections"
-          className="inline-flex items-center h-10 px-6 rounded-full bg-[#EA580C] text-white text-xs font-bold"
+          className="inline-flex items-center h-10 px-6 rounded-xl bg-[#EA580C] text-white text-xs font-bold"
         >
           View All Collections
         </Link>
@@ -31,34 +31,24 @@ export default function CollectionDetailPage() {
   );
 
   return (
-    <main className="min-h-screen bg-[#FFFBF5] pb-16">
-      <section
-        className="border-b border-[#F1E2D0]"
-        style={{ backgroundColor: collection.paletteBg }}
-      >
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6 space-y-3.5">
+    <main className="min-h-screen bg-white pb-16">
+      <section className="bg-white border-b border-[#EDEBED]">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-6 space-y-2.5">
             <Link
               href="/collections"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4E5B73] hover:text-[#EA580C]"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#535766] hover:text-[#EA580C]"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>All Collections</span>
             </Link>
-            <p
-              className="text-[11px] font-extrabold uppercase tracking-widest"
-              style={{ color: collection.paletteAccent }}
-            >
-              {collection.eyebrow}
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1936]">
+            <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#282C3F]">
               {collection.title}
             </h1>
-            <p className="text-sm sm:text-base font-semibold text-[#0B1936]">{collection.subtitle}</p>
-            <p className="text-xs sm:text-sm text-[#4E5B73] leading-relaxed">{collection.essay}</p>
+            <p className="text-sm sm:text-base font-medium text-[#535766]">{collection.subtitle}</p>
           </div>
           <div className="lg:col-span-6">
-            <div className="aspect-[16/10] rounded-2xl overflow-hidden border border-[#F1E2D0] bg-[#FFF8F0]">
+            <div className="aspect-[16/10] rounded-xl overflow-hidden border border-[#EDEBED] bg-[#F5F5F6]">
               <img
                 src={collection.heroImageUrl}
                 alt={collection.title}
@@ -70,9 +60,9 @@ export default function CollectionDetailPage() {
         </div>
       </section>
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-9">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="font-display text-2xl font-bold text-[#0B1936]">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-7">
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="font-display text-xl font-bold text-[#282C3F]">
             In This Collection ({products.length})
           </h2>
           <Link href="/shop" className="text-xs font-bold text-[#EA580C] hover:underline">

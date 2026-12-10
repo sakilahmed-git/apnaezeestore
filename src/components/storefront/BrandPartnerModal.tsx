@@ -75,13 +75,13 @@ export function BrandPartnerModal() {
         if (e.target === e.currentTarget) setIsPartnerModalOpen(false);
       }}
     >
-      <div className="w-full max-w-[580px] bg-white border border-[#F1E2D0] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col text-[#0B1936]">
-        <div className="px-6 py-4 bg-sunset-header border-b border-[#FED7AA] flex items-center justify-between">
+      <div className="w-full max-w-[580px] bg-white border border-[#E5E7EB] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col text-[#0F172A]">
+        <div className="px-6 py-4 bg-sunset-header border-b border-[#E5E7EB] flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#C2410C]">
               Partner Brand Onboarding
             </p>
-            <h2 id="partner-modal-title" className="font-display text-xl font-bold text-[#0B1936]">
+            <h2 id="partner-modal-title" className="font-display text-xl font-bold text-[#0F172A]">
               Apply to Sell on ApnaEzeeStore
             </h2>
           </div>
@@ -89,7 +89,7 @@ export function BrandPartnerModal() {
             type="button"
             onClick={() => setIsPartnerModalOpen(false)}
             aria-label="Close partner dialog"
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-[#4E5B73] hover:bg-white cursor-pointer"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-[#64748B] hover:bg-white cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -111,7 +111,7 @@ export function BrandPartnerModal() {
               <button
                 type="button"
                 onClick={() => setIsPartnerModalOpen(false)}
-                className="btn-sheen w-full h-11 rounded-full bg-[#0B1936] text-white text-sm font-semibold cursor-pointer"
+                className="btn-sheen w-full h-11 rounded-full bg-[#0F172A] text-white text-sm font-semibold cursor-pointer"
               >
                 Return to Storefront
               </button>
@@ -125,7 +125,7 @@ export function BrandPartnerModal() {
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="partner-brand" className="block text-xs font-medium text-[#4E5B73] mb-1">
+                  <label htmlFor="partner-brand" className="block text-xs font-medium text-[#64748B] mb-1">
                     Brand / Studio Name
                   </label>
                   <input
@@ -135,11 +135,11 @@ export function BrandPartnerModal() {
                     value={brandName}
                     onChange={(e) => setBrandName(e.target.value)}
                     placeholder="Deccan Loom Works"
-                    className="w-full h-10 px-3 rounded-lg bg-[#FFFBF5] border border-[#F1E2D0] text-sm"
+                    className="w-full h-10 px-3 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] text-sm"
                   />
                 </div>
                 <div>
-                  <label htmlFor="partner-contact" className="block text-xs font-medium text-[#4E5B73] mb-1">
+                  <label htmlFor="partner-contact" className="block text-xs font-medium text-[#64748B] mb-1">
                     Founder / Contact Name
                   </label>
                   <input
@@ -149,14 +149,14 @@ export function BrandPartnerModal() {
                     value={contactName}
                     onChange={(e) => setContactName(e.target.value)}
                     placeholder="Nandini Rao"
-                    className="w-full h-10 px-3 rounded-lg bg-[#FFFBF5] border border-[#F1E2D0] text-sm"
+                    className="w-full h-10 px-3 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="partner-email" className="block text-xs font-medium text-[#4E5B73] mb-1">
+                  <label htmlFor="partner-email" className="block text-xs font-medium text-[#64748B] mb-1">
                     Work Email
                   </label>
                   <input
@@ -166,11 +166,11 @@ export function BrandPartnerModal() {
                     value={contactEmail}
                     onChange={(e) => setContactEmail(e.target.value)}
                     placeholder="founder@brand.in"
-                    className="w-full h-10 px-3 rounded-lg bg-[#FFFBF5] border border-[#F1E2D0] text-sm"
+                    className="w-full h-10 px-3 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] text-sm"
                   />
                 </div>
                 <div>
-                  <label htmlFor="partner-gst" className="block text-xs font-medium text-[#4E5B73] mb-1">
+                  <label htmlFor="partner-gst" className="block text-xs font-medium text-[#64748B] mb-1">
                     GSTIN (Optional)
                   </label>
                   <input
@@ -179,21 +179,21 @@ export function BrandPartnerModal() {
                     value={gstin}
                     onChange={(e) => setGstin(e.target.value)}
                     placeholder="29ABCDE1234F1Z5"
-                    className="w-full h-10 px-3 rounded-lg bg-[#FFFBF5] border border-[#F1E2D0] font-mono text-sm"
+                    className="w-full h-10 px-3 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] font-mono text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div className="sm:col-span-2">
-                  <label htmlFor="partner-category" className="block text-xs font-medium text-[#4E5B73] mb-1">
+                  <label htmlFor="partner-category" className="block text-xs font-medium text-[#64748B] mb-1">
                     Primary Department
                   </label>
                   <select
                     id="partner-category"
                     value={categoryFocus}
                     onChange={(e) => setCategoryFocus(e.target.value as ProductCategory)}
-                    className="w-full h-10 px-3 rounded-lg bg-[#FFFBF5] border border-[#F1E2D0] text-sm"
+                    className="w-full h-10 px-3 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] text-sm"
                   >
                     <option value="Men">Men&apos;s Apparel</option>
                     <option value="Women">Women&apos;s Fashion</option>
@@ -205,7 +205,7 @@ export function BrandPartnerModal() {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="partner-skus" className="block text-xs font-medium text-[#4E5B73] mb-1">
+                  <label htmlFor="partner-skus" className="block text-xs font-medium text-[#64748B] mb-1">
                     Launch SKUs
                   </label>
                   <input
@@ -215,13 +215,13 @@ export function BrandPartnerModal() {
                     required
                     value={catalogSize}
                     onChange={(e) => setCatalogSize(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg bg-[#FFFBF5] border border-[#F1E2D0] font-mono text-sm"
+                    className="w-full h-10 px-3 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] font-mono text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="partner-pitch" className="block text-xs font-medium text-[#4E5B73] mb-1">
+                <label htmlFor="partner-pitch" className="block text-xs font-medium text-[#64748B] mb-1">
                   Materials, Origin &amp; Craft Pitch
                 </label>
                 <textarea
@@ -231,7 +231,7 @@ export function BrandPartnerModal() {
                   value={pitch}
                   onChange={(e) => setPitch(e.target.value)}
                   placeholder="Tell us about your craft origin, batch production, and hero products..."
-                  className="w-full p-3 rounded-lg bg-[#FFFBF5] border border-[#F1E2D0] text-sm"
+                  className="w-full p-3 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] text-sm"
                 />
               </div>
 

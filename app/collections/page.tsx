@@ -10,13 +10,13 @@ export default function CollectionsPage() {
   const activeCollections = store.collections.filter((c) => c.active);
 
   return (
-    <main className="min-h-screen bg-[#FFFBF5] pb-16">
-      <section className="bg-sunset-aura border-b border-[#F1E2D0]">
-        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-6 flex items-center justify-between gap-3">
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1936]">
-            Featured Collections
+    <main className="min-h-screen bg-white pb-16">
+      <section className="bg-white border-b border-[#EDEBED]">
+        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex items-center justify-between gap-3">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#282C3F]">
+            Collections
           </h1>
-          <span className="font-mono text-[11px] font-bold text-[#C2410C] bg-white/90 border border-[#FDBA74] px-2.5 py-1 rounded-full shrink-0">
+          <span className="font-mono text-[11px] font-bold text-[#282C3F] bg-[#F5F5F6] border border-[#EDEBED] px-2.5 py-1 rounded-md shrink-0">
             {activeCollections.length} edits
           </span>
         </div>
@@ -26,11 +26,11 @@ export default function CollectionsPage() {
         {activeCollections.map((col, idx) => (
           <div
             key={col.id}
-            className="rounded-2xl border border-[#F1E2D0] overflow-hidden bg-white grid grid-cols-1 lg:grid-cols-12 shadow-xs"
+            className="rounded-xl border border-[#EDEBED] overflow-hidden bg-white grid grid-cols-1 lg:grid-cols-12"
           >
             <Link
               href={`/collections/${col.slug}`}
-              className={`lg:col-span-7 aspect-[16/9] sm:aspect-[16/10] bg-[#FFF8F0] overflow-hidden block group ${
+              className={`lg:col-span-7 aspect-[16/9] sm:aspect-[16/10] bg-[#F5F5F6] overflow-hidden block group ${
                 idx % 2 === 1 ? 'lg:order-2' : ''
               }`}
             >
@@ -41,31 +41,21 @@ export default function CollectionsPage() {
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
             </Link>
-            <div
-              className="lg:col-span-5 p-4 sm:p-8 flex flex-col justify-between"
-              style={{ backgroundColor: col.paletteBg }}
-            >
+            <div className="lg:col-span-5 p-4 sm:p-8 flex flex-col justify-between bg-white">
               <div>
-                <p
-                  className="text-[10.5px] font-extrabold uppercase tracking-wider"
-                  style={{ color: col.paletteAccent }}
-                >
-                  {col.eyebrow}
-                </p>
-                <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B1936] mt-1">
+                <h2 className="font-display text-xl sm:text-3xl font-bold text-[#282C3F]">
                   {col.title}
                 </h2>
-                <p className="text-xs sm:text-sm font-semibold text-[#0B1936] mt-1">{col.subtitle}</p>
-                <p className="text-xs text-[#4E5B73] mt-2 leading-relaxed hidden sm:block">{col.essay}</p>
+                <p className="text-xs sm:text-sm font-medium text-[#535766] mt-1.5">{col.subtitle}</p>
               </div>
 
-              <div className="pt-3.5 sm:pt-5 mt-3.5 sm:mt-5 border-t border-black/10 flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-[#4E5B73] tabular-nums">
+              <div className="pt-3.5 sm:pt-5 mt-3.5 sm:mt-5 border-t border-[#EDEBED] flex items-center justify-between">
+                <span className="font-mono text-xs font-bold text-[#535766] tabular-nums">
                   {col.productIds.length} pieces
                 </span>
                 <Link
                   href={`/collections/${col.slug}`}
-                  className="btn-sheen inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#0B1936] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors"
+                  className="btn-sheen inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#282C3F] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors"
                 >
                   <span>Explore Lookbook</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

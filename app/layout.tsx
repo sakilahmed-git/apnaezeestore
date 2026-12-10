@@ -5,8 +5,8 @@ import { StorefrontChrome } from '@/src/components/StorefrontChrome';
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#EA580C' },
-    { media: '(prefers-color-scheme: dark)', color: '#0B1936' },
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
+    { media: '(prefers-color-scheme: dark)', color: '#282C3F' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -61,7 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
         />
         <link
           rel="manifest"
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body
         suppressHydrationWarning
-        className="bg-[#FFFBF5] text-[#0B1936] antialiased selection:bg-[#EA580C] selection:text-white"
+        className="bg-white text-[#282C3F] antialiased selection:bg-[#EA580C] selection:text-white"
       >
         <StoreProvider>
           <StorefrontChrome>{children}</StorefrontChrome>

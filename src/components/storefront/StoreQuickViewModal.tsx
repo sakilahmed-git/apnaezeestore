@@ -71,7 +71,7 @@ export function StoreQuickViewModal() {
           role="dialog"
           aria-modal="true"
           aria-label={`Quick view: ${product.name}`}
-          className="fixed inset-0 z-[65] bg-[#0B1936]/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-[65] bg-[#282C3F]/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
           onClick={(e) => {
             if (e.target === e.currentTarget) setQuickViewProductId(null);
           }}
@@ -81,11 +81,11 @@ export function StoreQuickViewModal() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-            className="w-full max-w-[880px] bg-[#FFFBF5] border border-[#F1E2D0] rounded-3xl shadow-[0_30px_80px_rgba(11,25,54,0.34)] overflow-hidden grid grid-cols-1 md:grid-cols-12 max-h-[90vh]"
+            className="w-full max-w-[880px] bg-white border border-[#EDEBED] rounded-3xl shadow-[0_30px_80px_rgba(11,25,54,0.34)] overflow-hidden grid grid-cols-1 md:grid-cols-12 max-h-[90vh]"
           >
             {/* Left Gallery Column */}
-            <div className="md:col-span-6 bg-[#FFF4E6] p-4 sm:p-5 flex flex-col gap-3">
-              <div className="relative aspect-[4/3.6] rounded-2xl overflow-hidden bg-white border border-[#F1E2D0]">
+            <div className="md:col-span-6 bg-[#F5F5F6] p-4 sm:p-5 flex flex-col gap-3">
+              <div className="relative aspect-[4/3.6] rounded-2xl overflow-hidden bg-white border border-[#EDEBED]">
                 <ProductVisual
                   product={{ ...product, imageUrl: activeImage || product.imageUrl }}
                   zoomOnHover={false}
@@ -108,7 +108,7 @@ export function StoreQuickViewModal() {
                       className={`w-16 h-14 rounded-xl overflow-hidden border shrink-0 cursor-pointer transition-all ${
                         (activeImage || product.imageUrl) === src
                           ? 'border-[#EA580C] ring-2 ring-[#FDBA74]'
-                          : 'border-[#F1E2D0] opacity-75 hover:opacity-100'
+                          : 'border-[#EDEBED] opacity-75 hover:opacity-100'
                       }`}
                     >
                       <img
@@ -133,32 +133,32 @@ export function StoreQuickViewModal() {
                       {product.rating && (
                         <>
                           <span className="text-[#CBD5E1]">·</span>
-                          <span className="inline-flex items-center gap-1 text-[#0B1936] font-mono">
-                            <Star className="w-3 h-3 fill-[#FACC15] text-[#EA580C]" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-1 text-[#282C3F] font-bold">
                             {product.rating.toFixed(1)}
+                            <Star className="w-3 h-3 fill-[#03A685] text-[#03A685]" aria-hidden="true" />
                           </span>
                         </>
                       )}
                     </div>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1936] mt-1 leading-tight">
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-[#282C3F] mt-1 leading-tight">
                       {product.name}
                     </h2>
-                    <p className="text-xs text-[#4E5B73] mt-1">{product.subtitle}</p>
+                    <p className="text-xs text-[#535766] mt-1">{product.subtitle}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setQuickViewProductId(null)}
                     aria-label="Close quick view"
-                    className="w-8 h-8 rounded-full bg-[#FFF7ED] hover:bg-[#FFEDD5] text-[#0B1936] flex items-center justify-center shrink-0 cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-[#F5F5F6] hover:bg-[#FFEDD5] text-[#282C3F] flex items-center justify-center shrink-0 cursor-pointer"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
 
                 {/* Price Block */}
-                <div className="p-3.5 rounded-2xl bg-[#FFF8F0] border border-[#FED7AA] flex items-baseline justify-between gap-2 flex-wrap">
+                <div className="p-3.5 rounded-2xl bg-[#F5F5F6] border border-[#EDEBED] flex items-baseline justify-between gap-2 flex-wrap">
                   <div className="flex items-baseline gap-2.5">
-                    <span className="font-mono text-2xl font-bold text-[#0B1936] tabular-nums">
+                    <span className="font-mono text-2xl font-bold text-[#282C3F] tabular-nums">
                       {formatINR(pricing.effectiveUnitPrice)}
                     </span>
                     {pricing.compareAtPrice && (
@@ -167,7 +167,7 @@ export function StoreQuickViewModal() {
                       </span>
                     )}
                   </div>
-                  <span className="text-[11px] font-semibold text-[#059669]">
+                  <span className="text-[11px] font-semibold text-[#03A685]">
                     Code EZEE15 eligible
                   </span>
                 </div>
@@ -176,7 +176,7 @@ export function StoreQuickViewModal() {
                 {product.variants.length > 0 && (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#0B1936]">
+                      <span className="font-semibold text-[#282C3F]">
                         Option: <span className="text-[#C2410C]">{variant?.label}</span>
                       </span>
                       {variant && variant.stock <= 5 && variant.stock > 0 && (
@@ -196,8 +196,8 @@ export function StoreQuickViewModal() {
                             onClick={() => setSelectedVariantId(v.id)}
                             className={`inline-flex items-center gap-2 h-9 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer disabled:opacity-40 ${
                               active
-                                ? 'bg-[#0B1936] text-white border-[#0B1936] shadow-xs'
-                                : 'bg-white text-[#0B1936] border-[#F1E2D0] hover:border-[#EA580C]'
+                                ? 'bg-[#282C3F] text-white border-[#282C3F] shadow-xs'
+                                : 'bg-white text-[#282C3F] border-[#EDEBED] hover:border-[#EA580C]'
                             }`}
                           >
                             <span
@@ -205,7 +205,7 @@ export function StoreQuickViewModal() {
                               style={{ backgroundColor: v.swatchHex }}
                             />
                             <span>{v.size && v.size !== 'One Size' ? `${v.colorName ?? v.label} · ${v.size}` : v.label}</span>
-                            {active && <Check className="w-3 h-3 text-[#FACC15]" aria-hidden="true" />}
+                            {active && <Check className="w-3 h-3 text-white" aria-hidden="true" />}
                           </button>
                         );
                       })}
@@ -214,37 +214,37 @@ export function StoreQuickViewModal() {
                 )}
 
                 {/* Quick Trust Notes */}
-                <div className="grid grid-cols-2 gap-2 text-[11px] text-[#4E5B73]">
-                  <div className="flex items-center gap-1.5 bg-[#FFFBF5] border border-[#F1E2D0] rounded-xl px-3 py-2">
+                <div className="grid grid-cols-2 gap-2 text-[11px] text-[#535766]">
+                  <div className="flex items-center gap-1.5 bg-white border border-[#EDEBED] rounded-xl px-3 py-2">
                     <Truck className="w-3.5 h-3.5 text-[#EA580C] shrink-0" aria-hidden="true" />
                     <span className="truncate">{deliveryEtaLabel}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 bg-[#FFFBF5] border border-[#F1E2D0] rounded-xl px-3 py-2">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#059669] shrink-0" aria-hidden="true" />
+                  <div className="flex items-center gap-1.5 bg-white border border-[#EDEBED] rounded-xl px-3 py-2">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#03A685] shrink-0" aria-hidden="true" />
                     <span className="truncate">{product.warranty}</span>
                   </div>
                 </div>
               </div>
 
               {/* Action Row */}
-              <div className="space-y-2.5 pt-2 border-t border-[#F1E2D0]">
+              <div className="space-y-2.5 pt-2 border-t border-[#EDEBED]">
                 <div className="flex items-center gap-2">
-                  <div className="inline-flex items-center h-11 rounded-xl border border-[#F1E2D0] bg-[#FFFBF5] px-1">
+                  <div className="inline-flex items-center h-11 rounded-xl border border-[#EDEBED] bg-white px-1">
                     <button
                       type="button"
                       onClick={() => setQty((q) => Math.max(1, q - 1))}
-                      className="w-8 h-9 text-sm font-bold text-[#0B1936] cursor-pointer"
+                      className="w-8 h-9 text-sm font-bold text-[#282C3F] cursor-pointer"
                       aria-label="Decrease quantity"
                     >
                       −
                     </button>
-                    <span className="w-7 text-center font-mono text-xs font-bold tabular-nums text-[#0B1936]">
+                    <span className="w-7 text-center font-mono text-xs font-bold tabular-nums text-[#282C3F]">
                       {qty}
                     </span>
                     <button
                       type="button"
                       onClick={() => setQty((q) => Math.min(variant?.stock ?? 10, q + 1))}
-                      className="w-8 h-9 text-sm font-bold text-[#0B1936] cursor-pointer"
+                      className="w-8 h-9 text-sm font-bold text-[#282C3F] cursor-pointer"
                       aria-label="Increase quantity"
                     >
                       +
@@ -272,7 +272,7 @@ export function StoreQuickViewModal() {
                     className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                       isWishlisted
                         ? 'bg-[#FFE4E6] border-[#FB7185] text-[#E11D48]'
-                        : 'bg-white border-[#F1E2D0] text-[#0B1936] hover:border-[#EA580C]'
+                        : 'bg-white border-[#EDEBED] text-[#282C3F] hover:border-[#EA580C]'
                     }`}
                   >
                     <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} aria-hidden="true" />
@@ -282,7 +282,7 @@ export function StoreQuickViewModal() {
                 <Link
                   href={`/product/${product.slug}`}
                   onClick={() => setQuickViewProductId(null)}
-                  className="inline-flex items-center justify-center gap-1.5 w-full h-9 text-xs font-semibold text-[#0B1936] hover:text-[#C2410C] transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 w-full h-9 text-xs font-semibold text-[#282C3F] hover:text-[#C2410C] transition-colors"
                 >
                   <span>View Full Specifications &amp; Reviews</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
