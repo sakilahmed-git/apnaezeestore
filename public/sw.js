@@ -34,7 +34,7 @@ const PRECACHE_ASSETS = [
   '/assets/aistudio/logo1_bdbcf33d.png',
   '/src/assets/images/hero_flagship_atelier_1796229090053.jpg',
   '/src/assets/images/hero_festive_bazaar_1796320651128.jpg',
-  '/src/assets/images/hero_workstation_craft_1796320650666.jpg',
+  '/src/assets/images/hero_acoustic_campaign_1796318043627.jpg',
 ];
 
 const OFFLINE_FALLBACK_HTML = `<!DOCTYPE html>

@@ -68,7 +68,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const [isZoomed, setIsZoomed] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'specs' | 'reviews'>('overview');
 
-  const pairingIds = PRODUCT_PAIRINGS[product.id] ?? [];
+  const pairingIds = useMemo(() => PRODUCT_PAIRINGS[product.id] ?? [], [product.id]);
   const pairedProducts = useMemo(
     () =>
       pairingIds

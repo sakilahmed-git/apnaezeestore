@@ -20,6 +20,7 @@ import { useStore } from '../../context/StoreContext';
 import { formatINR, getProductDisplayPricing } from '../../lib/pricing';
 import { ProductVisual } from './ProductVisual';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface MegaColumnGroup {
   heading: string;
@@ -292,9 +293,11 @@ export function TopBar() {
     deliveryPin,
     setDeliveryPin,
     setIsBagOpen,
+    isSearchOpen,
     setIsSearchOpen,
     customerSession,
   } = useStore();
+  const isMobile = useIsMobile();
 
   const [activeMenuKey, setActiveMenuKey] = useState<TopCategoryMenu['key'] | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -427,17 +430,23 @@ export function TopBar() {
                 </span>
               </Link>
 
-              <button
-                type="button"
-                onClick={() => setIsSearchOpen(true)}
-                aria-label="Search store catalog"
-                className="flex-1 min-w-0 h-8 px-2.5 rounded-full bg-[#F5F5F6] flex items-center gap-1.5 text-left cursor-pointer"
-              >
-                <Search className="w-3.5 h-3.5 text-[#535766] shrink-0" aria-hidden="true" />
-                <span className="flex-1 min-w-0 text-[12px] text-[#696E79] truncate">
-                  Search
-                </span>
-              </button>
+              {isMobile && isSearchOpen ? (
+                <div className="flex-1 min-w-0 h-8" aria-hidden="true" />
+              ) : (
+                <motion.button
+                  type="button"
+                  layoutId={isMobile ? 'mobile-search-bar' : undefined}
+                  transition={{ type: 'spring', stiffness: 460, damping: 36, mass: 0.85 }}
+                  onClick={() => setIsSearchOpen(true)}
+                  aria-label="Search store catalog"
+                  className="flex-1 min-w-0 h-8 px-2.5 rounded-full bg-[#F5F5F6] border border-[#EDEBED]/70 flex items-center gap-1.5 text-left cursor-pointer"
+                >
+                  <Search className="w-3.5 h-3.5 text-[#535766] shrink-0" aria-hidden="true" />
+                  <span className="flex-1 min-w-0 text-[12px] text-[#696E79] truncate">
+                    Search
+                  </span>
+                </motion.button>
+              )}
 
               <Link
                 href="/notifications"

@@ -8,8 +8,16 @@ import { ArrowLeft, ArrowRight, Search, SlidersHorizontal, Tag, Truck, X } from 
 import { useStore } from '../../context/StoreContext';
 import { formatINR, getProductDisplayPricing } from '../../lib/pricing';
 import { ProductVisual } from './ProductVisual';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 type SearchQuickFilter = 'all' | 'under5k' | 'deals' | 'express';
+
+const SEARCH_SPRING = {
+  type: 'spring' as const,
+  stiffness: 460,
+  damping: 36,
+  mass: 0.85,
+};
 
 export function SearchOverlay() {
   const router = useRouter();
@@ -21,13 +29,15 @@ export function SearchOverlay() {
     addRecentSearch,
     clearRecentSearches,
   } = useStore();
+  const isMobile = useIsMobile();
   const [query, setQuery] = useState('');
   const [quickFilter, setQuickFilter] = useState<SearchQuickFilter>('all');
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isSearchOpen) {
-      setTimeout(() => inputRef.current?.focus(), 40);
+      const id = window.setTimeout(() => inputRef.current?.focus(), 60);
+      return () => window.clearTimeout(id);
     } else {
       setQuery('');
       setQuickFilter('all');
@@ -106,11 +116,11 @@ export function SearchOverlay() {
     <AnimatePresence>
       {isSearchOpen && (
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={{ opacity: isMobile ? 1 : 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 bg-[#0F172A]/50 backdrop-blur-sm flex items-start justify-center sm:pt-10 sm:px-4"
+          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+          className="fixed inset-0 z-50 bg-white sm:bg-[#0F172A]/45 sm:backdrop-blur-xs flex items-start justify-center sm:pt-10 sm:px-4"
           role="dialog"
           aria-modal="true"
           aria-label="Search store catalog"
@@ -119,25 +129,31 @@ export function SearchOverlay() {
           }}
         >
           <motion.div
-            initial={{ opacity: 0, y: 12, scale: 0.985 }}
+            initial={isMobile ? false : { opacity: 0, y: 12, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.985 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full sm:max-w-[780px] h-full sm:h-auto sm:max-h-[86vh] bg-white sm:rounded-3xl shadow-[0_28px_72px_rgba(11,25,54,0.3)] overflow-hidden flex flex-col text-[#0F172A]"
+            exit={isMobile ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.985 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full sm:max-w-[780px] h-full sm:h-auto sm:max-h-[86vh] bg-white sm:rounded-2xl sm:shadow-[0_28px_72px_rgba(11,25,54,0.3)] overflow-hidden flex flex-col text-[#282C3F]"
           >
-            <div className="bg-sunset-header px-3 sm:px-5 pt-3 pb-3 border-b border-[#E5E7EB]">
-              <form
+            {/* Top Search Bar — shared layoutId on mobile connects directly from TopBar pill */}
+            <div className="bg-white px-3 sm:px-5 h-[56px] sm:h-auto sm:py-3 border-b border-[#EDEBED] flex items-center shrink-0">
+              <motion.form
+                layoutId={isMobile ? 'mobile-search-bar' : undefined}
+                transition={SEARCH_SPRING}
                 onSubmit={handleSubmit}
-                className="flex items-center gap-2 bg-white border border-[#E5E7EB] rounded-full px-3 h-11 shadow-xs"
+                className="w-full flex items-center gap-2 bg-white border border-[#EDEBED] focus-within:border-[#EA580C]/55 shadow-[0_2px_10px_rgba(40,44,63,0.05)] rounded-full px-3 h-10 sm:h-11"
               >
-                <button
+                <motion.button
+                  initial={{ opacity: 0, x: -4 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.15 }}
                   type="button"
                   onClick={() => setIsSearchOpen(false)}
                   aria-label="Close search"
-                  className="w-8 h-8 -ml-1 rounded-full flex items-center justify-center text-[#0F172A] hover:bg-[#F8FAFC] cursor-pointer shrink-0"
+                  className="w-7 h-7 -ml-1 rounded-full flex items-center justify-center text-[#282C3F] hover:bg-[#F5F5F6] cursor-pointer shrink-0 transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                </button>
+                </motion.button>
                 <input
                   ref={inputRef}
                   type="text"
@@ -145,37 +161,46 @@ export function SearchOverlay() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder='Search "Kurtas", "Sneakers", "Headphones"...'
-                  className="flex-1 bg-transparent text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none min-w-0"
+                  className="flex-1 bg-transparent text-sm text-[#282C3F] placeholder-[#696E79] focus:outline-none min-w-0"
                 />
                 {query ? (
                   <button
                     type="button"
                     onClick={() => setQuery('')}
                     aria-label="Clear search"
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                    className="w-7 h-7 rounded-full flex items-center justify-center text-[#535766] hover:text-[#282C3F] cursor-pointer"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 ) : (
-                  <Search className="w-4 h-4 text-[#EA580C] shrink-0 mr-1" aria-hidden="true" />
+                  <Search className="w-4 h-4 text-[#EA580C] shrink-0 mr-0.5" aria-hidden="true" />
                 )}
-              </form>
+              </motion.form>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 bg-white">
+            {/* Results & Suggestions Body — smooth rising reveal */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={{ duration: 0.18, delay: 0.03, ease: [0.16, 1, 0.3, 1] }}
+              className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-5 bg-white"
+            >
               {!normalized && recentSearches.length > 0 && (
                 <div>
-                  <div className="flex items-center justify-between mb-2.5">
-                    <p className="text-xs font-bold text-[#0F172A]">Recent searches</p>
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#535766]">
+                      Recent searches
+                    </p>
                     <button
                       type="button"
                       onClick={clearRecentSearches}
-                      className="text-xs font-semibold text-[#64748B] hover:text-[#EA580C] underline underline-offset-2 cursor-pointer"
+                      className="text-xs font-semibold text-[#535766] hover:text-[#EA580C] cursor-pointer"
                     >
-                      Clear All
+                      Clear
                     </button>
                   </div>
-                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 -mx-0.5 sm:flex-wrap">
+                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 sm:flex-wrap">
                     {recentSearches.map((term) => {
                       const sample = store.products.find(
                         (p) =>
@@ -189,9 +214,9 @@ export function SearchOverlay() {
                           key={term}
                           type="button"
                           onClick={() => setQuery(term)}
-                          className="inline-flex items-center gap-2 h-9 pl-1.5 pr-3.5 rounded-full bg-white border border-[#E5E7EB] hover:border-[#EA580C] text-xs font-medium text-[#0F172A] shrink-0 cursor-pointer transition-colors"
+                          className="inline-flex items-center gap-2 h-8 pl-1.5 pr-3 rounded-lg bg-[#F5F5F6] hover:bg-[#FFF7ED] border border-transparent hover:border-[#EA580C]/40 text-xs font-semibold text-[#282C3F] shrink-0 cursor-pointer transition-colors"
                         >
-                          <span className="w-6 h-6 rounded-full overflow-hidden bg-[#F8FAFC] border border-[#E5E7EB] shrink-0">
+                          <span className="w-5 h-5 rounded-md overflow-hidden bg-white shrink-0">
                             {sample ? (
                               <img
                                 src={sample.imageUrl}
@@ -200,7 +225,7 @@ export function SearchOverlay() {
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <Search className="w-3 h-3 m-1.5 text-[#64748B]" aria-hidden="true" />
+                              <Search className="w-3 h-3 m-1 text-[#535766]" aria-hidden="true" />
                             )}
                           </span>
                           <span className="whitespace-nowrap">{term}</span>
@@ -212,14 +237,14 @@ export function SearchOverlay() {
               )}
 
               <div>
-                <div className="flex items-center justify-between mb-2.5">
-                  <p className="text-sm font-display font-bold text-[#0F172A]">
-                    {normalized ? 'Matching brand houses' : 'Continue browsing these brands'}
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-sm font-display font-bold text-[#282C3F]">
+                    {normalized ? 'Matching brand houses' : 'Browse curated houses'}
                   </p>
                   <Link
                     href="/brands"
                     onClick={() => setIsSearchOpen(false)}
-                    className="text-xs font-semibold text-[#C2410C] hover:underline"
+                    className="text-xs font-bold text-[#EA580C] hover:underline"
                   >
                     All Brands →
                   </Link>
@@ -235,9 +260,9 @@ export function SearchOverlay() {
                         key={brand.id}
                         href={`/brands/${brand.slug}`}
                         onClick={() => setIsSearchOpen(false)}
-                        className="group rounded-2xl border border-[#E5E7EB] hover:border-[#EA580C] bg-white overflow-hidden flex flex-col shadow-2xs transition-all"
+                        className="group rounded-xl border border-[#EDEBED] hover:border-[#EA580C] bg-white overflow-hidden flex flex-col transition-colors"
                       >
-                        <div className="aspect-[4/4.2] w-full bg-[#F8FAFC] overflow-hidden">
+                        <div className="aspect-[4/3.6] w-full bg-[#F5F5F6] overflow-hidden">
                           {brandProduct ? (
                             <img
                               src={brandProduct.imageUrl}
@@ -246,14 +271,14 @@ export function SearchOverlay() {
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             />
                           ) : (
-                            <div className="w-full h-full bg-sunset-aura" />
+                            <div className="w-full h-full bg-[#F5F5F6]" />
                           )}
                         </div>
-                        <div className="p-2.5 text-center">
-                          <p className="font-display text-xs font-bold uppercase tracking-wide text-[#0F172A] truncate">
+                        <div className="p-2 text-center">
+                          <p className="font-display text-xs font-bold uppercase tracking-wide text-[#282C3F] truncate">
                             {brand.name}
                           </p>
-                          <p className="text-[10.5px] text-[#64748B] truncate mt-0.5">
+                          <p className="text-[10.5px] text-[#535766] truncate">
                             {brandProduct?.subcategory ?? brand.origin}
                           </p>
                         </div>
@@ -270,11 +295,11 @@ export function SearchOverlay() {
                       key={dept.slug}
                       href={`/category/${dept.slug}`}
                       onClick={() => setIsSearchOpen(false)}
-                      className="p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] hover:border-[#EA580C] flex items-center justify-between"
+                      className="p-2.5 rounded-xl bg-[#F5F5F6] hover:bg-[#FFF7ED] border border-[#EDEBED] hover:border-[#EA580C] flex items-center justify-between transition-colors"
                     >
                       <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase text-[#C2410C]">Department</p>
-                        <p className="text-xs font-bold text-[#0F172A] truncate">{dept.name}</p>
+                        <p className="text-[10px] font-bold uppercase text-[#EA580C]">Department</p>
+                        <p className="text-xs font-bold text-[#282C3F] truncate">{dept.name}</p>
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-[#EA580C] shrink-0" aria-hidden="true" />
                     </Link>
@@ -282,7 +307,7 @@ export function SearchOverlay() {
                 </div>
               )}
 
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 -mx-0.5">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
                 {(
                   [
                     { id: 'all', label: 'All Matches', icon: SlidersHorizontal },
@@ -298,10 +323,10 @@ export function SearchOverlay() {
                       key={chip.id}
                       type="button"
                       onClick={() => setQuickFilter(chip.id)}
-                      className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold border shrink-0 cursor-pointer transition-colors ${
+                      className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold shrink-0 cursor-pointer transition-colors ${
                         active
-                          ? 'bg-[#0F172A] text-[#FACC15] border-[#0F172A]'
-                          : 'bg-white text-[#0F172A] border-[#E5E7EB] hover:border-[#EA580C]'
+                          ? 'bg-[#282C3F] text-white'
+                          : 'bg-[#F5F5F6] text-[#282C3F] hover:bg-[#EDEBED]'
                       }`}
                     >
                       <Icon className="w-3 h-3" aria-hidden="true" />
@@ -312,8 +337,8 @@ export function SearchOverlay() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-2.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#535766]">
                     {normalized ? `Results (${matchingProducts.length})` : 'Instant Picks'}
                   </p>
                   <Link
@@ -322,81 +347,75 @@ export function SearchOverlay() {
                       if (query.trim()) addRecentSearch(query.trim());
                       setIsSearchOpen(false);
                     }}
-                    className="text-xs font-bold text-[#C2410C] hover:underline"
+                    className="text-xs font-bold text-[#EA580C] hover:underline"
                   >
                     See all results →
                   </Link>
                 </div>
 
                 {matchingProducts.length === 0 ? (
-                  <div className="py-8 text-center bg-white rounded-2xl border border-[#E5E7EB]">
-                    <p className="text-sm font-semibold text-[#0F172A]">
+                  <div className="py-8 text-center bg-[#F5F5F6] rounded-xl">
+                    <p className="text-sm font-semibold text-[#282C3F]">
                       No products found for &ldquo;{query}&rdquo;
                     </p>
-                    <p className="text-xs text-[#64748B] mt-1">
+                    <p className="text-xs text-[#535766] mt-1">
                       Try Overshirt, Headphones, Kurta, Sneakers, or Gifts.
                     </p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {matchingProducts.map((product, idx) => {
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {matchingProducts.map((product) => {
                       const pricing = getProductDisplayPricing(product, 0, store.campaigns);
                       const brandName = store.brands.find((b) => b.id === product.brandId)?.name;
                       const inBag = store.cart.some((c) => c.productId === product.id);
                       return (
-                        <motion.div
+                        <Link
                           key={product.id}
-                          initial={{ opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.14, delay: Math.min(idx * 0.02, 0.1) }}
+                          href={`/product/${product.slug}`}
+                          onClick={() => {
+                            if (query.trim()) addRecentSearch(query.trim());
+                            setIsSearchOpen(false);
+                          }}
+                          className="flex items-center gap-3 p-2.5 rounded-xl border border-[#EDEBED] hover:border-[#EA580C] bg-white transition-colors"
                         >
-                          <Link
-                            href={`/product/${product.slug}`}
-                            onClick={() => {
-                              if (query.trim()) addRecentSearch(query.trim());
-                              setIsSearchOpen(false);
-                            }}
-                            className="flex items-center gap-3 p-2.5 rounded-2xl border border-[#E5E7EB] hover:border-[#EA580C] bg-white transition-all"
-                          >
-                            <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-[#F8FAFC]">
-                              <ProductVisual product={product} zoomOnHover={false} className="w-full h-full" />
-                              {inBag && (
-                                <span className="absolute bottom-0.5 left-0.5 right-0.5 bg-[#0F172A]/92 text-[#FACC15] text-[8.5px] font-bold text-center rounded">
-                                  In bag
+                          <div className="relative w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-[#F5F5F6]">
+                            <ProductVisual product={product} zoomOnHover={false} className="w-full h-full" />
+                            {inBag && (
+                              <span className="absolute bottom-0.5 left-0.5 right-0.5 bg-[#282C3F]/92 text-white text-[8.5px] font-bold text-center rounded">
+                                In bag
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-[#EA580C] truncate">
+                              {brandName} · {product.subcategory}
+                            </p>
+                            <p className="font-display text-xs sm:text-sm font-bold text-[#282C3F] truncate mt-0.5">
+                              {product.name}
+                            </p>
+                            <div className="flex items-baseline gap-1.5 mt-0.5">
+                              <span className="font-mono text-xs sm:text-sm font-bold text-[#282C3F] tabular-nums">
+                                {formatINR(pricing.effectiveUnitPrice)}
+                              </span>
+                              {pricing.compareAtPrice && (
+                                <span className="font-mono text-[10.5px] text-[#94A3B8] line-through tabular-nums">
+                                  {formatINR(pricing.compareAtPrice)}
+                                </span>
+                              )}
+                              {pricing.discountPercent > 0 && (
+                                <span className="text-[10px] font-bold text-[#EA580C]">
+                                  {pricing.discountPercent}% off
                                 </span>
                               )}
                             </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C] truncate">
-                                {brandName} · {product.subcategory}
-                              </p>
-                              <p className="font-display text-xs sm:text-sm font-bold text-[#0F172A] truncate mt-0.5">
-                                {product.name}
-                              </p>
-                              <div className="flex items-baseline gap-1.5 mt-1">
-                                <span className="font-mono text-xs sm:text-sm font-bold text-[#0F172A] tabular-nums">
-                                  {formatINR(pricing.effectiveUnitPrice)}
-                                </span>
-                                {pricing.compareAtPrice && (
-                                  <span className="font-mono text-[10.5px] text-[#94A3B8] line-through tabular-nums">
-                                    {formatINR(pricing.compareAtPrice)}
-                                  </span>
-                                )}
-                                {pricing.discountPercent > 0 && (
-                                  <span className="text-[10px] font-bold text-[#EA580C]">
-                                    {pricing.discountPercent}% OFF
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </Link>
-                        </motion.div>
+                          </div>
+                        </Link>
                       );
                     })}
                   </div>
                 )}
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         </motion.div>
       )}

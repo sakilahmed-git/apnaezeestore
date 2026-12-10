@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerBundle, getStaffAuthStatus, persistServerBundle } from '@/src/lib/server/storeEngine';
 import type { StorePersistedState } from '@/src/types/store';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   const bundle = getServerBundle();
   return NextResponse.json({

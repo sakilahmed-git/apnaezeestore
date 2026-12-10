@@ -26,6 +26,7 @@ interface PersistedServerBundle {
 
 const globalForServer = globalThis as typeof globalThis & {
   __aezServerBundle?: PersistedServerBundle;
+  __aezServerMtimeMs?: number;
 };
 
 function cloneInitial(): StorePersistedState {
@@ -33,12 +34,15 @@ function cloneInitial(): StorePersistedState {
 }
 
 function loadBundle(): PersistedServerBundle {
-  if (globalForServer.__aezServerBundle) {
-    return globalForServer.__aezServerBundle;
-  }
-
   try {
     if (fs.existsSync(SERVER_STATE_PATH)) {
+      const stat = fs.statSync(SERVER_STATE_PATH);
+      if (
+        globalForServer.__aezServerBundle &&
+        globalForServer.__aezServerMtimeMs === stat.mtimeMs
+      ) {
+        return globalForServer.__aezServerBundle;
+      }
       const raw = fs.readFileSync(SERVER_STATE_PATH, 'utf8');
       const parsed = JSON.parse(raw) as Partial<PersistedServerBundle>;
       if (parsed.store && parsed.auth) {
@@ -47,11 +51,16 @@ function loadBundle(): PersistedServerBundle {
           auth: parsed.auth,
           reconciledOnce: Boolean(parsed.reconciledOnce),
         };
+        globalForServer.__aezServerMtimeMs = stat.mtimeMs;
         return globalForServer.__aezServerBundle;
       }
     }
   } catch {
     // Fallback cleanly to initial seed
+  }
+
+  if (globalForServer.__aezServerBundle) {
+    return globalForServer.__aezServerBundle;
   }
 
   globalForServer.__aezServerBundle = {
@@ -73,6 +82,7 @@ export function persistServerBundle(): void {
   const bundle = loadBundle();
   try {
     fs.writeFileSync(SERVER_STATE_PATH, JSON.stringify(bundle), 'utf8');
+    globalForServer.__aezServerMtimeMs = fs.statSync(SERVER_STATE_PATH).mtimeMs;
   } catch {
     // Ignore ephemeral write failures gracefully
   }

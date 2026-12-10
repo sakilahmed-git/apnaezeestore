@@ -188,7 +188,7 @@ export function SwipePinchGallery({
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
         style={{ touchAction: isZoomed ? 'none' : 'pan-y' }}
-        className={`relative w-full h-[380px] sm:h-[460px] lg:h-[520px] rounded-xl overflow-hidden border border-[#EDEBED] bg-[#F5F5F6] select-none ${
+        className={`relative w-full h-[320px] sm:h-[440px] lg:h-[520px] rounded-xl overflow-hidden border border-[#EDEBED] bg-[#F5F5F6] select-none ${
           isZoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'
         }`}
       >
@@ -331,7 +331,7 @@ export function SwipePinchGallery({
               type="button"
               onClick={() => goToSlide(i)}
               aria-label={`Select thumbnail ${i + 1}`}
-              className={`w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all bg-[#F5F5F6] ${
+              className={`w-14 h-14 sm:w-18 sm:h-18 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all bg-[#F5F5F6] ${
                 i === safeIndex
                   ? 'border-[#EA580C]'
                   : 'border-[#EDEBED] opacity-75 hover:opacity-100'

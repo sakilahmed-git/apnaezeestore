@@ -21,7 +21,6 @@ import {
   ShieldCheck,
   ShoppingBag,
   Star,
-  Tag,
   ThumbsUp,
   Truck,
   X,
@@ -61,6 +60,8 @@ export default function ProductDetailPage() {
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [activeInfoTab, setActiveInfoTab] = useState<'specs' | 'qa' | 'warranty'>('specs');
   const [pinCode, setPinCode] = useState(deliveryPin);
+  const [pinEditing, setPinEditing] = useState(false);
+  const [offersExpanded, setOffersExpanded] = useState(false);
   const [pinEstimate, setPinEstimate] = useState<string | null>(null);
   const [selectedPairingIds, setSelectedPairingIds] = useState<string[]>([]);
 
@@ -187,7 +188,8 @@ export default function ProductDetailPage() {
       return;
     }
     const cleaned = pinCode.replace(/\D/g, '');
-    setPinEstimate(`PIN ${cleaned}: Delivery in 3–5 business days · COD ready`);
+    setPinEstimate(`PIN ${cleaned}: 3–5 business days · COD ready`);
+    setPinEditing(false);
   };
 
   const handleBuyNow = () => {
@@ -335,40 +337,42 @@ export default function ProductDetailPage() {
             />
           </div>
 
-          {/* Fast-Scan Professional Buy Card */}
-          <div className="lg:col-span-5 space-y-3">
-            <div className="bg-white border border-[#EDEBED] rounded-2xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3.5 shadow-xs">
-              {/* Brand + Product-Grid Matching Emerald Rating */}
-              <div className="flex items-center justify-between gap-2 text-[11px]">
-                {brand ? (
-                  <Link
-                    href={`/brands/${brand.slug}`}
-                    className="font-bold uppercase tracking-wider text-[#EA580C] hover:underline truncate"
-                  >
-                    {brand.name}
-                  </Link>
-                ) : (
-                  <span className="font-bold uppercase tracking-wider text-[#535766] truncate">
-                    {product.category}
-                  </span>
-                )}
-                <div className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#F5F5F6] border border-[#EDEBED] text-[11px] font-bold text-[#282C3F] shrink-0">
-                  <span>{ratingScore.toFixed(1)}</span>
-                  <Star className="w-3 h-3 fill-[#03A685] text-[#03A685]" aria-hidden="true" />
-                  <span className="text-[#535766] font-semibold">| {ratingCount}</span>
+          {/* Uncluttered Editorial Buy Column */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="bg-white lg:border lg:border-[#EDEBED] lg:rounded-2xl lg:p-6 space-y-4">
+              {/* 1. Brand + Unboxed Star Rating + Title */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  {brand ? (
+                    <Link
+                      href={`/brands/${brand.slug}`}
+                      className="font-bold uppercase tracking-wider text-[#EA580C] hover:underline truncate"
+                    >
+                      {brand.name}
+                    </Link>
+                  ) : (
+                    <span className="font-bold uppercase tracking-wider text-[#535766] truncate">
+                      {product.category}
+                    </span>
+                  )}
+                  <div className="hidden sm:inline-flex items-center gap-1 text-[11.5px] font-bold text-[#282C3F] shrink-0">
+                    <Star className="w-3.5 h-3.5 fill-[#03A685] text-[#03A685]" aria-hidden="true" />
+                    <span>{ratingScore.toFixed(1)}</span>
+                    <span className="text-[#535766] font-normal">({ratingCount})</span>
+                  </div>
                 </div>
+
+                <h1 className="font-display text-lg sm:text-xl lg:text-[22px] font-bold text-[#282C3F] leading-snug">
+                  {product.name}
+                </h1>
+                <p className="text-xs text-[#535766] leading-snug">{product.subtitle}</p>
               </div>
 
-              {/* Concise Single-Focus Product Title */}
-              <h1 className="font-display text-base sm:text-xl lg:text-[22px] font-bold text-[#282C3F] leading-snug">
-                {product.name}
-              </h1>
-
-              {/* Proportional Price Row + Best Price / No-Cost EMI + Horizontal 1-Tap Offers */}
-              <div className="py-2 sm:py-2.5 border-y border-[#EDEBED] space-y-2">
+              {/* 2. Clean Price Hierarchy + Single Quiet Offer Strip */}
+              <div className="py-3 border-y border-[#EDEBED] space-y-2">
                 <div className="flex items-baseline justify-between gap-2">
                   <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="font-mono text-lg sm:text-2xl font-bold text-[#282C3F] tabular-nums">
+                    <span className="font-mono text-2xl font-bold text-[#282C3F] tabular-nums">
                       {formatINR(pricing.effectiveUnitPrice)}
                     </span>
                     {pricing.compareAtPrice && (
@@ -377,14 +381,14 @@ export default function ProductDetailPage() {
                       </span>
                     )}
                     {pricing.discountPercent > 0 && (
-                      <span className="px-1.5 py-0.5 rounded bg-[#FFF7ED] text-[#EA580C] font-mono text-[10.5px] font-bold">
-                        {pricing.discountPercent}% OFF
+                      <span className="font-mono text-xs font-bold text-[#EA580C]">
+                        {pricing.discountPercent}% off
                       </span>
                     )}
                   </div>
 
                   <span
-                    className={`font-mono text-[10.5px] font-bold shrink-0 ${
+                    className={`font-mono text-[11px] font-bold shrink-0 ${
                       variant && variant.stock <= 5 && variant.stock > 0
                         ? 'text-[#EA580C]'
                         : variant && variant.stock > 0
@@ -400,139 +404,157 @@ export default function ProductDetailPage() {
                   </span>
                 </div>
 
-                {/* Tax Note + Live Best Offer & EMI Line */}
-                <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-[#535766]">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-[#535766]">Incl. taxes</span>
-                    {emiInfo.eligible && (
-                      <>
-                        <span className="text-[#CBD5E1]">·</span>
-                        <span className="inline-flex items-center gap-1 font-medium text-[#282C3F]">
-                          <CreditCard className="w-3 h-3 text-[#EA580C]" aria-hidden="true" />
-                          EMI from <strong className="font-mono">{formatINR(emiInfo.monthlyAmount)}/mo</strong>
+                <p className="text-[11.5px] text-[#535766] flex items-center gap-1.5 flex-wrap">
+                  <span>Incl. all taxes</span>
+                  {emiInfo.eligible && (
+                    <>
+                      <span className="text-[#CBD5E1]">·</span>
+                      <span className="inline-flex items-center gap-1 text-[#282C3F]">
+                        <CreditCard className="w-3 h-3 text-[#EA580C]" aria-hidden="true" />
+                        EMI from <strong className="font-mono">{formatINR(emiInfo.monthlyAmount)}/mo</strong>
+                      </span>
+                    </>
+                  )}
+                </p>
+
+                {bestOffer && (
+                  <div className="rounded-lg bg-[#F8FAF9] border-l-2 border-[#03A685] px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#282C3F] truncate">
+                        {bestOffer.unlocked
+                          ? `Best price ${formatINR(bestOffer.netPrice)} with `
+                          : `Save extra with `}
+                        <span className="font-mono font-bold text-[#03A685]">
+                          {bestOffer.offer.code}
                         </span>
-                      </>
-                    )}
-                  </div>
-                  {bestOffer && bestOffer.unlocked && (
+                      </p>
+                      {activeOffers.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setOffersExpanded((v) => !v)}
+                          className="text-[10.5px] font-semibold text-[#535766] hover:text-[#EA580C] cursor-pointer"
+                        >
+                          {offersExpanded
+                            ? 'Hide extra offers'
+                            : `+${activeOffers.length - 1} more offer${activeOffers.length - 1 === 1 ? '' : 's'}`}
+                        </button>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={() => {
-                        const res = applyPromo(bestOffer.offer.code);
-                        showToast(res.message);
+                        if (store.appliedPromoCode === bestOffer.offer.code) {
+                          const res = applyPromo(null);
+                          showToast(res.message);
+                        } else {
+                          const res = applyPromo(bestOffer.offer.code);
+                          showToast(res.message);
+                        }
                       }}
-                      className="text-[11px] font-bold text-[#03A685] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#EA580C] hover:underline shrink-0 cursor-pointer"
                     >
-                      Best price {formatINR(bestOffer.netPrice)} ({bestOffer.offer.code})
+                      {store.appliedPromoCode === bestOffer.offer.code ? 'Applied ✓' : 'Apply'}
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
 
-                {/* Horizontal 1-Tap Coupon Selector (Wraps cleanly on desktop) */}
-                {activeOffers.length > 0 && (
-                  <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible sm:flex-wrap no-scrollbar py-1 px-0.5 -mx-0.5">
-                    {activeOffers.map((offer) => {
-                      const applied = store.appliedPromoCode === offer.code;
-                      const label =
-                        offer.type === 'percentage'
-                          ? `${offer.value}% off ₹${offer.minSubtotal.toLocaleString('en-IN')}+`
-                          : `₹${offer.value} off ₹${offer.minSubtotal.toLocaleString('en-IN')}+`;
-                      return (
-                        <button
-                          key={offer.id}
-                          type="button"
-                          onClick={() => {
-                            const res = applyPromo(offer.code);
-                            showToast(res.message);
-                          }}
-                          className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-full text-[10.5px] font-semibold border shrink-0 transition-colors cursor-pointer ${
-                            applied
-                              ? 'bg-[#03A685] text-white border-[#03A685]'
-                              : 'bg-white text-[#282C3F] border-[#EDEBED] hover:border-[#EA580C] hover:text-[#EA580C]'
-                          }`}
-                        >
-                          {applied ? (
-                            <Check className="w-3 h-3" aria-hidden="true" />
-                          ) : (
-                            <Tag className="w-3 h-3 text-[#EA580C]" aria-hidden="true" />
-                          )}
-                          <span className="font-mono">{offer.code}</span>
-                          <span>· {label}</span>
-                        </button>
-                      );
-                    })}
+                {offersExpanded && activeOffers.length > 1 && (
+                  <div className="space-y-1.5 pt-1 text-xs">
+                    {activeOffers
+                      .filter((o) => o.code !== bestOffer?.offer.code)
+                      .map((offer) => {
+                        const applied = store.appliedPromoCode === offer.code;
+                        return (
+                          <div
+                            key={offer.id}
+                            className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[#F5F5F6]"
+                          >
+                            <span className="text-[#282C3F] truncate">
+                              <strong className="font-mono">{offer.code}</strong> · {offer.description}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const res = applyPromo(applied ? null : offer.code);
+                                showToast(res.message);
+                              }}
+                              className="font-bold text-[#EA580C] shrink-0 cursor-pointer"
+                            >
+                              {applied ? 'Remove' : 'Apply'}
+                            </button>
+                          </div>
+                        );
+                      })}
                   </div>
                 )}
               </div>
 
-              {/* Variant Selector — Horizontal Scroll on Mobile, 2-Col Grid on Desktop */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold uppercase tracking-wider text-[#535766]">
-                    Option: <strong className="text-[#282C3F]">{variant?.label}</strong>
-                  </span>
-                  <div className="flex items-center gap-2.5">
-                    {hasSizedVariants && (
-                      <button
-                        type="button"
-                        onClick={() => setSizeGuideOpen(true)}
-                        className="inline-flex items-center gap-1 font-bold text-[#EA580C] hover:underline cursor-pointer"
-                      >
-                        <Ruler className="w-3 h-3" aria-hidden="true" />
-                        <span>Size Guide</span>
-                      </button>
-                    )}
-                    <span className="hidden sm:inline font-mono text-[10.5px] text-[#535766]">
-                      {variant?.sku}
+              {/* 3. Compact Option / Size Selector + Inline Quantity Stepper */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0 truncate">
+                    <span className="font-bold uppercase tracking-wider text-[11px] text-[#535766]">
+                      Select:{' '}
                     </span>
+                    <span className="font-bold text-[#282C3F]">{variant?.label}</span>
                   </div>
+                  {hasSizedVariants && (
+                    <button
+                      type="button"
+                      onClick={() => setSizeGuideOpen(true)}
+                      className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#EA580C] hover:underline shrink-0 cursor-pointer"
+                    >
+                      <Ruler className="w-3 h-3" aria-hidden="true" />
+                      <span>Size Guide</span>
+                    </button>
+                  )}
                 </div>
 
-                <div className="flex overflow-x-auto sm:overflow-visible no-scrollbar gap-2 py-1 px-0.5 -mx-0.5 sm:mx-0 sm:px-0 sm:py-0.5 sm:grid sm:grid-cols-2">
+                <div className="flex flex-wrap gap-2">
                   {product.variants.map((v) => {
                     const active = v.id === variant?.id;
+                    const singleColor = product.variants.every(
+                      (item) => item.colorName && item.colorName === product.variants[0]?.colorName
+                    );
+                    const compactLabel =
+                      singleColor && v.size && v.size !== 'One Size' ? v.size : v.label;
+
                     return (
                       <button
                         key={v.id}
                         type="button"
                         onClick={() => setSelectedVariantId(v.id)}
-                        className={`px-2.5 py-1.5 rounded-xl border text-left flex items-center gap-2 shrink-0 min-w-[136px] sm:min-w-0 transition-all cursor-pointer ${
+                        className={`h-9 px-3 rounded-lg border text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
                           active
-                            ? 'border-[#EA580C] bg-[#FFF7ED] ring-1 ring-[#EA580C]'
-                            : 'border-[#EDEBED] bg-white hover:border-[#94A3B8]'
-                        } ${v.stock <= 0 ? 'opacity-50' : ''}`}
+                            ? 'border-[#EA580C] bg-[#FFF7ED] text-[#282C3F] ring-1 ring-[#EA580C]'
+                            : 'border-[#EDEBED] bg-white text-[#282C3F] hover:border-[#94A3B8]'
+                        } ${v.stock <= 0 ? 'opacity-45 line-through' : ''}`}
                       >
                         <span
-                          className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+                          className="w-3 h-3 rounded-full border border-black/15 shrink-0"
                           style={{ backgroundColor: v.swatchHex }}
                         />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[11.5px] font-bold text-[#282C3F] truncate">
-                            {v.label}
-                          </p>
-                          <p className="font-mono text-[9.5px] text-[#535766]">
-                            {v.stock > 0 ? `${v.stock} left` : 'Sold out'}
-                          </p>
-                        </div>
+                        <span className="whitespace-nowrap">{compactLabel}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Inline Primary Purchase Controls — Sticky bottom bar ONLY reveals when THIS leaves viewport */}
-              <div ref={inlineCtaRef} data-testid="inline-buy-bar" className="pt-0.5">
-                <div className="flex items-center gap-2">
-                  <div className="inline-flex items-center h-10 sm:h-11 rounded-xl border border-[#EDEBED] bg-[#F5F5F6] px-1">
+              {/* 4. Clear Primary Purchase Controls — Generous Touch Targets */}
+              <div ref={inlineCtaRef} data-testid="inline-buy-bar" className="space-y-2.5 pt-1">
+                <div className="flex items-center justify-between text-xs text-[#535766]">
+                  <span>Quantity</span>
+                  <div className="inline-flex items-center h-8 rounded-lg border border-[#EDEBED] bg-[#F5F5F6] px-1">
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       aria-label="Decrease quantity"
-                      className="w-8 h-9 flex items-center justify-center text-[#282C3F] cursor-pointer"
+                      className="w-7 h-7 flex items-center justify-center text-[#282C3F] cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
-                    <span className="w-6 text-center font-mono text-xs font-bold text-[#282C3F] tabular-nums">
+                    <span className="w-7 text-center font-mono text-xs font-bold text-[#282C3F] tabular-nums">
                       {quantity}
                     </span>
                     <button
@@ -542,21 +564,23 @@ export default function ProductDetailPage() {
                       }
                       disabled={!variant || quantity >= variant.stock}
                       aria-label="Increase quantity"
-                      className="w-8 h-9 flex items-center justify-center text-[#282C3F] disabled:opacity-40 cursor-pointer"
+                      className="w-7 h-7 flex items-center justify-center text-[#282C3F] disabled:opacity-40 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
+                </div>
 
+                <div className="grid grid-cols-2 gap-2.5">
                   <motion.button
-                    whileTap={{ scale: 0.96 }}
+                    whileTap={{ scale: 0.97 }}
                     type="button"
                     disabled={!variant || variant.stock <= 0}
                     onClick={() =>
                       variant && addToBag(product.id, variant.id, quantity, true)
                     }
-                    className={`h-10 sm:h-11 rounded-xl bg-white hover:bg-[#F5F5F6] border border-[#282C3F] text-[#282C3F] disabled:opacity-45 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
-                      variant && variant.stock > 0 ? 'px-3.5 sm:px-5 shrink-0' : 'flex-1'
+                    className={`h-11 rounded-xl bg-white hover:bg-[#F5F5F6] border border-[#282C3F] text-[#282C3F] disabled:opacity-45 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
+                      variant && variant.stock > 0 ? '' : 'col-span-2'
                     }`}
                   >
                     <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -565,10 +589,10 @@ export default function ProductDetailPage() {
 
                   {variant && variant.stock > 0 && (
                     <motion.button
-                      whileTap={{ scale: 0.96 }}
+                      whileTap={{ scale: 0.97 }}
                       type="button"
                       onClick={handleBuyNow}
-                      className="btn-sheen flex-1 h-10 sm:h-11 px-4 sm:px-6 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs sm:text-sm font-bold tracking-wide inline-flex items-center justify-center transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+                      className="btn-sheen h-11 px-4 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs sm:text-sm font-bold tracking-wide inline-flex items-center justify-center transition-colors cursor-pointer shadow-xs whitespace-nowrap"
                     >
                       Buy Now
                     </motion.button>
@@ -576,74 +600,79 @@ export default function ProductDetailPage() {
                 </div>
               </div>
 
-              {/* 4-Icon Marketplace Service Assurance Grid */}
-              <div className="grid grid-cols-4 gap-1.5 pt-2 border-t border-[#EDEBED] text-center">
-                <div className="rounded-xl bg-[#F5F5F6] border border-[#EDEBED] py-2 px-1 flex flex-col items-center gap-1">
-                  <Truck className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
-                  <span className="text-[9.5px] font-bold text-[#282C3F] leading-tight">
-                    Free {formatINR(store.shippingConfig.freeShippingThresholdInr)}+
+              {/* 5. Quiet Unboxed Assurance & Slim Delivery ETA Row (Zero box-grid clutter) */}
+              <div className="pt-3 border-t border-[#EDEBED] space-y-2">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] text-[#535766]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Truck className="w-3.5 h-3.5 text-[#03A685]" aria-hidden="true" />
+                    <span>
+                      3–5 day delivery to <strong className="font-mono text-[#282C3F]">{deliveryPin}</strong>
+                    </span>
                   </span>
-                </div>
-                <div className="rounded-xl bg-[#F5F5F6] border border-[#EDEBED] py-2 px-1 flex flex-col items-center gap-1">
-                  <RotateCcw className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
-                  <span className="text-[9.5px] font-bold text-[#282C3F] leading-tight">
-                    14d Swap
-                  </span>
-                </div>
-                <div className="rounded-xl bg-[#F5F5F6] border border-[#EDEBED] py-2 px-1 flex flex-col items-center gap-1">
-                  <Banknote className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
-                  <span className="text-[9.5px] font-bold text-[#282C3F] leading-tight">
-                    {codAllowed ? 'COD Ready' : 'Prepaid'}
-                  </span>
-                </div>
-                <div className="rounded-xl bg-[#F5F5F6] border border-[#EDEBED] py-2 px-1 flex flex-col items-center gap-1">
-                  <Award className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
-                  <span className="text-[9.5px] font-bold text-[#282C3F] leading-tight">
-                    100% Genuine
-                  </span>
-                </div>
-              </div>
-
-              {/* Delivery Window & Slim PIN Code Check */}
-              <form onSubmit={handleCheckPin} className="pt-1 space-y-1.5">
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#535766]">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-[#282C3F]">
-                    <Truck className="w-3.5 h-3.5 text-[#03A685] shrink-0" aria-hidden="true" />
-                    <span>Estimated delivery in 3–5 business days</span>
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    id="pin-check"
-                    type="text"
-                    maxLength={6}
-                    value={pinCode}
-                    onChange={(e) => setPinCode(e.target.value)}
-                    placeholder="Check delivery PIN (e.g. 400050)"
-                    aria-label="Delivery PIN code"
-                    className="flex-1 h-8 px-2.5 rounded-lg bg-[#F5F5F6] border border-[#EDEBED] font-mono text-xs text-[#282C3F]"
-                  />
                   <button
-                    type="submit"
-                    className="h-8 px-3 rounded-lg border border-[#EDEBED] hover:border-[#EA580C] text-[11px] font-bold text-[#282C3F] cursor-pointer shrink-0"
+                    type="button"
+                    onClick={() => setPinEditing((v) => !v)}
+                    className="text-[11.5px] font-bold text-[#EA580C] hover:underline cursor-pointer"
                   >
-                    Check PIN
+                    {pinEditing ? 'Cancel' : 'Change PIN'}
                   </button>
                 </div>
+
+                {pinEditing && (
+                  <form onSubmit={handleCheckPin} className="flex items-center gap-2 pt-1">
+                    <input
+                      id="pin-check"
+                      type="text"
+                      maxLength={6}
+                      inputMode="numeric"
+                      value={pinCode}
+                      onChange={(e) => setPinCode(e.target.value.replace(/\D/g, ''))}
+                      placeholder="6-digit PIN (400050)"
+                      aria-label="Delivery PIN code"
+                      className="flex-1 h-8 px-2.5 rounded-lg bg-[#F5F5F6] border border-[#EDEBED] font-mono text-xs text-[#282C3F]"
+                    />
+                    <button
+                      type="submit"
+                      className="h-8 px-3 rounded-lg bg-[#282C3F] text-white text-[11px] font-bold cursor-pointer shrink-0"
+                    >
+                      Update
+                    </button>
+                  </form>
+                )}
+
                 {pinEstimate && (
                   <p className="text-[11px] text-[#03A685] font-semibold flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />
                     <span>{pinEstimate}</span>
                   </p>
                 )}
-              </form>
 
-              {/* Spec / Q&A / Warranty Tabs */}
-              <div className="pt-1">
-                <div className="flex border-b border-[#EDEBED] gap-5 text-[11.5px] font-bold overflow-x-auto no-scrollbar">
+                <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] text-[#535766] pt-1">
+                  <span className="inline-flex items-center gap-1">
+                    <RotateCcw className="w-3 h-3 text-[#535766]" aria-hidden="true" />
+                    <span>14-day swap</span>
+                  </span>
+                  <span className="text-[#CBD5E1]">·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <Banknote className="w-3 h-3 text-[#535766]" aria-hidden="true" />
+                    <span>{codAllowed ? 'COD available' : 'Prepaid'}</span>
+                  </span>
+                  <span className="text-[#CBD5E1]">·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <Award className="w-3 h-3 text-[#535766]" aria-hidden="true" />
+                    <span>
+                      Free shipping {formatINR(store.shippingConfig.freeShippingThresholdInr)}+
+                    </span>
+                  </span>
+                </div>
+              </div>
+
+              {/* 6. Spec / Q&A / Warranty Tabs */}
+              <div className="pt-2 border-t border-[#EDEBED]">
+                <div className="flex border-b border-[#EDEBED] gap-5 text-xs font-bold overflow-x-auto no-scrollbar">
                   {(
                     [
-                      { id: 'specs', label: 'Specs & Highlights' },
+                      { id: 'specs', label: 'Specs & Details' },
                       { id: 'qa', label: 'Care & Q&A' },
                       { id: 'warranty', label: 'Warranty & Returns' },
                     ] as const
@@ -671,12 +700,11 @@ export default function ProductDetailPage() {
                   })}
                 </div>
 
-                <div className="pt-2.5 text-xs text-[#535766] space-y-2.5">
+                <div className="pt-3 text-xs text-[#535766] space-y-2.5">
                   {activeInfoTab === 'specs' && (
                     <>
-                      <p className="font-semibold text-[#282C3F] leading-snug">{product.subtitle}</p>
-                      <p className="leading-relaxed">{product.editorialNote}</p>
-                      <div className="grid grid-cols-2 gap-x-3 gap-y-2 pt-1.5 border-t border-[#EDEBED] text-[11px]">
+                      <p className="leading-relaxed text-[#282C3F]">{product.editorialNote}</p>
+                      <div className="grid grid-cols-2 gap-x-3 gap-y-2 pt-2 border-t border-[#EDEBED] text-[11px]">
                         <div>
                           <span className="block text-[#535766]">Fit / Dimensions</span>
                           <span className="font-semibold text-[#282C3F]">{product.dimensions}</span>
@@ -690,7 +718,7 @@ export default function ProductDetailPage() {
                           <span className="font-semibold text-[#282C3F]">{product.materials.join(' · ')}</span>
                         </div>
                         <div>
-                          <span className="block text-[#535766]">SKU / Dispatch</span>
+                          <span className="block text-[#535766]">SKU</span>
                           <span className="font-mono font-semibold text-[#282C3F]">{variant?.sku}</span>
                         </div>
                       </div>
@@ -698,9 +726,9 @@ export default function ProductDetailPage() {
                   )}
 
                   {activeInfoTab === 'qa' && (
-                    <div className="space-y-2.5">
+                    <div className="space-y-2">
                       {productFaqs.map((faq) => (
-                        <div key={faq.q} className="rounded-xl bg-[#F5F5F6] border border-[#EDEBED] p-2.5">
+                        <div key={faq.q} className="rounded-lg bg-[#F5F5F6] p-2.5">
                           <p className="font-bold text-[#282C3F] flex items-start gap-1.5 text-[11.5px]">
                             <HelpCircle className="w-3.5 h-3.5 text-[#EA580C] shrink-0 mt-0.5" aria-hidden="true" />
                             <span>{faq.q}</span>
@@ -799,16 +827,9 @@ export default function ProductDetailPage() {
       {/* Reviews with Rating Breakdown Bars, Helpful Votes & Write Review */}
       <section className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-10">
         <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <h2 className="font-display text-base sm:text-2xl font-bold text-[#282C3F] truncate">
-              Ratings &amp; Reviews
-            </h2>
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#F5F5F6] border border-[#EDEBED] text-[11px] font-bold text-[#282C3F] whitespace-nowrap shrink-0">
-              <span>{ratingScore.toFixed(1)}</span>
-              <Star className="w-3 h-3 fill-[#03A685] text-[#03A685]" aria-hidden="true" />
-              <span className="text-[#535766] font-semibold">| {ratingCount}</span>
-            </div>
-          </div>
+          <h2 className="font-display text-base sm:text-2xl font-bold text-[#282C3F] truncate">
+            Ratings &amp; Reviews
+          </h2>
           <button
             type="button"
             onClick={() => setReviewFormOpen((v) => !v)}

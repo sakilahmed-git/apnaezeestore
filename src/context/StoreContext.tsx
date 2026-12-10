@@ -12,6 +12,7 @@ import React, {
 import { INITIAL_STORE_STATE } from '../data/seed';
 import { loadPersistedState, savePersistedState } from '../lib/storage';
 import { calculateCart, evaluateOfferForSubtotal, formatINR } from '../lib/pricing';
+import { removeAddressFromBook, upsertAddressBook } from '../lib/addresses';
 import type {
   BrandApplication,
   Bundle,
@@ -59,11 +60,26 @@ interface StudioMutateResponse {
   error?: string;
 }
 
+export interface ToastPayload {
+  id: number;
+  title: string;
+  subtitle?: string;
+  imageUrl?: string;
+  actionLabel?: string;
+  actionType?: 'open_bag' | 'view_addresses';
+  tone?: 'success' | 'info';
+}
+
 interface StoreContextValue {
   store: StorePersistedState;
   hydrated: boolean;
+  isServerSyncing: boolean;
   toastMessage: string | null;
-  showToast: (msg: string) => void;
+  toastPayload: ToastPayload | null;
+  showToast: (
+    msg: string,
+    opts?: Omit<ToastPayload, 'id' | 'title' | 'subtitle'> & { subtitle?: string }
+  ) => void;
   dismissToast: () => void;
 
   // Drawer & modal UI states
@@ -103,7 +119,7 @@ interface StoreContextValue {
 
   // Profile & Address Book
   updateCustomerProfile: (patch: Partial<CustomerProfile>) => Promise<void>;
-  saveAddress: (address: ShippingAddress) => Promise<void>;
+  saveAddress: (address: ShippingAddress) => Promise<ShippingAddress>;
   deleteAddress: (addressId: string) => Promise<void>;
   setDefaultAddress: (addressId: string) => Promise<void>;
   markNotificationRead: (id?: string, markAll?: boolean) => Promise<void>;
@@ -170,6 +186,7 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [store, setStore] = useState<StorePersistedState>(INITIAL_STORE_STATE);
   const [hydrated, setHydrated] = useState(false);
+  const [isServerSyncing, setIsServerSyncing] = useState(true);
 
   // Ephemeral in-memory auth tokens ONLY (never written to localStorage/sessionStorage)
   const [customerToken, setCustomerToken] = useState<string | null>(null);
@@ -199,18 +216,36 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   ]);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastPayload, setToastPayload] = useState<ToastPayload | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showToast = useCallback((msg: string) => {
-    setToastMessage(msg);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => {
-      setToastMessage(null);
-    }, 3400);
-  }, []);
+  const showToast = useCallback(
+    (
+      msg: string,
+      opts?: Omit<ToastPayload, 'id' | 'title' | 'subtitle'> & { subtitle?: string }
+    ) => {
+      setToastMessage(msg);
+      setToastPayload({
+        id: Date.now(),
+        title: msg,
+        subtitle: opts?.subtitle,
+        imageUrl: opts?.imageUrl,
+        actionLabel: opts?.actionLabel,
+        actionType: opts?.actionType,
+        tone: opts?.tone ?? 'success',
+      });
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = setTimeout(() => {
+        setToastMessage(null);
+        setToastPayload(null);
+      }, 3600);
+    },
+    []
+  );
 
   const dismissToast = useCallback(() => {
     setToastMessage(null);
+    setToastPayload(null);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
   }, []);
 
@@ -265,6 +300,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       })
       .catch(() => {
         // Keep hydrated local state gracefully if offline
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsServerSyncing(false);
+        }
       });
 
     return () => {
@@ -309,6 +349,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addToBag = useCallback(
     (productId: string, variantId: string, quantity = 1, openDrawer = false) => {
       let addedName = '';
+      let addedVariant = '';
+      let addedImage = '';
       setStore((prev) => {
         const product = prev.products.find((p) => p.id === productId && p.active);
         const variant = product?.variants.find((v) => v.id === variantId);
@@ -316,6 +358,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           return prev;
         }
         addedName = product.name;
+        addedVariant = variant.label;
+        addedImage = product.imageUrl ?? product.galleryImages?.[0] ?? '';
         const existing = prev.cart.find(
           (i) => i.productId === productId && i.variantId === variantId
         );
@@ -332,7 +376,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       });
       if (addedName) {
         setBagPulseKey((k) => k + 1);
-        showToast(`${addedName} added to your bag`);
+        showToast(addedName, {
+          subtitle: addedVariant ? `Added to Bag · ${addedVariant}` : 'Added to Bag',
+          imageUrl: addedImage || undefined,
+          actionLabel: 'View Bag',
+          actionType: 'open_bag',
+          tone: 'success',
+        });
       }
       if (openDrawer) {
         setIsBagOpen(true);
@@ -550,32 +600,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const saveAddress = useCallback(
-    async (address: ShippingAddress) => {
-      const addrId = address.id || `addr-${Date.now()}`;
-      const normalized: ShippingAddress = { ...address, id: addrId };
+    async (address: ShippingAddress): Promise<ShippingAddress> => {
+      const resolvedId = address.id?.trim() || `addr-${Date.now()}`;
+      const candidate: ShippingAddress = { ...address, id: resolvedId };
+      let savedResult: ShippingAddress = candidate;
       setStore((prev) => {
-        const existingIdx = prev.customerProfile.addresses.findIndex((a) => a.id === addrId);
-        let nextAddresses =
-          existingIdx >= 0
-            ? prev.customerProfile.addresses.map((a) => (a.id === addrId ? normalized : a))
-            : [...prev.customerProfile.addresses, normalized];
-        if (normalized.isDefault || nextAddresses.length === 1) {
-          nextAddresses = nextAddresses.map((a) => ({
-            ...a,
-            isDefault: a.id === addrId,
-          }));
-        }
-        const defaultAddress =
-          nextAddresses.find((a) => a.isDefault) ?? nextAddresses[0] ?? normalized;
+        const updated = upsertAddressBook(prev.customerProfile.addresses, candidate);
+        savedResult = updated.saved;
         const nextProfile: CustomerProfile = {
           ...prev.customerProfile,
-          addresses: nextAddresses,
-          defaultAddress,
+          addresses: updated.addresses,
+          defaultAddress: updated.defaultAddress,
         };
         syncProfileToServer(nextProfile);
         return { ...prev, customerProfile: nextProfile };
       });
       showToast('Delivery address saved');
+      return savedResult;
     },
     [showToast, syncProfileToServer]
   );
@@ -583,17 +624,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const deleteAddress = useCallback(
     async (addressId: string) => {
       setStore((prev) => {
-        const nextAddresses = prev.customerProfile.addresses.filter((a) => a.id !== addressId);
-        const fallbackDefault = nextAddresses[0] ?? prev.customerProfile.defaultAddress;
-        const normalizedAddresses = nextAddresses.map((a, i) => ({
-          ...a,
-          isDefault: i === 0 ? (nextAddresses.some((x) => x.isDefault) ? a.isDefault : true) : a.isDefault,
-        }));
+        const updated = removeAddressFromBook(
+          prev.customerProfile.addresses,
+          addressId,
+          prev.customerProfile.defaultAddress
+        );
         const nextProfile: CustomerProfile = {
           ...prev.customerProfile,
-          addresses: normalizedAddresses,
-          defaultAddress:
-            normalizedAddresses.find((a) => a.isDefault) ?? fallbackDefault,
+          addresses: updated.addresses,
+          defaultAddress: updated.defaultAddress,
         };
         syncProfileToServer(nextProfile);
         return { ...prev, customerProfile: nextProfile };
@@ -669,6 +708,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           return { ok: false, error: data.error ?? 'Checkout failed.' };
         }
         if (data.store) {
+          savePersistedState(data.store);
           setStore(data.store);
         }
         return {
@@ -710,6 +750,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           return { ok: false, error: data.error ?? 'Payment verification failed.' };
         }
         if (data.store) {
+          savePersistedState(data.store);
           setStore(data.store);
         }
         showToast(
@@ -1111,7 +1152,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const value: StoreContextValue = {
     store,
     hydrated,
+    isServerSyncing,
     toastMessage,
+    toastPayload,
     showToast,
     dismissToast,
     isBagOpen,
